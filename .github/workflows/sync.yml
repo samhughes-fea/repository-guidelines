@@ -7,8 +7,9 @@ name: sync
 # It applies when either:
 # - run by hand with "apply" ticked, or
 # - pushed to main while the repository variable SYNC_APPLY is "true".
-# Applying needs the secret SYNC_TOKEN: a fine-grained token with Contents and
-# Pull requests read and write on the tool repositories (README.md, "Sync token").
+# Applying needs the secret SYNC_TOKEN: a fine-grained token with Contents, Pull
+# requests, Workflows and Issues read and write on the tool repositories
+# (README.md, "Sync token").
 # Without it, public repositories are still rendered as a dry run and private
 # ones are skipped.
 

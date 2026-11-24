@@ -24,3 +24,9 @@ of the standard it follows.
 - Changelog headings are Keep a Changelog's `## [X.Y.Z] - YYYY-MM-DD` under a
   `## [Unreleased]` top section; the release workflow also accepts them without
   brackets. Synced standards go to `docs/conventions/standard/`.
+
+### Fixed
+
+- The sync token also needs **Workflows** and **Issues** read and write: the sync
+  pushes `.github/workflows/` files and labels and assigns its pull request
+  (README "Sync token", `sync.yml` header).
