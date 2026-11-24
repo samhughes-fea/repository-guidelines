@@ -18,10 +18,11 @@
 
 ## Changelog
 
-`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/):
+`CHANGELOG.md` (or `docs/CHANGELOG.md`) follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/):
 
 ```markdown
-## 0.9.6 - Unreleased
+## [Unreleased]
 
 ### Added
 - Smooth span laws with a station-density check (#103)
@@ -30,6 +31,9 @@
 - ...
 ```
 
+- The top section is `## [Unreleased]`; the release pull request renames it
+  `## [X.Y.Z] - YYYY-MM-DD` (the release workflow also accepts the heading
+  without brackets).
 - Sections: Added, Changed, Deprecated, Removed, Fixed, Documentation, in that
   order, from the commit types ([commits](commits.md#types)).
 - One line per change, ending with the PR number.

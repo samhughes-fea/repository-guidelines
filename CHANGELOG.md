@@ -11,5 +11,16 @@ of the standard it follows.
 - The standards, generalised from implicit-geometry-kernel's conventions:
   principles, agents, commits, pull requests, workflow, labels, releasing,
   versioning, CI, testing, documentation, API stability, typing, architecture,
-  data and security, GitHub settings, planning, and the repository profile.
-- Decision records G-0001 to G-0011.
+  data and security, GitHub settings, planning, and the repository profile (#1).
+- Decision records G-0001 to G-0011 (#1).
+- `sync/`: issue forms, pull request template block, base labels, `pr-title`,
+  `label-sync`, CodeQL, Dependabot and a generic `release.yml` that reads
+  `.github/repo.yml`; `AGENTS.md` and `SECURITY.md` shared blocks.
+- `repos.yml`, `scripts/render.py`, `scripts/audit.py` and their tests; the
+  `sync` (dry run unless applied), `audit` and `checks` workflows.
+
+### Changed
+
+- Changelog headings are Keep a Changelog's `## [X.Y.Z] - YYYY-MM-DD` under a
+  `## [Unreleased]` top section; the release workflow also accepts them without
+  brackets. Synced standards go to `docs/conventions/standard/`.

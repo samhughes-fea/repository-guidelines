@@ -1,0 +1,160 @@
+name: sync
+
+# Renders the shared files for each tool repository and, when applying, opens or
+# updates one pull request per repository on the branch `standard/sync`.
+#
+# Dry run (the default) only writes each repository's diff to the job summary.
+# It applies when either:
+# - run by hand with "apply" ticked, or
+# - pushed to main while the repository variable SYNC_APPLY is "true".
+# Applying needs the secret SYNC_TOKEN: a fine-grained token with Contents and
+# Pull requests read and write on the tool repositories (README.md, "Sync token").
+# Without it, public repositories are still rendered as a dry run and private
+# ones are skipped.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sync/**"
+      - "standards/**"
+      - "repos.yml"
+      - "scripts/render.py"
+      - "CHANGELOG.md"
+  workflow_dispatch:
+    inputs:
+      repos:
+        description: "Repositories to sync, comma-separated (empty for all)"
+        required: false
+        type: string
+      apply:
+        description: "Open or update the sync pull requests (otherwise a dry run)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  targets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      repos: ${{ steps.list.outputs.repos }}
+      apply: ${{ steps.list.outputs.apply }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: List the repositories and the mode
+        id: list
+        env:
+          WANT: ${{ inputs.repos }}
+          EVENT: ${{ github.event_name }}
+          APPLY_INPUT: ${{ inputs.apply }}
+          APPLY_VAR: ${{ vars.SYNC_APPLY }}
+          HAS_TOKEN: ${{ secrets.SYNC_TOKEN != '' }}
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet pyyaml
+          repos=$(python scripts/targets.py "$WANT")
+          apply=false
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$APPLY_INPUT" = "true" ]; then apply=true; fi
+          if [ "$EVENT" = "push" ] && [ "$APPLY_VAR" = "true" ]; then apply=true; fi
+          if [ "$apply" = "true" ] && [ "$HAS_TOKEN" != "true" ]; then
+            echo "::warning::SYNC_TOKEN is not set; running as a dry run"
+            apply=false
+          fi
+          echo "repos=${repos}" >> "$GITHUB_OUTPUT"
+          echo "apply=${apply}" >> "$GITHUB_OUTPUT"
+          echo "Syncing ${repos} (apply: ${apply})" >> "$GITHUB_STEP_SUMMARY"
+
+  sync:
+    needs: targets
+    if: ${{ needs.targets.outputs.repos != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: ${{ fromJSON(needs.targets.outputs.repos) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: standard
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/${{ matrix.repo }}
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+          path: target
+          fetch-depth: 1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Render
+        run: |
+          python -m pip install --quiet pyyaml
+          python standard/scripts/render.py --repo "${{ matrix.repo }}" --target target
+      - name: Show the diff
+        id: diff
+        working-directory: target
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "### ${{ matrix.repo }}: up to date" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          {
+            echo "### ${{ matrix.repo }}"
+            echo
+            echo '```'
+            git diff --cached --stat
+            echo '```'
+            echo
+            echo '<details><summary>Full diff</summary>'
+            echo
+            echo '```diff'
+            git diff --cached | head -c 60000
+            echo '```'
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Open or update the pull request
+        if: ${{ needs.targets.outputs.apply == 'true' && steps.diff.outputs.changed == 'true' }}
+        working-directory: target
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          REPO: ${{ github.repository_owner }}/${{ matrix.repo }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          version=$(grep -m1 -oE '^## \[?[0-9]+\.[0-9]+\.[0-9]+' ../standard/CHANGELOG.md | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          title="chore: sync the shared development standard ${version}"
+          branch=standard/sync
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git commit -q -m "$title"
+          git push --force origin "$branch"
+          body=$(printf '%s\n\n%s\n\n%s\n\n```\n%s\n```\n' \
+            "Synced from the shared development standard ${version}. Files with a \"synced\" header are owned by the standard; change them there. Text between the guidelines markers in AGENTS.md, SECURITY.md and the PR template is replaced; the rest of each file is this repository's." \
+            "Check before merging: required checks pass, and any local file that now duplicates a synced one (old conventions pages, labels already in labels.base.yml) is removed in a follow-up commit on this branch." \
+            "Files changed:" \
+            "$(git show --stat --format= HEAD)")
+          number=$(gh pr list --repo "$REPO" --head "$branch" --state open --json number -q '.[0].number')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --repo "$REPO" --title "$title" --body "$body"
+            echo "Updated ${REPO}#${number}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            url=$(gh pr create --repo "$REPO" --head "$branch" --base main --title "$title" --body "$body" --assignee "$OWNER")
+            gh pr edit "$url" --add-label maintenance || echo "::notice::label 'maintenance' not on ${REPO} yet"
+            echo "Opened ${url}" >> "$GITHUB_STEP_SUMMARY"
+          fi

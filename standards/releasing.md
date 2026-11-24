@@ -16,7 +16,7 @@ below, `X.Y.Z` is a version inside the repository's version line
 - **On `main`.** The tagged commit is the squash commit of the release pull
   request, never a branch commit.
 - **Matches the code.** The tag equals `v` + `__version__`, and `CHANGELOG.md` has
-  a `## X.Y.Z - YYYY-MM-DD` heading.
+  a `## [X.Y.Z] - YYYY-MM-DD` heading ([versioning](versioning.md#changelog)).
 - **Permanent.** A pushed tag is never moved, re-pointed or deleted. A mistake is
   fixed by the next patch release, and the bad release is marked in the changelog.
   A tag ruleset makes this hold on GitHub ([github-settings](github-settings.md)).
@@ -28,14 +28,14 @@ below, `X.Y.Z` is a version inside the repository's version line
 ## Between releases
 
 On `main`, `__version__` is the next release number and the changelog's top
-section, `## X.Y.Z - Unreleased`, collects the changes for it.
+section, `## [Unreleased]`, collects the changes for it.
 
 ## Release steps
 
 1. **Release pull request**, titled exactly `chore(release): prepare X.Y.Z`, with
    the `release` label. It:
    - sets `__version__` to `X.Y.Z` (it usually already is);
-   - dates the changelog heading, `## X.Y.Z - YYYY-MM-DD`;
+   - renames the changelog's top section `## [X.Y.Z] - YYYY-MM-DD`;
    - updates `MIGRATING.md` when anything was deprecated or removed;
    - updates `CITATION.cff` `version` and `date-released`, where present;
    - records the release in the plan doc;
@@ -47,16 +47,17 @@ section, `## X.Y.Z - Unreleased`, collects the changes for it.
    - the version is inside the repository's version line;
    - the tag does not exist yet (if it already sits on that commit, the run stops
      and changes nothing; on another commit, the run fails);
-   - `CHANGELOG.md` has the dated heading (a release candidate needs only
-     `## X.Y.Z`).
+   - the changelog has the dated heading (a release candidate needs only
+     `## [X.Y.Z]`);
+   - the version is below 1.0.0, unless `.github/repo.yml` has `stable: true`.
 4. It builds the sdist and wheel, creates the annotated tag on the release commit
    and pushes it with `GITHUB_TOKEN`.
 5. It makes the GitHub release with the changelog section as its notes and the
    sdist and wheel attached (a release candidate is a pre-release), attests their
    build provenance, and uploads to PyPI when `pypi: true` in `.github/repo.yml`
    (trusted publishing, `pypi` environment).
-6. The next pull request on `main` opens the next `## X.Y.Z - Unreleased` section
-   and bumps `__version__`.
+6. The next pull request on `main` opens a new `## [Unreleased]` section and
+   bumps `__version__`.
 7. Consumers move their pins to the new tag in their own pull requests.
 
 Any other push to `main` stops after the first check; nothing is tagged.

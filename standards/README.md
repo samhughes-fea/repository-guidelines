@@ -1,7 +1,8 @@
 # Development standard
 
 These are the conventions every `samhughes-fea` tool repository follows. They are
-written once and synced into each repository's `docs/conventions/`. A repository
+written once and synced into each repository's `docs/conventions/standard/`; do
+not edit them there. A repository
 adds what is specific to it in its own `AGENTS.md`, `SCOPE.md` and
 `docs/decisions/`; where the two differ, the repository's own rule wins and should
 say why.

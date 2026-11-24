@@ -6,7 +6,7 @@ Labels are defined in files and synced to GitHub by the `label-sync` workflow fr
 | File | Holds | Owner |
 |---|---|---|
 | `.github/labels.base.yml` | Type, flag and closing labels shared by every repository | Synced from the standard |
-| `.github/labels.yml` | The repository's `area:` labels and any local flags | The repository |
+| `.github/labels.yml` | The repository's `area:` labels and any local flags; never a label already in the base file | The repository |
 
 ## Rules
 

@@ -36,8 +36,8 @@ Built-in project workflows:
 
 ## Issues
 
-- **Issue forms** (synced): bug report, feature request, decision request, gap,
-  release checklist. Blank issues are off; the chooser links to the manual and to
+- **Issue forms** (synced): bug report, feature request, decision request, gap
+  in a lower package, release plan. Blank issues are off; the chooser links to the manual and to
   private vulnerability reporting.
 - **Type labels** stand in for issue types, which personal accounts do not have.
 - **Sub-issues** split a large piece of work into parts, across repositories where

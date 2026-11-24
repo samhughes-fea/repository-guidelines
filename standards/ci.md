@@ -5,25 +5,28 @@ result before pushing.
 
 ## Workflows
 
-| Workflow | When | Does | Profile |
-|---|---|---|---|
-| `tests.yml` | push to `main`, every PR | lint, type check, tests on the Python matrix, build sdist and wheel, core install, examples | python-package |
-| `docs.yml` | push to `main`, PRs touching docs | `sphinx-build -W`, link check, deploy to Pages from `main` | python-package |
-| `release.yml` | push to `main`, manual | tag and release on a release commit ([releasing](releasing.md)) | python-package |
-| `pr-title.yml` | PR opened or edited | Conventional Commit title with an allowed scope | all |
-| `label-sync.yml` | label files change on `main` | apply label files, delete strays | all |
-| `codeql.yml` | push, PR, weekly | code scanning | python-package |
-| `tool-drift.yml` | monthly | open an issue when a pinned linter or type checker has a new release | python-package |
-| `data-checks.yml` | push, PR | catalogue schema and file checks | data-repo |
+| Workflow | When | Does | Profile | Source |
+|---|---|---|---|---|
+| `pr-title.yml` | PR opened or edited | Conventional Commit title with an allowed scope | all | synced |
+| `label-sync.yml` | label files change on `main` | apply label files, delete strays | all | synced |
+| `release.yml` | push to `main`, manual | tag and release on a release commit ([releasing](releasing.md)) | python-package | synced |
+| `codeql.yml` | push, PR, weekly | code scanning | python-package | synced |
+| `tests.yml` | push to `main`, every PR | lint, type check, tests on the Python matrix, build sdist and wheel, core install, examples | python-package | local |
+| `docs.yml` | push to `main`, PRs | `sphinx-build -W`, link check, deploy to Pages from `main` | python-package with a docs site | local |
+| `tool-drift.yml` | weekly | lint and type check with the newest ruff and mypy, not blocking | python-package | local |
+| data checks | push, PR | catalogue schema and file checks | data-repo | local |
 
-Synced workflows carry a header naming the standard's version. Do not edit them
-in place; change them here. Repository-only workflows (for example a consumer
-matrix) are fine and stay local.
+Synced workflows carry a header naming the standard's version; do not edit them
+in place. They read the repository's values from `.github/repo.yml` with `yq`
+(preinstalled on GitHub's Ubuntu runners). Local workflows depend on each
+repository's system libraries, so they stay local, but they keep the job names
+below and follow the hygiene rules.
 
 ## Required checks
 
-`main`'s ruleset requires, by job name: the `pytest` matrix, `core-install`,
-`examples`, `docs` and `pr-title`. A repository adds its own (for example
+`main`'s ruleset requires these checks, by job name: `conventional` (PR title),
+the `pytest` matrix, `core-install` and `examples` from `tests.yml`, and the docs
+`build` where there is a docs site. A repository adds its own (for example
 `consumers`) in its ruleset.
 
 ## Workflow hygiene
