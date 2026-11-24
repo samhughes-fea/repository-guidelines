@@ -51,8 +51,10 @@ settings > Fine-grained tokens):
 - Resource owner: the maintainer's account. Repository access: only the tool
   repositories listed in `repos.yml`.
 - Permissions: **Contents** read and write, **Pull requests** read and write,
-  **Administration** read (rulesets and settings, for the audit), **Pages** read,
-  **Metadata** read (automatic).
+  **Workflows** read and write (the sync changes `.github/workflows/`, and GitHub
+  refuses such a push without it), **Issues** read and write (label and assignee
+  on the sync pull request), **Administration** read (rulesets and settings, for
+  the audit), **Pages** read, **Metadata** read (automatic).
 - An expiry date (at most a year); renew it before then.
 
 Save it in this repository as the Actions secret `SYNC_TOKEN`. Until
