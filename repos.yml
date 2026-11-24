@@ -1,0 +1,51 @@
+# The tool repositories the standard is synced into, with each one's profile and
+# the seed for its .github/repo.yml. After the first sync the repository owns
+# its .github/repo.yml; the values here are only used when that file is missing.
+owner: samhughes-fea
+
+repos:
+  implicit-geometry-kernel:
+    profile: python-package
+    package: implicit_geometry_kernel
+    version-line: "0.9"
+    python: ["3.11", "3.12", "3.13"]
+    pypi: false
+    docs-site: true
+    plan-doc: docs/internal/REFACTOR_PLAN.md
+    scopes: [sdf, section, blade, structure, mesh, frames, catalogue]
+
+  laminate-constitutive-model:
+    profile: python-package
+    package: laminate_constitutive_model
+    python: ["3.11", "3.12", "3.13"]
+    pypi: false
+    docs-site: false
+    scopes: [laminate, materials, failure]
+
+  shell-fem:
+    profile: python-package
+    package: shell_fem
+    python: ["3.11", "3.12"]
+    pypi: false
+    docs-site: false
+    scopes: [pre-processing, processing, post-processing, simulation-runner, verification]
+
+  anisotropic-section-model:
+    profile: python-package
+    package: anisotropic_section_model
+    python: ["3.11", "3.12"]
+    pypi: false
+    docs-site: false
+    scopes: [solid, thin-walled, benchmarks]
+
+  1d-fem:
+    profile: python-package
+    package: onedfem
+    python: ["3.11", "3.12"]
+    pypi: false
+    docs-site: false
+    scopes: [interfaces, pre-processing, processing, post-processing, simulation-runner, orchestrator, sections]
+
+  reference-blades:
+    profile: data-repo
+    scopes: [wind, tidal, materials, sections, dlc, catalogue]

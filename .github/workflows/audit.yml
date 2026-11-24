@@ -1,0 +1,61 @@
+name: audit
+
+# Weekly check of every tool repository's GitHub settings against
+# standards/github-settings.md, and of which standard version each one carries.
+# Keeps one open issue, "Repository settings audit", up to date: opened or
+# edited when something fails, closed when everything passes.
+# Needs the secret SYNC_TOKEN with Administration, Pages and Contents read on the
+# tool repositories; without it the run stops with a notice.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Audit
+        id: audit
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::SYNC_TOKEN is not set; nothing audited"
+            echo "ran=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python -m pip install --quiet pyyaml
+          if python scripts/audit.py --out report.md; then failed=false; else failed=true; fi
+          echo "failed=${failed}" >> "$GITHUB_OUTPUT"
+          echo "ran=true" >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Update the audit issue
+        if: ${{ steps.audit.outputs.ran == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ steps.audit.outputs.failed }}
+        run: |
+          set -euo pipefail
+          title="Repository settings audit"
+          number=$(gh issue list --state open --search "in:title \"${title}\"" --json number,title -q ".[] | select(.title == \"${title}\") | .number" | head -1)
+          if [ "$FAILED" = "true" ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file report.md
+            else
+              gh issue create --title "$title" --body-file report.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue comment "$number" --body "Every check passes; closing."
+            gh issue close "$number" --reason completed
+          fi

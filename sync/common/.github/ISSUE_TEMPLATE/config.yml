@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: @@docs_url@@
+    about: Manual and API reference.
+  - name: Security report
+    url: https://github.com/@@owner@@/@@repo@@/security/advisories/new
+    about: Report a vulnerability privately.
