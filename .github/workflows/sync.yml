@@ -144,17 +144,23 @@ jobs:
           git checkout -B "$branch"
           git commit -q -m "$title"
           git push --force origin "$branch"
-          body=$(printf '%s\n\n%s\n\n%s\n\n```\n%s\n```\n' \
-            "Synced from the shared development standard ${version}. Files with a \"synced\" header are owned by the standard; change them there. Text between the guidelines markers in AGENTS.md, SECURITY.md and the PR template is replaced; the rest of each file is this repository's." \
-            "Check before merging: required checks pass, and any local file that now duplicates a synced one (old conventions pages, labels already in labels.base.yml) is removed in a follow-up commit on this branch." \
-            "Files changed:" \
-            "$(git show --stat --format= HEAD)")
+          {
+            echo "Synced from the shared development standard ${version}. Files with a \"synced\" header are owned by the standard; change them there. Text between the guidelines markers in AGENTS.md, SECURITY.md and the PR template is replaced; the rest of each file is this repository's."
+            echo
+            echo "Check before merging: required checks pass, and any local file that now duplicates a synced one (old conventions pages, labels already in labels.base.yml) is removed in a follow-up commit on this branch."
+            echo
+            echo "Files changed:"
+            echo
+            echo "~~~"
+            git show --stat --format= HEAD
+            echo "~~~"
+          } > "$RUNNER_TEMP/body.md"
           number=$(gh pr list --repo "$REPO" --head "$branch" --state open --json number -q '.[0].number')
           if [ -n "$number" ]; then
-            gh pr edit "$number" --repo "$REPO" --title "$title" --body "$body"
+            gh pr edit "$number" --repo "$REPO" --title "$title" --body-file "$RUNNER_TEMP/body.md"
             echo "Updated ${REPO}#${number}" >> "$GITHUB_STEP_SUMMARY"
           else
-            url=$(gh pr create --repo "$REPO" --head "$branch" --base main --title "$title" --body "$body" --assignee "$OWNER")
+            url=$(gh pr create --repo "$REPO" --head "$branch" --base main --title "$title" --body-file "$RUNNER_TEMP/body.md" --assignee "$OWNER")
             gh pr edit "$url" --add-label maintenance || echo "::notice::label 'maintenance' not on ${REPO} yet"
             echo "Opened ${url}" >> "$GITHUB_STEP_SUMMARY"
           fi

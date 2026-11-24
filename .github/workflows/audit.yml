@@ -36,9 +36,8 @@ jobs:
             exit 0
           fi
           python -m pip install --quiet pyyaml
-          set +e
-          python scripts/audit.py --out report.md
-          echo "failed=$([ $? -ne 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if python scripts/audit.py --out report.md; then failed=false; else failed=true; fi
+          echo "failed=${failed}" >> "$GITHUB_OUTPUT"
           echo "ran=true" >> "$GITHUB_OUTPUT"
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Update the audit issue
