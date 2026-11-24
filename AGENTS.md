@@ -1,0 +1,37 @@
+# Rules for agents and contributors
+
+This repository holds the shared development standard. Read
+[README.md](README.md) first. The rules below are for working **in this
+repository**; the rules for tool repositories are in [standards/](standards/README.md).
+
+## Hard rules
+
+1. **Synced text is public.** Everything under `standards/` and `sync/` ends up in
+   public repositories. Never write a confidential project or blade name, private
+   data, a credential, or a link into this repository there. Private notes go in
+   `private/`.
+2. **Generic, not tailored.** A standard reads the same in every tool repository.
+   Repository-specific values (scopes, area labels, version line, Python versions)
+   are parameters in `repos.yml` and the target's `.github/repo.yml`, never
+   hard-coded in a standard.
+3. **One rule, one home.** Each rule is stated once, in the standard that owns
+   it; others link to it. Do not copy a rule into a second file.
+4. **Decisions are records.** A lasting cross-repository choice gets a record in
+   `decisions/`. To change one, add a new record that supersedes it; never edit
+   an accepted one except to add the "Superseded by" line.
+5. **The maintainer decides.** Agents propose changes to the standard in pull
+   requests; a new rule is not in force until it is merged.
+
+## Working conventions
+
+- Conventional Commits for every commit and pull request title
+  ([commits](standards/commits.md)); scopes here are the standard's file names
+  (`commits`, `releasing`, `ci`, ...) plus `sync`, `decisions` and `deps`.
+- Pull requests are squash-merged on their title.
+- Every change adds a line to [CHANGELOG.md](CHANGELOG.md) ending with the PR
+  number.
+- Write plainly: short sentences, British spelling, no marketing words. A rule
+  says what to do, then why in one line.
+- Before changing a rule that the tool repositories already follow, check how
+  each of them does it today, and say in the PR which repositories change
+  behaviour.

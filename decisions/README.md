@@ -1,0 +1,23 @@
+# Decision records
+
+Choices the maintainer has made for every tool repository, so they are not
+reopened by accident. Each says what was decided, why, and what follows. To change
+one, add a new record that supersedes it; never edit history.
+
+Decisions about one repository's subject (geometry, materials, solvers) stay in
+that repository's `docs/decisions/`. Several records here started there; the
+"Origin" line names where.
+
+| No. | Decision | Date |
+|-----|----------|------|
+| [G-0001](G-0001-one-private-source-synced-copies.md) | One private source of the standard, synced into each repository | 2026-11-24 |
+| [G-0002](G-0002-conventional-commits.md) | Commits follow Conventional Commits; PRs are squash-merged on their title | 2026-11-21 |
+| [G-0003](G-0003-tags-are-permanent-releases.md) | Tags name releases only and are permanent | 2026-11-21 |
+| [G-0004](G-0004-release-on-merge.md) | Merging the release pull request makes the tag and release | 2026-11-22 |
+| [G-0005](G-0005-pre-1-0-and-version-lines.md) | Pre-1.0 until the maintainer decides; a repository may fix its version line | 2026-11-11 |
+| [G-0006](G-0006-no-private-data.md) | No private data or private names in public repositories | 2026-11-05 |
+| [G-0007](G-0007-one-docs-home-udrv.md) | One docs home per repository, the Pages site, as U/R/V/D manuals; no wiki | 2026-11-22 |
+| [G-0008](G-0008-example-figures-committed.md) | Example figures are committed and embedded in their READMEs | 2026-11-05 |
+| [G-0009](G-0009-deprecate-before-removing.md) | Public names are deprecated for a release before removal | 2026-11-21 |
+| [G-0010](G-0010-suite-layering.md) | The repositories are layered; imports point down only | 2026-11-05 |
+| [G-0011](G-0011-agents-md-entry-point.md) | `AGENTS.md` is the one entry point for agents and people | 2026-11-21 |
