@@ -4,7 +4,14 @@ Every change to the standard, newest first. Each line ends with its pull request
 The version is in synced file headers, so a tool repository shows which version
 of the standard it follows.
 
-## 0.1.0 - Unreleased
+## 0.1.1 - 2026-11-24
+
+### Added
+
+- The bug form asks for the system libraries the package loads (GEOS, Gmsh,
+  CalculiX) and where they came from (#4).
+
+## 0.1.0 - 2026-11-24
 
 ### Added
 
