@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devloop.dev/schemas/context-bundle/v1.json",
+  "title": "Context bundle",
+  "description": "What graphify returns for one scope: the symbols, edges, tests, docs and recent changes an agent may use, within a token budget. An agent reads only files this bundle lists.",
+  "x-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scope", "kind", "symbols", "inbound", "outbound", "docs", "budget_used"],
+  "$defs": {
+    "summarySource": {
+      "description": "How the node's summary was obtained, strongest first. inferred is an LLM guess and is never authoritative.",
+      "enum": ["name_only", "docstring", "derived", "inferred"]
+    },
+    "path": { "type": "string", "minLength": 1, "not": { "pattern": "(^/|(^|/)\\.\\.(/|$))" } },
+    "symbolId": { "type": "string", "minLength": 1 },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "kind", "file", "summary_source"],
+      "properties": {
+        "id": { "$ref": "#/$defs/symbolId" },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["module", "class", "function", "method", "variable", "directory"] },
+        "file": { "$ref": "#/$defs/path" },
+        "public": { "type": "boolean", "default": true },
+        "signature": { "type": "string" },
+        "summary": { "type": "string" },
+        "summary_source": { "$ref": "#/$defs/summarySource" },
+        "authoritative": { "type": "boolean", "default": true }
+      },
+      "if": { "properties": { "summary_source": { "const": "inferred" } } },
+      "then": { "required": ["authoritative"], "properties": { "authoritative": { "const": false } } }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "type", "file"],
+      "properties": {
+        "from": { "$ref": "#/$defs/symbolId" },
+        "to": { "$ref": "#/$defs/symbolId" },
+        "type": { "enum": ["import", "call", "reference", "contains"] },
+        "file": { "description": "The file on the far side of the edge; outbound files are readable.", "$ref": "#/$defs/path" }
+      }
+    },
+    "child": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "summary_source"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "summary": { "type": "string" },
+        "summary_source": { "$ref": "#/$defs/summarySource" },
+        "files": { "type": "integer", "minimum": 0 },
+        "cohesion": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$" },
+    "scope": { "description": "The path or symbol ID graphify was called with.", "type": "string", "minLength": 1 },
+    "kind": { "enum": ["module", "directory", "symbol", "pr", "change_set"] },
+    "depth": { "type": "integer", "minimum": 1, "default": 1 },
+    "symbols": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "inbound": { "description": "Edges from outside the scope into it.", "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "outbound": { "description": "Edges from the scope to outside it.", "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file"],
+        "properties": {
+          "file": { "$ref": "#/$defs/path" },
+          "covers": { "type": "array", "items": { "$ref": "#/$defs/symbolId" }, "default": [] }
+        }
+      },
+      "default": []
+    },
+    "docs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file"],
+        "properties": {
+          "file": { "$ref": "#/$defs/path" },
+          "symbols": { "type": "array", "items": { "$ref": "#/$defs/symbolId" }, "default": [] }
+        }
+      }
+    },
+    "recent": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha", "date", "files"],
+        "properties": {
+          "sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+          "date": { "type": "string", "format": "date-time" },
+          "subject": { "type": "string" },
+          "files": { "type": "array", "items": { "$ref": "#/$defs/path" } }
+        }
+      },
+      "default": []
+    },
+    "hot_path": { "description": "Symbols on the most-used call paths.", "type": "array", "items": { "$ref": "#/$defs/symbolId" }, "default": [] },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["depth", "children"],
+      "properties": {
+        "depth": { "description": "Depth of the scope in the directory tree.", "type": "integer", "minimum": 0 },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/child" } },
+        "cohesion": { "description": "Co-change correlation inside the scope; null without history.", "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "external_fan_in": { "type": "integer", "minimum": 0 },
+        "external_fan_out": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "budget_used": { "description": "Tokens this bundle costs to read.", "type": "integer", "minimum": 0 },
+    "budget_max": { "description": "The max_tokens graphify was called with; null for a raw bundle.", "type": ["integer", "null"], "minimum": 1 },
+    "raw": { "description": "True when the caller asked for raw content instead of summaries.", "type": "boolean", "default": false }
+  }
+}
