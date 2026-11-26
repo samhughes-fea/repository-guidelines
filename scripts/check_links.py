@@ -13,7 +13,7 @@ LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 def main() -> int:
     bad = []
     for md in sorted(ROOT.rglob("*.md")):
-        if ".git" in md.parts:
+        if ".git" in md.parts or "node_modules" in md.parts:
             continue
         for m in LINK.finditer(md.read_text()):
             target = m.group(1)
