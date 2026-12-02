@@ -33,6 +33,11 @@ of the standard it follows.
 ### Changed
 
 - Manifest `2026-q1` is released now that `contracts-v0.1.0` exists (#8).
+- The repository is public, so: the render test reads the confidential words
+  it guards against from the `PRIVATE_WORDS` secret instead of the code;
+  reference-blades leaves `repos.yml` (a sensitive repository is not synced
+  from here); and the sync never writes a private target's diff to the run
+  summary (#8).
 
 - The repository is public: `AGENTS.md` rule 1 and `SYNC.md` now say every file
   is public text, and the `private/` folder is dropped (#6).
