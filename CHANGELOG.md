@@ -28,6 +28,11 @@ of the standard it follows.
 - The repository is public: `AGENTS.md` rule 1 and `SYNC.md` now say every file
   is public text, and the `private/` folder is dropped (#6).
 
+### Fixed
+
+- `sync` skips a repository its token cannot reach (not created yet, or not
+  granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#7).
+
 ## 0.1.1 - 2026-11-24
 
 ### Added
@@ -46,18 +51,18 @@ of the standard it follows.
 - Decision records G-0001 to G-0011 (#1).
 - `sync/`: issue forms, pull request template block, base labels, `pr-title`,
   `label-sync`, CodeQL, Dependabot and a generic `release.yml` that reads
-  `.github/repo.yml`; `AGENTS.md` and `SECURITY.md` shared blocks.
+  `.github/repo.yml`; `AGENTS.md` and `SECURITY.md` shared blocks (#2).
 - `repos.yml`, `scripts/render.py`, `scripts/audit.py` and their tests; the
-  `sync` (dry run unless applied), `audit` and `checks` workflows.
+  `sync` (dry run unless applied), `audit` and `checks` workflows (#2).
 
 ### Changed
 
 - Changelog headings are Keep a Changelog's `## [X.Y.Z] - YYYY-MM-DD` under a
   `## [Unreleased]` top section; the release workflow also accepts them without
-  brackets. Synced standards go to `docs/conventions/standard/`.
+  brackets. Synced standards go to `docs/conventions/standard/` (#1, #2).
 
 ### Fixed
 
 - The sync token also needs **Workflows** and **Issues** read and write: the sync
   pushes `.github/workflows/` files and labels and assigns its pull request
-  (README "Sync token", `sync.yml` header).
+  (README "Sync token", `sync.yml` header) (#3).
