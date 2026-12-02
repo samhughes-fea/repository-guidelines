@@ -18,7 +18,7 @@ of the standard it follows.
 - `manifest/`: the first release, `2026-q1` (contracts v0.1.0, a draft until the
   tag exists), the release format and the upgrade story; `check-manifest` and the
   `manifest-compat` workflow for pull requests that touch more than one top-level
-  directory (#PR).
+  directory (#6).
 
 ## 0.1.1 - 2026-11-24
 
