@@ -1,0 +1,64 @@
+diff --git a/src/ledger/export.py b/src/ledger/export.py
+index 58db9f0..157de66 100644
+--- a/src/ledger/export.py
++++ b/src/ledger/export.py
+@@ -6,8 +6,8 @@ import csv
+ import io
+ import json
+ 
+-from .reconcile import Match, _round_totals
+-from .utils import format_money
++from .reconcile import Match
++from .utils import format_money, round_to_whole_units
+ 
+ 
+ def to_csv(match: Match) -> str:
+@@ -31,6 +31,6 @@ def to_json(match: Match) -> str:
+         "matched": len(match.pairs),
+         "ledger_only": len(match.unmatched_entries),
+         "bank_only": len(match.unmatched_lines),
+-        "total": format_money(_round_totals(match.total_minor)),
++        "total": format_money(round_to_whole_units(match.total_minor)),
+     }
+     return json.dumps(summary, sort_keys=True)
+diff --git a/src/ledger/reconcile.py b/src/ledger/reconcile.py
+index e4a1a46..f7ba813 100644
+--- a/src/ledger/reconcile.py
++++ b/src/ledger/reconcile.py
+@@ -8,6 +8,7 @@ from datetime import timedelta
+ from .accounts import Account, Entry
+ from .misc.csvio import StatementLine
+ from .misc.fx import convert_minor
++from .utils import round_to_whole_units
+ 
+ 
+ @dataclass
+@@ -40,7 +41,7 @@ def reconcile(account: Account, lines: list[StatementLine], window_days: int = 3
+     matched = {e.reference for e, _ in pairs}
+     total = sum(e.amount_minor for e, _ in pairs)
+     if for_export:
+-        total = _round_totals(total)
++        total = round_to_whole_units(total)
+         remaining = [_to_currency(line, account.currency) for line in remaining]
+     return Match(pairs, account.unmatched(matched), remaining, total)
+ 
+@@ -67,7 +68,3 @@ def _to_currency(line: StatementLine, currency: str) -> StatementLine:
+     if line.currency == currency:
+         return line
+     return StatementLine(line.booked_on, _amount_in(line, currency), line.description, currency)
+-
+-
+-def _round_totals(total_minor: int) -> int:
+-    return int(round(total_minor / 100.0)) * 100
+diff --git a/src/ledger/utils.py b/src/ledger/utils.py
+index 1355597..4094c66 100644
+--- a/src/ledger/utils.py
++++ b/src/ledger/utils.py
+@@ -29,3 +29,7 @@ def format_money(minor: int, currency: str = "GBP") -> str:
+ def parse_signed(amount: str, debit: bool) -> int:
+     minor = to_minor_units(amount)
+     return -minor if debit else minor
++
++
++def round_to_whole_units(total_minor: int) -> int:
++    return int(round(total_minor / 100.0)) * 100

@@ -3,7 +3,8 @@ name: release
 # Tags each component version that is new on main, once its checks pass, so a
 # release needs no one at a terminal. A component releases when the version in
 # its package.json has no tag yet (contracts: framework/package.json ->
-# contracts-vX.Y.Z; see framework/VERSIONING.md). Before tagging it re-runs the
+# contracts-vX.Y.Z; see framework/VERSIONING.md). The doc domain, until it has a
+# package, releases from the newest heading of conventions/documentation/CHANGELOG.md. Before tagging it re-runs the
 # gates: the framework tests, the fourteen rule checks, the manifest check, and
 # for contracts, no breaking schema change since the previous contracts tag.
 #

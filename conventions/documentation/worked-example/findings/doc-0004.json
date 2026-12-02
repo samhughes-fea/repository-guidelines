@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0004",
+  "module": "src/ledger/reconcile.py",
+  "domain": "documentation",
+  "subclass": "structural_ambiguity",
+  "detected_by": "judge:doc-auditor@0.1.0-draft",
+  "agent": {
+    "role": "auditor",
+    "prompt_version": "doc-auditor@0.1.0-draft",
+    "run_id": "worked-example-1"
+  },
+  "disposition": "accepted",
+  "resolution_window": "post_merge",
+  "evidence": {
+    "attempted_explanation": "reconcile() pairs each ledger entry with a bank line of the same amount within window_days and returns the pairs, the leftovers and the matched total. With for_export=True it also rounds the total to whole units and converts leftover foreign lines into the account currency.",
+    "why_it_failed": "The explanation needs an exception for one caller. Matching is a pure comparison; rounding and currency conversion are presentation for export, which also calls _round_totals itself. Match.total_minor therefore means the exact matched total or a rounded one depending on a flag the Match does not record, so no single sentence says what a Match holds.",
+    "graph_evidence": {
+      "query": "inbound(ledger.reconcile._round_totals); callers(ledger.reconcile.reconcile)",
+      "result": {
+        "_round_totals_called_by": [
+          "ledger.reconcile.reconcile",
+          "ledger.export.to_json"
+        ],
+        "reconcile_called_by_tests": [
+          "tests.ledger.test_reconcile.test_matches_within_window"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/ledger/reconcile.py, max_tokens=4000)",
+    "bundle_hash": "sha256:1abaed841232194994f4c382e2bf78310e749caba980c88e22e4f8e8ce05563e",
+    "tokens": 1292,
+    "summary_source": "docstring"
+  },
+  "proposed_resolution": "design_note",
+  "cross_refs": [
+    "doc-0003",
+    "doc-0005"
+  ],
+  "status": "open",
+  "severity": "medium"
+}

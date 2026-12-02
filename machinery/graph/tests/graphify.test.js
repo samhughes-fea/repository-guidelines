@@ -137,3 +137,20 @@ test("include narrows the bundle", { skip }, () => {
 test("an unknown scope is an error, not an empty bundle", { skip }, () => {
   assert.throws(() => graphify(extractGraph(exampleRepo({ history: false })), "src/nowhere"), /unknown scope/);
 });
+
+test("a descriptive directory name over unrelated modules is not trusted (decorative hierarchy)", { skip }, () => {
+  // billing/ sounds like one boundary, but fx and audit share nothing.
+  const tree = exampleRepo({ history: false });
+  move(tree, "src/ledger/misc/fx.py", "src/ledger/billing/fx.py");
+  move(tree, "src/ledger/misc/audit.py", "src/ledger/billing/audit.py");
+  write(tree, { "src/ledger/billing/__init__.py": "" });
+  edit(tree, "src/ledger/reconcile.py", [[".misc.fx", ".billing.fx"]]);
+  const lying = graphify(extractGraph(tree), "src/ledger", { depth: 2, max_tokens: 4000 });
+  const billing = lying.layout.children.find((c) => c.path === "src/ledger/billing");
+  assert.equal(billing.summary_source, "derived");
+  assert.match(billing.summary, /contains/);
+  // One module that the rest depends on is a boundary the name may vouch for.
+  move(tree, "src/ledger/billing/audit.py", "src/ledger/audit.py");
+  const honest = graphify(extractGraph(tree), "src/ledger", { depth: 2, max_tokens: 4000 });
+  assert.equal(honest.layout.children.find((c) => c.path === "src/ledger/billing").summary_source, "name_only");
+});

@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "src/ledger/export.py",
+  "kind": "module",
+  "depth": 1,
+  "symbols": [
+    {
+      "id": "ledger.export",
+      "name": "export",
+      "kind": "module",
+      "file": "src/ledger/export.py",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.export.to_json",
+      "name": "to_json",
+      "kind": "function",
+      "file": "src/ledger/export.py",
+      "signature": "(match: Match) -> str",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.export.to_csv",
+      "name": "to_csv",
+      "kind": "function",
+      "file": "src/ledger/export.py",
+      "signature": "(match: Match) -> str",
+      "summary_source": "name_only"
+    }
+  ],
+  "inbound": [],
+  "outbound": [
+    {
+      "from": "ledger.export.to_csv",
+      "to": "ledger.utils.format_money",
+      "type": "call",
+      "file": "src/ledger/utils.py"
+    },
+    {
+      "from": "ledger.export.to_json",
+      "to": "ledger.reconcile._round_totals",
+      "type": "call",
+      "file": "src/ledger/reconcile.py"
+    },
+    {
+      "from": "ledger.export.to_json",
+      "to": "ledger.utils.format_money",
+      "type": "call",
+      "file": "src/ledger/utils.py"
+    },
+    {
+      "from": "ledger.export",
+      "to": "ledger.reconcile",
+      "type": "import",
+      "file": "src/ledger/reconcile.py"
+    },
+    {
+      "from": "ledger.export",
+      "to": "ledger.utils",
+      "type": "import",
+      "file": "src/ledger/utils.py"
+    },
+    {
+      "from": "ledger.export.to_csv",
+      "to": "ledger.reconcile.Match",
+      "type": "reference",
+      "file": "src/ledger/reconcile.py"
+    },
+    {
+      "from": "ledger.export.to_json",
+      "to": "ledger.reconcile.Match",
+      "type": "reference",
+      "file": "src/ledger/reconcile.py"
+    },
+    {
+      "from": "ledger.export",
+      "to": "ledger.reconcile._round_totals",
+      "type": "reference",
+      "file": "src/ledger/reconcile.py"
+    },
+    {
+      "from": "ledger.export",
+      "to": "ledger.reconcile.Match",
+      "type": "reference",
+      "file": "src/ledger/reconcile.py"
+    },
+    {
+      "from": "ledger.export",
+      "to": "ledger.utils.format_money",
+      "type": "reference",
+      "file": "src/ledger/utils.py"
+    }
+  ],
+  "tests": [],
+  "docs": [],
+  "recent": [],
+  "hot_path": [],
+  "layout": {
+    "depth": 2,
+    "children": [],
+    "cohesion": null,
+    "external_fan_in": 0,
+    "external_fan_out": 2
+  },
+  "budget_used": 453,
+  "budget_max": 4000
+}
