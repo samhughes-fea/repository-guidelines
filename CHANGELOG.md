@@ -31,7 +31,7 @@ of the standard it follows.
 ### Fixed
 
 - `sync` skips a repository its token cannot reach (not created yet, or not
-  granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#PR).
+  granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#7).
 
 ## 0.1.1 - 2026-11-24
 
