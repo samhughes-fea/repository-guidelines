@@ -1,0 +1,90 @@
+name: manifest-compat
+
+# Cross-directory compatibility. Runs on pull requests that touch more than one
+# top-level directory, since that is where one part can break another. Checks:
+# schema round-trips and additive-only changes, that the findings and bundles
+# machinery and the worked examples emit validate against the contracts, that
+# the worked examples pass, and that every manifest release is consistent.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manifest-compat-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.dirs.outputs.run }}
+      dirs: ${{ steps.dirs.outputs.dirs }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Count the top-level directories the pull request touches
+        id: dirs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          dirs=$(git diff --name-only "$BASE...$HEAD" | awk -F/ 'NF > 1 { print $1 }' | sort -u | paste -sd, -)
+          count=0
+          if [[ -n "$dirs" ]]; then count=$(awk -F, '{ print NF }' <<< "$dirs"); fi
+          echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
+          if (( count > 1 )); then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+          echo "Top-level directories touched: ${dirs:-none} ($count)" >> "$GITHUB_STEP_SUMMARY"
+
+  compat:
+    needs: scope
+    if: needs.scope.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags: the published schemas and released manifests are read at their tags
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: framework/package-lock.json
+      - name: Install
+        working-directory: framework
+        run: npm ci
+      - name: Schema round-trips
+        working-directory: framework
+        run: node --test tests/schemas.test.js tests/compat.test.js
+      - name: Published schemas change only additively
+        run: |
+          tag=$(git tag --list 'contracts-v*' --sort=-v:refname | head -n1)
+          if [[ -z "$tag" ]]; then
+            echo "No contracts-v* tag yet: nothing is published."
+          else
+            node framework/src/cli.js check-compat --base "$tag"
+          fi
+      - name: Emitted findings and bundles validate against the contracts
+        # Rule 2 (findings carry a known schema_version and validate), rule 6
+        # (triage), rule 7 (no LLM authority in findings or bundles), rule 3
+        # (machinery accepts the contracts by major).
+        run: node framework/src/cli.js check-repo . --rule 2 --rule 3 --rule 6 --rule 7
+      - name: Worked examples
+        run: |
+          shopt -s nullglob
+          examples=(conventions/*/worked-example)
+          if (( ${#examples[@]} == 0 )); then
+            echo "No worked example yet (Phase 4)."
+            exit 0
+          fi
+          for ex in "${examples[@]}"; do
+            findings=("$ex"/findings/*.json)
+            bundles=("$ex"/bundles/*.json)
+            if (( ${#findings[@]} )); then node framework/src/cli.js validate --kind finding "${findings[@]}"; fi
+            if (( ${#bundles[@]} )); then node framework/src/cli.js validate --kind context-bundle "${bundles[@]}"; fi
+          done
+      - name: Manifest is internally consistent
+        run: node framework/src/cli.js check-manifest .
