@@ -61,6 +61,23 @@ To have every merge to `main` open sync pull requests, also set the repository
 variable `SYNC_APPLY` to `true`; otherwise apply a sync by hand from
 **Actions > sync > Run workflow** with "apply" ticked.
 
+### Private tool repositories
+
+Some tool repositories hold sensitive data and must stay private. Mark each one
+`private: true` in `repos.yml` **before** granting `SYNC_TOKEN` access to it.
+This repository's run logs, summaries and issues are public, so for such a
+repository:
+
+- `sync` writes only "changed" or "up to date" to the run summary: no file list,
+  no diff, no pull request link. The sync pull request itself, with its diff, is
+  opened in the private repository.
+- `audit` leaves it out of the report and the public "Repository settings audit"
+  issue; check its settings by hand.
+
+Nothing flows from a tool repository back into this one: the sync only writes
+into the tool repository. Its name is still listed in `repos.yml` and appears in
+run logs.
+
 ## Everything here is public
 
 This repository is public, and everything under `standards/` and `sync/` is also

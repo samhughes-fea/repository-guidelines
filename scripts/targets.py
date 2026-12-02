@@ -2,6 +2,7 @@
 
     python scripts/targets.py                 # every repository in repos.yml
     python scripts/targets.py "shell-fem, 1d-fem"
+    python scripts/targets.py --private reference-blades   # prints true or false
 
 Names not in repos.yml are dropped with a warning on stderr.
 """
@@ -17,8 +18,17 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _repos() -> dict:
+    return yaml.safe_load((ROOT / "repos.yml").read_text())["repos"]
+
+
+def is_private(name: str) -> bool:
+    """True when repos.yml marks the repository private (it holds sensitive data)."""
+    return bool((_repos().get(name) or {}).get("private"))
+
+
 def targets(want: str) -> list[str]:
-    known = list(yaml.safe_load((ROOT / "repos.yml").read_text())["repos"])
+    known = list(_repos())
     asked = [w.strip() for w in want.split(",") if w.strip()]
     if not asked:
         return known
@@ -29,4 +39,7 @@ def targets(want: str) -> list[str]:
 
 
 if __name__ == "__main__":
-    print(json.dumps(targets(sys.argv[1] if len(sys.argv) > 1 else "")))
+    if len(sys.argv) == 3 and sys.argv[1] == "--private":
+        print("true" if is_private(sys.argv[2]) else "false")
+    else:
+        print(json.dumps(targets(sys.argv[1] if len(sys.argv) > 1 else "")))

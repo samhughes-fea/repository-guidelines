@@ -8,6 +8,9 @@ fails, 0 when every check passes. A check the token cannot see (for example
 rulesets on a private repository without a paid plan) is reported as
 "unknown", not as a failure.
 
+Repositories marked `private: true` in repos.yml are not audited: the report
+goes into a public issue, and must say nothing about them.
+
 Rules: standards/github-settings.md.
 """
 
@@ -153,7 +156,7 @@ def audit_rulesets(get: Getter, owner: str, name: str) -> list[Result]:
     ]
 
 
-def report(results: list[Result], version: str) -> str:
+def report(results: list[Result], version: str, hidden: int = 0) -> str:
     bad = [r for r in results if r.status != "ok"]
     lines = [f"# Repository settings audit (standard {version})", ""]
     repos = sorted({r.repo for r in results})
@@ -170,6 +173,8 @@ def report(results: list[Result], version: str) -> str:
         lines += [f"| {r.repo} | {r.check} | {r.status} | {r.detail} |" for r in bad]
     else:
         lines.append("Every check passes.")
+    if hidden:
+        lines += ["", f"{hidden} private repositories are not audited here; check them by hand."]
     lines += ["", "Rules: `standards/github-settings.md`."]
     return "\n".join(lines) + "\n"
 
@@ -186,9 +191,14 @@ def main(argv: list[str] | None = None, get: Getter | None = None) -> int:
     data = yaml.safe_load((ROOT / "repos.yml").read_text())
     version = standard_version()
     results: list[Result] = []
+    hidden = 0
     for name, cfg in data["repos"].items():
+        if cfg.get("private"):
+            # The report goes into a public issue; say nothing about this one.
+            hidden += 1
+            continue
         results += audit_repo(get, data["owner"], name, cfg, version)
-    text = report(results, version)
+    text = report(results, version, hidden)
     if args.out:
         args.out.write_text(text)
     print(text)

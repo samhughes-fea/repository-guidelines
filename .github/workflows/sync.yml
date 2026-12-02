@@ -13,6 +13,10 @@ name: sync
 # Without it, public repositories are still rendered as a dry run. A repository
 # the token cannot reach (private without SYNC_TOKEN, not granted to the token,
 # or not created yet) is skipped with a warning, and the run stays green.
+#
+# This repository is public, and so are its run logs and summaries. For a
+# repository marked `private: true` in repos.yml the run shows only whether it
+# changed: no file list, no diff, no pull request link.
 
 on:
   push:
@@ -122,10 +126,21 @@ jobs:
         with:
           python-version: "3.12"
       - name: Render
+        id: render
         if: ${{ steps.reach.outputs.ok == 'true' }}
+        env:
+          REPO: ${{ matrix.repo }}
         run: |
+          set -euo pipefail
           python -m pip install --quiet pyyaml
-          python standard/scripts/render.py --repo "${{ matrix.repo }}" --target target
+          private=$(python standard/scripts/targets.py --private "$REPO")
+          echo "private=${private}" >> "$GITHUB_OUTPUT"
+          if [ "$private" = "true" ]; then
+            # Keep the file list out of this public log.
+            python standard/scripts/render.py --repo "$REPO" --target target > /dev/null
+          else
+            python standard/scripts/render.py --repo "$REPO" --target target
+          fi
       - name: Show the diff
         id: diff
         if: ${{ steps.reach.outputs.ok == 'true' }}
@@ -138,6 +153,10 @@ jobs:
             exit 0
           fi
           echo "changed=true" >> "$GITHUB_OUTPUT"
+          if [ "${{ steps.render.outputs.private }}" = "true" ]; then
+            echo "### ${{ matrix.repo }}: changed (private repository; details are not shown here)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           {
             echo "### ${{ matrix.repo }}"
             echo
@@ -159,6 +178,7 @@ jobs:
           GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
           REPO: ${{ github.repository_owner }}/${{ matrix.repo }}
           OWNER: ${{ github.repository_owner }}
+          PRIVATE: ${{ steps.render.outputs.private }}
         run: |
           set -euo pipefail
           version=$(grep -m1 -oE '^## \[?[0-9]+\.[0-9]+\.[0-9]+' ../standard/CHANGELOG.md | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
@@ -168,7 +188,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
           git commit -q -m "$title"
-          git push --force origin "$branch"
+          if [ "$PRIVATE" = "true" ]; then
+            # GitHub's push reply names the branch's pull request URL.
+            git push --quiet --force origin "$branch" 2> /dev/null || { echo "::error::push to ${REPO} failed"; exit 1; }
+          else
+            git push --force origin "$branch"
+          fi
           {
             echo "Synced from the shared development standard ${version}. Files with a \"synced\" header are owned by the standard; change them there. Text between the guidelines markers in AGENTS.md, SECURITY.md and the PR template is replaced; the rest of each file is this repository's."
             echo
@@ -182,10 +207,12 @@ jobs:
           } > "$RUNNER_TEMP/body.md"
           number=$(gh pr list --repo "$REPO" --head "$branch" --state open --json number -q '.[0].number')
           if [ -n "$number" ]; then
-            gh pr edit "$number" --repo "$REPO" --title "$title" --body-file "$RUNNER_TEMP/body.md"
-            echo "Updated ${REPO}#${number}" >> "$GITHUB_STEP_SUMMARY"
+            gh pr edit "$number" --repo "$REPO" --title "$title" --body-file "$RUNNER_TEMP/body.md" > /dev/null
+            if [ "$PRIVATE" = "true" ]; then shown="${REPO}: sync pull request updated"; else shown="Updated ${REPO}#${number}"; fi
+            echo "$shown" >> "$GITHUB_STEP_SUMMARY"
           else
             url=$(gh pr create --repo "$REPO" --head "$branch" --base main --title "$title" --body-file "$RUNNER_TEMP/body.md" --assignee "$OWNER")
-            gh pr edit "$url" --add-label maintenance || echo "::notice::label 'maintenance' not on ${REPO} yet"
-            echo "Opened ${url}" >> "$GITHUB_STEP_SUMMARY"
+            gh pr edit "$url" --add-label maintenance > /dev/null || echo "::notice::label 'maintenance' not on ${REPO} yet"
+            if [ "$PRIVATE" = "true" ]; then shown="${REPO}: sync pull request opened"; else shown="Opened ${url}"; fi
+            echo "$shown" >> "$GITHUB_STEP_SUMMARY"
           fi

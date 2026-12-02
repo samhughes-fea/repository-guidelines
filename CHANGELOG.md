@@ -22,6 +22,9 @@ of the standard it follows.
 - The `release` workflow: on each push to `main` it tags every component version
   that has no tag yet, after re-running the tests, rule checks, manifest check and
   (for contracts) the compatibility check (#6).
+- `private: true` in `repos.yml` for a tool repository that holds sensitive data:
+  `sync` shows only whether it changed, and `audit` leaves it out of the public
+  report and issue; `reference-blades` is marked private (#PR).
 
 ### Changed
 

@@ -1,6 +1,11 @@
 # The tool repositories the standard is synced into, with each one's profile and
 # the seed for its .github/repo.yml. After the first sync the repository owns
 # its .github/repo.yml; the values here are only used when that file is missing.
+#
+# private: true marks a repository that holds sensitive data and must stay
+# private. This repository is public, so its runs show nothing about such a
+# repository's contents or settings: sync writes no diff or file list for it, and
+# the audit leaves it out of the public report and issue.
 owner: samhughes-fea
 
 repos:
@@ -48,4 +53,5 @@ repos:
 
   reference-blades:
     profile: data-repo
+    private: true
     scopes: [wind, tidal, materials, sections, dlc, catalogue]

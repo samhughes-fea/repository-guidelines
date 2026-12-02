@@ -84,3 +84,24 @@ def test_main_writes_report(tmp_path: Path) -> None:
     code = audit.main(["--out", str(out)], get=fake(GOOD_REPO))
     assert code == 0
     assert "Every check passes." in out.read_text()
+
+
+def test_private_repos_are_left_out(tmp_path: Path) -> None:
+    import yaml
+
+    private = [n for n, c in yaml.safe_load((ROOT / "repos.yml").read_text())["repos"].items() if c.get("private")]
+    asked: list[str] = []
+    good = fake(GOOD_REPO)
+
+    def get(path: str):
+        asked.append(path)
+        return good(path)
+
+    out = tmp_path / "report.md"
+    audit.main(["--out", str(out)], get=get)
+    text = out.read_text()
+    for name in private:
+        assert name not in text
+        assert not any(f"/{name}" in p for p in asked)
+    if private:
+        assert f"{len(private)} private repositories are not audited here" in text
