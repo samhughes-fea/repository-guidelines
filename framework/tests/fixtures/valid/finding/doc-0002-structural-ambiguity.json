@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0002",
+  "module": "src/ledger/reconcile.py",
+  "domain": "documentation",
+  "subclass": "structural_ambiguity",
+  "detected_by": "judge:doc-auditor@1.0.0",
+  "agent": { "role": "auditor", "prompt_version": "doc-auditor@1.0.0", "run_id": "run-42" },
+  "session_id": "session-7",
+  "evidence": {
+    "attempted_explanation": "reconcile() matches ledger entries to bank lines, except when called from export, where it also rounds totals.",
+    "why_it_failed": "The rounding branch contradicts the matching contract; the module has two jobs and no explanation covers both.",
+    "graph_evidence": {
+      "query": "cohesion(src/ledger)",
+      "result": { "cohesion": 0.21 },
+      "extractor": "git-cochange@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/ledger/reconcile.py, max_tokens=4000)",
+    "bundle_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tokens": 3120,
+    "summary_source": "derived"
+  },
+  "proposed_resolution": "design_note",
+  "cross_refs": ["doc-0001"],
+  "status": "open",
+  "severity": "high"
+}

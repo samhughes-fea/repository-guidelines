@@ -1,0 +1,36 @@
+name: ci
+
+# The framework's own tests: schemas, validators, compatibility, the guard and
+# one test per non-negotiable rule (framework/tests/).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  framework:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: framework
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # rule 1 compares the schemas with the latest contracts-v* tag
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: framework/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Tests
+        run: npm test

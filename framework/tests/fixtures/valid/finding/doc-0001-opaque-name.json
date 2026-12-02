@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0001",
+  "module": "src/ledger/utils.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.1.0",
+  "disposition": "accepted",
+  "resolution_window": "post_merge",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path_lint(src/ledger/utils.py)",
+      "result": { "segment": "utils", "banned": true, "symbols": 7 },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "proposed_resolution": "code_fix",
+  "cross_refs": [],
+  "status": "open",
+  "severity": "medium"
+}

@@ -26,7 +26,9 @@ repository**; the rules for tool repositories are in [standards/](standards/READ
 
 - Conventional Commits for every commit and pull request title
   ([commits](standards/commits.md)); scopes here are the standard's file names
-  (`commits`, `releasing`, `ci`, ...) plus `sync`, `decisions` and `deps`.
+  (`commits`, `releasing`, `ci`, ...) plus `sync`, `decisions` and `deps`; for
+  the framework rebuild, the part or convention changed (`contracts`, `graph`,
+  `manifest`, `naming`, `layout`, ...).
 - Pull requests are squash-merged on their title.
 - Every change adds a line to [CHANGELOG.md](CHANGELOG.md) ending with the PR
   number.
@@ -35,3 +37,15 @@ repository**; the rules for tool repositories are in [standards/](standards/READ
 - Before changing a rule that the tool repositories already follow, check how
   each of them does it today, and say in the PR which repositories change
   behaviour.
+
+## The framework rebuild
+
+The repository is being rebuilt as the framework described in
+[START_HERE.md](START_HERE.md), one phase per pull request, in the order its
+"Iteration 1 scope" gives. [CHARTER.md](CHARTER.md) fences the scope; temptations go
+in [BACKLOG.md](BACKLOG.md). Before a framework pull request:
+
+```bash
+cd framework && npm ci && npm test       # schemas, validators, one test per rule
+node src/cli.js check-repo ..            # the fourteen rules against this checkout
+```

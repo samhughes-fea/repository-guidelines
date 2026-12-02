@@ -4,6 +4,18 @@ Every change to the standard, newest first. Each line ends with its pull request
 The version is in synced file headers, so a tool repository shows which version
 of the standard it follows.
 
+## Unreleased
+
+### Added
+
+- The framework rebuild brief, saved as `START_HERE.md`, with `CHARTER.md`,
+  `ROADMAP.md`, `BACKLOG.md` and `out-of-scope/platform-infra.md`; the sync
+  documentation moves from `README.md` to `SYNC.md` (#5).
+- `framework/` (`@devloop/contracts` 0.1.0): the five v1 schemas, the six loop
+  shapes, `COMPATIBILITY.md`, `VERSIONING.md`, the validators and CLI
+  (`validate`, `check-compat`, `assert-disposition`, `check-repo`), checks for the
+  fourteen non-negotiable rules, and the `ci` and `self-check` workflows (#5).
+
 ## 0.1.1 - 2026-11-24
 
 ### Added
