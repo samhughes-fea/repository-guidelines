@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devloop.dev/schemas/finding/v1.json",
+  "title": "Finding",
+  "description": "One observation about one module, made by a detector or a judge, with the evidence that supports it and its triage state.",
+  "x-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "finding_id",
+    "module",
+    "domain",
+    "subclass",
+    "detected_by",
+    "evidence",
+    "status",
+    "severity"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Version of this schema the finding was written against. The major selects the schema file (v1.json); validators accept the latest major and the one before it.",
+      "type": "string",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$"
+    },
+    "finding_id": {
+      "description": "Stable ID, unique within the findings store. Convention: <domain prefix>-<4+ digit sequence>, for example doc-0007.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*-[0-9]{4,}$"
+    },
+    "module": {
+      "description": "The module the finding is about: a path relative to the repository root, or a stable symbol ID from the graph.",
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "description": "The convention domain that owns the subclass, for example documentation.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "subclass": {
+      "description": "The finding class from the domain's taxonomy, for example opaque_name or structural_ambiguity.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "detected_by": {
+      "description": "What produced the finding: a deterministic detector or an LLM judge, with an optional version.",
+      "type": "string",
+      "pattern": "^(detector|judge):[a-z0-9][a-z0-9._/-]*(@[0-9A-Za-z.+-]+)?$"
+    },
+    "agent": {
+      "description": "The agent run that produced or triaged the finding. Required when detected_by is a judge.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "prompt_version", "run_id"],
+      "properties": {
+        "role": { "type": "string", "minLength": 1 },
+        "prompt_version": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._/-]*@[0-9A-Za-z.+-]+$" },
+        "run_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "session_id": {
+      "description": "The agent session the run belonged to, for joining with provenance records.",
+      "type": "string",
+      "minLength": 1
+    },
+    "disposition": {
+      "description": "Triage outcome. Absent means not yet triaged.",
+      "enum": ["accepted", "rejected_as_noise", "deferred"]
+    },
+    "resolution_window": {
+      "description": "Whether the finding must be resolved before the change merges or may follow it.",
+      "enum": ["pre_merge", "post_merge"],
+      "default": "post_merge"
+    },
+    "evidence": {
+      "description": "What supports the finding. At least one block; which blocks are required depends on the subclass.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "graph_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["query", "extractor", "authoritative"],
+          "properties": {
+            "query": { "description": "The graph query that was run, as text.", "type": "string", "minLength": 1 },
+            "result": { "description": "The query's result, as returned." },
+            "extractor": {
+              "description": "The extractor that built the graph the query ran on, with its version. Prefixes semantic: and llm: mark LLM-derived annotations.",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._:/-]*(@[0-9A-Za-z.+-]+)?$"
+            },
+            "authoritative": {
+              "description": "False for anything LLM-derived. Non-authoritative evidence cannot file a finding on its own.",
+              "type": "boolean"
+            }
+          }
+        },
+        "mutation_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mutant_id", "operator", "survived"],
+          "properties": {
+            "mutant_id": { "type": "string", "minLength": 1 },
+            "operator": { "type": "string", "minLength": 1 },
+            "survived": { "type": "boolean" },
+            "tests_run": { "type": "array", "items": { "type": "string" }, "default": [] }
+          }
+        },
+        "measurement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["metric", "value"],
+          "properties": {
+            "metric": { "type": "string", "minLength": 1 },
+            "value": { "type": "number" },
+            "unit": { "type": "string" },
+            "baseline": { "type": "number" },
+            "threshold": { "type": "number" }
+          }
+        },
+        "attempted_explanation": {
+          "description": "For structural_ambiguity: the best explanation the agent could write.",
+          "type": "string",
+          "minLength": 1
+        },
+        "why_it_failed": {
+          "description": "For structural_ambiguity: why that explanation is not clear and contradiction-free.",
+          "type": "string",
+          "minLength": 1
+        },
+        "event_ref": {
+          "description": "A reference to the event that triggered detection, such as a CI run URL or a webhook delivery ID.",
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_ref": {
+          "description": "A reference to a stored artifact, such as a recorded bundle path or a report.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "context_acquired": {
+      "description": "How the agent learned about the module. Required for judges.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query", "bundle_hash", "tokens"],
+      "properties": {
+        "query": { "description": "The graphify call, as text.", "type": "string", "minLength": 1 },
+        "bundle_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "tokens": { "type": "integer", "minimum": 0 },
+        "summary_source": { "enum": ["name_only", "docstring", "derived", "inferred"] }
+      }
+    },
+    "proposed_resolution": {
+      "enum": ["doc_fix", "code_fix", "design_note", "test_fix", "benchmark_add", "regenerate_graph"]
+    },
+    "proposed_break_point": {
+      "description": "For circular_dependency: the edge to cut.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string" }
+      }
+    },
+    "cross_refs": {
+      "description": "Related findings, by finding_id.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*-[0-9]{4,}$" },
+      "default": []
+    },
+    "status": {
+      "enum": ["open", "resolved", "closed"]
+    },
+    "resolved_by": {
+      "description": "The mechanism that confirmed the resolution. Never a judge or other agent: agents propose, mechanisms adjudicate.",
+      "type": "string",
+      "pattern": "^(detector|test|ci|mutation|measurement|human|commit):[^\\s]+$"
+    },
+    "severity": {
+      "enum": ["info", "low", "medium", "high", "critical"]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["subclass"], "properties": { "subclass": { "const": "structural_ambiguity" } } },
+      "then": {
+        "properties": { "evidence": { "required": ["attempted_explanation", "why_it_failed"] } }
+      }
+    },
+    {
+      "if": { "required": ["subclass"], "properties": { "subclass": { "const": "circular_dependency" } } },
+      "then": { "required": ["proposed_break_point"] }
+    },
+    {
+      "if": { "required": ["detected_by"], "properties": { "detected_by": { "pattern": "^judge:" } } },
+      "then": { "required": ["agent", "context_acquired"] }
+    },
+    {
+      "if": { "required": ["status"], "properties": { "status": { "const": "resolved" } } },
+      "then": {
+        "required": ["resolved_by", "disposition"],
+        "properties": { "disposition": { "const": "accepted" } }
+      }
+    },
+    {
+      "if": {
+        "required": ["evidence"],
+        "properties": {
+          "evidence": {
+            "required": ["graph_evidence"],
+            "properties": { "graph_evidence": { "properties": { "extractor": { "pattern": "^(semantic|llm):" } } } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence": { "properties": { "graph_evidence": { "properties": { "authoritative": { "const": false } } } } }
+        }
+      }
+    }
+  ]
+}

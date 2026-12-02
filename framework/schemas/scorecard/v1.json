@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devloop.dev/schemas/scorecard/v1.json",
+  "title": "Scorecard",
+  "description": "Whether each domain's loop works, over one period: how many findings it filed, how they were triaged, and what they cost.",
+  "x-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "period", "domains"],
+  "$defs": {
+    "rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "count": { "type": "integer", "minimum": 0 },
+    "domainScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["findings_total", "disposition_breakdown"],
+      "properties": {
+        "findings_total": { "$ref": "#/$defs/count" },
+        "disposition_breakdown": {
+          "description": "Counts per disposition; untriaged counts findings with none. They sum to findings_total.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["accepted", "rejected_as_noise", "deferred", "untriaged"],
+          "properties": {
+            "accepted": { "$ref": "#/$defs/count" },
+            "rejected_as_noise": { "$ref": "#/$defs/count" },
+            "deferred": { "$ref": "#/$defs/count" },
+            "untriaged": { "$ref": "#/$defs/count" }
+          }
+        },
+        "revert_rate": { "description": "Share of resolutions later reverted.", "$ref": "#/$defs/rate" },
+        "finding_resolution_rate": { "description": "Share of accepted findings resolved in the period.", "$ref": "#/$defs/rate" },
+        "detector_yield": {
+          "description": "Findings per detector run, keyed by detector name.",
+          "type": "object",
+          "propertyNames": { "pattern": "^(detector|judge):[a-z0-9][a-z0-9._/-]*$" },
+          "additionalProperties": { "type": "number", "minimum": 0 },
+          "default": {}
+        },
+        "cost_per_finding": {
+          "description": "Mean cost of one accepted finding.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tokens"],
+          "properties": {
+            "tokens": { "type": "number", "minimum": 0 },
+            "usd": { "type": "number", "minimum": 0 }
+          }
+        },
+        "mutation_escape_rate": { "description": "Share of mutants that survived; null where the domain does not mutate.", "$ref": "#/$defs/rate" },
+        "prompt_version": {
+          "description": "Prompt versions the period's judge findings came from, with their finding counts.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z0-9][a-z0-9._/-]*@[0-9A-Za-z.+-]+$" },
+          "additionalProperties": { "$ref": "#/$defs/count" },
+          "default": {}
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$" },
+    "repository": { "type": "string", "minLength": 1 },
+    "manifest": { "type": "string", "pattern": "^[0-9]{4}-q[1-4]$" },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "format": "date" },
+        "to": { "type": "string", "format": "date" }
+      }
+    },
+    "domains": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/domainScore" }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "example/ledger",
+  "manifest": "2026-q1",
+  "period": { "from": "2026-01-01", "to": "2026-03-31" },
+  "domains": {
+    "documentation": {
+      "findings_total": 12,
+      "disposition_breakdown": { "accepted": 7, "rejected_as_noise": 3, "deferred": 1, "untriaged": 1 },
+      "revert_rate": 0,
+      "finding_resolution_rate": 0.71,
+      "detector_yield": { "detector:naming": 0.4, "judge:doc-auditor": 0.2 },
+      "cost_per_finding": { "tokens": 2900 },
+      "mutation_escape_rate": null,
+      "prompt_version": { "doc-auditor@1.0.0": 4 }
+    }
+  }
+}

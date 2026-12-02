@@ -1,0 +1,44 @@
+name: self-check
+
+# Dogfood (rule 14): run the framework on this repository. Today that is the
+# fourteen rule checks and validation of this repository's own findings/;
+# Phase 7 adds the doc-auditor, whose findings land in findings/.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-check-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  self-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # rules 1 and 12 read the tags
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: framework/package-lock.json
+      - name: Install
+        working-directory: framework
+        run: npm ci
+      - name: Rule checks
+        run: node framework/src/cli.js check-repo .
+      - name: Validate findings/
+        run: |
+          shopt -s nullglob
+          files=(findings/*.json)
+          if (( ${#files[@]} )); then
+            node framework/src/cli.js validate --kind finding "${files[@]}"
+          else
+            echo "findings/ is empty: the first real finding is a Phase 7 deliverable"
+          fi

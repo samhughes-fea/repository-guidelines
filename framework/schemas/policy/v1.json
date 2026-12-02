@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devloop.dev/schemas/policy/v1.json",
+  "title": "Policy",
+  "description": "One consumer repository's configuration (.docs-policy.yml). It pins a manifest release, never individual component versions.",
+  "x-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "manifest", "scope"],
+  "$defs": {
+    "agentSwitch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": { "enabled": { "type": "boolean" } }
+    },
+    "summarySource": { "enum": ["name_only", "docstring", "derived", "inferred"] },
+    "glob": { "type": "string", "minLength": 1 }
+  },
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$" },
+    "manifest": {
+      "description": "The manifest release this repository adopts, by name: manifest/releases/<name>.json.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-q[1-4]$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modules", "docs_root"],
+      "properties": {
+        "modules": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/glob" } },
+        "docs_root": { "type": "string", "minLength": 1 },
+        "excluded": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/glob" }, "default": [] }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "archivist": { "$ref": "#/$defs/agentSwitch" },
+        "sync": { "$ref": "#/$defs/agentSwitch" },
+        "auditor": { "$ref": "#/$defs/agentSwitch" }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gate": { "description": "off reports nothing; warn reports; block fails the check.", "enum": ["off", "warn", "block"], "default": "warn" },
+        "threshold": { "description": "Share of public symbols that must have a doc entry.", "type": "number", "minimum": 0, "maximum": 1, "default": 1 },
+        "tools": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "default": [] }
+      }
+    },
+    "naming": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path_segments": { "description": "Minimum meaningful segments in a module path.", "type": "integer", "minimum": 1, "default": 3 },
+        "forbid": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "default": ["utils", "helpers", "common", "misc", "core", "base", "shared", "lib", "types"]
+        },
+        "allow_qualified": { "description": "Allow a forbidden name when qualified, such as geometry_utils.", "type": "boolean", "default": true },
+        "test_mirror": { "description": "Tests mirror the source tree.", "type": "boolean", "default": true },
+        "findings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "auto_triage": {
+              "description": "Disposition applied to naming findings without a human: none leaves them untriaged.",
+              "enum": ["none", "deferred"],
+              "default": "none"
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "depth_min": { "type": "integer", "minimum": 1, "default": 3 },
+        "depth_max": { "type": "integer", "minimum": 1, "default": 5 },
+        "fanout": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": { "type": "integer", "minimum": 1, "default": 3 },
+            "max": { "type": "integer", "minimum": 1, "default": 15 }
+          }
+        },
+        "mirror_required": { "type": "boolean", "default": true }
+      }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary_source": {
+          "description": "Weakest summary source accepted without a summary_unavailable finding, and the largest share of inferred nodes tolerated in a bundle.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minimum": { "$ref": "#/$defs/summarySource", "default": "derived" },
+            "max_inferred_share": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.1 }
+          }
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "exclude": { "description": "Paths left out of bundles entirely.", "type": "array", "items": { "$ref": "#/$defs/glob" }, "default": [] },
+            "flag_opaque": { "description": "Mark nodes whose summary is inferred instead of silently including them.", "type": "boolean", "default": true }
+          }
+        },
+        "depth": { "description": "Default graphify depth.", "type": "integer", "minimum": 1, "default": 1 }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "budget_tokens": { "type": "integer", "minimum": 1, "default": 8000 },
+        "domain_overrides": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "budget_tokens": { "type": "integer", "minimum": 1 } }
+          },
+          "default": {}
+        },
+        "graphify_required": { "description": "Judges must call graphify before reading anything.", "type": "boolean", "default": true },
+        "cost_per_finding_target": { "description": "Target tokens spent per accepted finding.", "type": "integer", "minimum": 1 }
+      }
+    },
+    "conventions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "findings_store": { "type": "string", "minLength": 1, "default": ".docs-findings" },
+        "design_note_required_for": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "default": ["structural_ambiguity", "decorative_hierarchy"]
+        }
+      }
+    },
+    "iteration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "module_done_when": {
+          "description": "Conditions, by name, that mark a module's iteration done.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "default": ["no_open_pre_merge_findings", "coverage_at_threshold"]
+        },
+        "review_cadence": { "enum": ["per_pr", "weekly", "fortnightly", "monthly", "per_release"], "default": "fortnightly" }
+      }
+    }
+  }
+}

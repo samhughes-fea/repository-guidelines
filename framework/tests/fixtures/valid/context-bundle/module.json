@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "src/ledger/reconcile.py",
+  "kind": "module",
+  "depth": 1,
+  "symbols": [
+    { "id": "ledger.reconcile", "name": "reconcile", "kind": "module", "file": "src/ledger/reconcile.py", "summary_source": "docstring", "summary": "Match ledger entries to bank lines." },
+    { "id": "ledger.reconcile.reconcile", "name": "reconcile", "kind": "function", "file": "src/ledger/reconcile.py", "signature": "(entries: list[Entry], lines: list[BankLine]) -> Match", "summary_source": "name_only" },
+    { "id": "ledger.reconcile._round", "name": "_round", "kind": "function", "file": "src/ledger/reconcile.py", "public": false, "summary_source": "inferred", "authoritative": false, "summary": "Probably rounds export totals." }
+  ],
+  "inbound": [ { "from": "ledger.export", "to": "ledger.reconcile.reconcile", "type": "call", "file": "src/ledger/export.py" } ],
+  "outbound": [ { "from": "ledger.reconcile", "to": "ledger.accounts.Account", "type": "import", "file": "src/ledger/accounts.py" } ],
+  "tests": [ { "file": "tests/ledger/test_reconcile.py", "covers": ["ledger.reconcile.reconcile"] } ],
+  "docs": [ { "file": "docs/reference/reconcile.md", "symbols": ["ledger.reconcile.reconcile"] } ],
+  "recent": [ { "sha": "0123abc", "date": "2026-02-01T10:00:00Z", "subject": "fix: round totals on export", "files": ["src/ledger/reconcile.py", "src/ledger/export.py"] } ],
+  "hot_path": ["ledger.reconcile.reconcile"],
+  "layout": { "depth": 2, "children": [], "cohesion": 0.21, "external_fan_in": 1, "external_fan_out": 1 },
+  "budget_used": 3120,
+  "budget_max": 4000
+}

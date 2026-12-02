@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devloop.dev/schemas/provenance/v1.json",
+  "title": "Provenance",
+  "description": "Who and what produced one commit: authorship tags, the prompt versions in play, and the session.",
+  "x-schema-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "commit_sha", "tags"],
+  "$defs": {
+    "agentRef": {
+      "description": "{agent}@{version}, for example doc-auditor@1.0.0 or a human handle with @human.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*@[0-9A-Za-z.+-]+$"
+    },
+    "agentRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/agentRef" }, "default": [] }
+  },
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$" },
+    "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "tags": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "co-authored-by": { "$ref": "#/$defs/agentRefs" },
+        "assisted-by": { "$ref": "#/$defs/agentRefs" },
+        "generated-by": { "$ref": "#/$defs/agentRefs" },
+        "reviewed-by": { "$ref": "#/$defs/agentRefs" }
+      }
+    },
+    "prompt_versions": {
+      "description": "Prompt name to the version used, for example {\"doc-auditor\": \"1.0.0\"}.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9._/-]*$" },
+      "additionalProperties": { "type": "string", "pattern": "^[0-9A-Za-z.+-]+$" },
+      "default": {}
+    }
+  }
+}

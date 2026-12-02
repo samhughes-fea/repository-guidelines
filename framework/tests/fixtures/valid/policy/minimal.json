@@ -1,0 +1,5 @@
+{
+  "schema_version": "1.0.0",
+  "manifest": "2026-q1",
+  "scope": { "modules": ["src/ledger"], "docs_root": "docs" }
+}

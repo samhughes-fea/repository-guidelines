@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0003",
+  "module": "src/ledger",
+  "domain": "documentation",
+  "subclass": "circular_dependency",
+  "detected_by": "detector:layout@0.1.0",
+  "disposition": "accepted",
+  "resolution_window": "pre_merge",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cycles(src/ledger)",
+      "result": [["ledger.accounts", "ledger.reconcile", "ledger.accounts"]],
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "proposed_resolution": "code_fix",
+  "proposed_break_point": { "from": "ledger.reconcile", "to": "ledger.accounts", "reason": "reconcile only needs the Account type" },
+  "status": "resolved",
+  "resolved_by": "detector:layout@0.1.0",
+  "severity": "high"
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "manifest": "2026-q1",
+  "scope": { "modules": ["src/ledger"], "docs_root": "docs", "excluded": ["src/ledger/vendor/**"] },
+  "agents": { "archivist": { "enabled": false }, "sync": { "enabled": true }, "auditor": { "enabled": true } },
+  "coverage": { "gate": "block", "threshold": 0.9, "tools": ["interrogate"] },
+  "naming": { "path_segments": 3, "forbid": ["utils", "helpers"], "allow_qualified": true, "test_mirror": true, "findings": { "auto_triage": "deferred" } },
+  "layout": { "depth_min": 3, "depth_max": 5, "fanout": { "min": 3, "max": 15 }, "mirror_required": true },
+  "graph": { "summary_source": { "minimum": "derived", "max_inferred_share": 0.1 }, "budget": { "exclude": ["**/generated/**"], "flag_opaque": true }, "depth": 2 },
+  "context": { "budget_tokens": 6000, "domain_overrides": { "documentation": { "budget_tokens": 8000 } }, "graphify_required": true, "cost_per_finding_target": 2500 },
+  "conventions": { "findings_store": ".docs-findings", "design_note_required_for": ["structural_ambiguity"] },
+  "iteration": { "module_done_when": ["no_open_pre_merge_findings"], "review_cadence": "fortnightly" }
+}

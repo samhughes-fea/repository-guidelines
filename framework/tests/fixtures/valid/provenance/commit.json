@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+  "session_id": "session-7",
+  "tags": {
+    "generated-by": ["doc-auditor@1.0.0"],
+    "reviewed-by": ["maintainer@human"]
+  },
+  "prompt_versions": { "doc-auditor": "1.0.0" }
+}
