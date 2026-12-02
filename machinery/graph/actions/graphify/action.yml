@@ -1,0 +1,78 @@
+name: graphify
+description: Build the code graph of a Python tree and write a context bundle (context-bundle/v1.json) for one scope.
+
+inputs:
+  root:
+    description: The tree to read, relative to the workspace.
+    default: "."
+  scope:
+    description: A directory, a module file or id, or a symbol id.
+    required: true
+  depth:
+    description: How many levels of child directories to summarise.
+    default: "1"
+  max-tokens:
+    description: Token budget; empty for a raw bundle.
+    default: "8000"
+  src:
+    description: Package roots under root, space-separated.
+    default: "src"
+  tests:
+    description: Test roots under root, space-separated.
+    default: "tests"
+  docs:
+    description: Documentation roots under root, space-separated.
+    default: "docs"
+  output:
+    description: Where to write the bundle.
+    default: graphify-bundle.json
+
+outputs:
+  bundle:
+    description: Path of the bundle file.
+    value: ${{ steps.run.outputs.bundle }}
+  budget-used:
+    description: Tokens the bundle costs.
+    value: ${{ steps.run.outputs.budget_used }}
+  over-budget:
+    description: "true when even the smallest bundle exceeds max-tokens (report context_bloat)."
+    value: ${{ steps.run.outputs.over_budget }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: "22"
+    - name: Install the graph package
+      shell: bash
+      working-directory: ${{ github.action_path }}/../../../..
+      run: npm ci --workspace machinery/graph --include-workspace-root=false --no-audit --no-fund
+    - name: graphify
+      id: run
+      shell: bash
+      env:
+        CLI: ${{ github.action_path }}/../../bin/cli.js
+        ROOT: ${{ inputs.root }}
+        SCOPE: ${{ inputs.scope }}
+        DEPTH: ${{ inputs.depth }}
+        MAX: ${{ inputs.max-tokens }}
+        SRC: ${{ inputs.src }}
+        TESTS: ${{ inputs.tests }}
+        DOCS: ${{ inputs.docs }}
+        OUT: ${{ inputs.output }}
+      run: |
+        args=(graphify "$ROOT" "$SCOPE" --depth "$DEPTH")
+        if [[ -n "$MAX" ]]; then args+=(--max-tokens "$MAX"); else args+=(--raw); fi
+        for d in $SRC; do args+=(--src "$d"); done
+        for d in $TESTS; do args+=(--tests "$d"); done
+        for d in $DOCS; do args+=(--docs "$d"); done
+        node "$CLI" "${args[@]}" > "$OUT"
+        used=$(node -e 'const b=require(process.argv[1]); console.log(b.budget_used)' "$(realpath "$OUT")")
+        over=$(node -e 'const b=require(process.argv[1]); console.log(b.budget_max !== null && b.budget_used > b.budget_max)' "$(realpath "$OUT")")
+        {
+          echo "bundle=$OUT"
+          echo "budget_used=$used"
+          echo "over_budget=$over"
+        } >> "$GITHUB_OUTPUT"
+        echo "graphify $SCOPE: $used tokens (budget ${MAX:-raw})" >> "$GITHUB_STEP_SUMMARY"

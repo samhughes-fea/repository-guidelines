@@ -27,9 +27,8 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: framework/package-lock.json
+          cache-dependency-path: package-lock.json
       - name: Install
-        working-directory: framework
         run: npm ci
       - name: Rule checks
         run: node framework/src/cli.js check-repo .

@@ -1,7 +1,7 @@
 name: ci
 
-# The framework's own tests: schemas, validators, compatibility, the guard and
-# one test per non-negotiable rule (framework/tests/).
+# Every package's tests: the framework (schemas, validators, compatibility, the
+# guard, one test per non-negotiable rule) and the graph substrate.
 on:
   push:
     branches: [main]
@@ -18,9 +18,6 @@ jobs:
   framework:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: framework
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,8 +26,11 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: framework/package-lock.json
+          cache-dependency-path: package-lock.json
+      - uses: actions/setup-python@v7 # the graph's Python extractor
+        with:
+          python-version: "3.12"
       - name: Install
         run: npm ci
       - name: Tests
-        run: npm test
+        run: npm test --workspaces

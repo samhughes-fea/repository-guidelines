@@ -12,7 +12,6 @@ the generator (Phase 6) can take over its job.
 | shell-fem | python-package |
 | anisotropic-section-model | python-package |
 | 1d-fem | python-package |
-| reference-blades | data-repo |
 
 ## What is here
 
