@@ -1,0 +1,23 @@
+{
+  "name": "@devloop/graph",
+  "version": "0.1.0",
+  "description": "The code graph and the graphify retrieval API.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js"
+  },
+  "bin": {
+    "devloop-graph": "./bin/cli.js"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "@devloop/contracts": "^0.1.0"
+  }
+}
