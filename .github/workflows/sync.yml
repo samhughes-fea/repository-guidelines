@@ -130,14 +130,24 @@ jobs:
         id: diff
         if: ${{ steps.reach.outputs.ok == 'true' }}
         working-directory: target
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          REPO: ${{ github.repository_owner }}/${{ matrix.repo }}
         run: |
           git add -A
+          # This repository is public, so its run summaries are too: a private
+          # target's diff (which quotes its files) is never written there.
+          private=$(gh api "repos/$REPO" --jq .private 2>/dev/null || echo true)
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "### ${{ matrix.repo }}: up to date" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           echo "changed=true" >> "$GITHUB_OUTPUT"
+          if [ "$private" != "false" ]; then
+            echo "### ${{ matrix.repo }}: $(git diff --cached --name-only | wc -l) file(s) to sync (private repository: diff not shown)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           {
             echo "### ${{ matrix.repo }}"
             echo

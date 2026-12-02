@@ -1,0 +1,9 @@
+{
+  "release": "2026-q4",
+  "status": "draft",
+  "components": {
+    "contracts": "v0.1.0",
+    "graph": "v0.1.0"
+  },
+  "notes": "Adds the graph substrate and graphify for Python. Becomes released once graph-v0.1.0 is tagged."
+}

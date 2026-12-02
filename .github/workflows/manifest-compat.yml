@@ -52,9 +52,8 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: framework/package-lock.json
+          cache-dependency-path: package-lock.json
       - name: Install
-        working-directory: framework
         run: npm ci
       - name: Schema round-trips
         working-directory: framework
@@ -72,6 +71,13 @@ jobs:
         # (triage), rule 7 (no LLM authority in findings or bundles), rule 3
         # (machinery accepts the contracts by major).
         run: node framework/src/cli.js check-repo . --rule 2 --rule 3 --rule 6 --rule 7
+      - name: The graph emits bundles the contracts accept
+        run: |
+          shopt -s nullglob
+          for ex in conventions/*/worked-example; do
+            node machinery/graph/bin/cli.js graphify "$ex" src --depth 2 --max-tokens 4000 > bundle.json
+            node framework/src/cli.js validate --kind context-bundle bundle.json
+          done
       - name: Worked examples
         run: |
           shopt -s nullglob

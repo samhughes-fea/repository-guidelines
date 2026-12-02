@@ -1,0 +1,12 @@
+{
+  "name": "repository-guidelines",
+  "private": true,
+  "description": "npm workspaces: each package below is released on its own tag (framework/VERSIONING.md).",
+  "workspaces": [
+    "framework",
+    "machinery/graph"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces"
+  }
+}

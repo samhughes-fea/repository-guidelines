@@ -8,8 +8,8 @@ The order of work. A phase starts only when the one before it is merged; the bri
 | Phase | Builds | Tag | State |
 |---|---|---|---|
 | 1. Charter and contracts | README, CHARTER, ROADMAP, BACKLOG, `framework/` (5 schemas, 6 loop shapes, validators, CLI, rule checks) | `contracts-v0.1.0` | Done (#5) |
-| 2. Manifest and compat CI | `manifest/`, `manifest-compat.yml` | none | In review |
-| 3. Graph substrate | `machinery/graph/`: extractors, `graphify`, queries, action | `graph-v0.1.0` | Not started |
+| 2. Manifest and compat CI | `manifest/`, `manifest-compat.yml` | none | Done (#6) |
+| 3. Graph substrate | `machinery/graph/`: extractors, `graphify`, queries, action | `graph-v0.1.0` | In review |
 | 4. Documentation convention | `conventions/INDEX.md`, `conventions/documentation/` with the worked example | `doc-v0.1.0` | Not started |
 | 5. Documentation machinery | `machinery/INDEX.md`, `machinery/documentation/`: detectors, judges, emit-finding | `doc-v0.2.0` | Not started |
 | 6. Generator and adopters | `generator/`, `adopters/`, `examples/worked-example-index.md` | none | Not started |
