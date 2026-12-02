@@ -6,6 +6,8 @@
 //   check-compat <old.json> <new.json>        compare two schema files
 //   check-compat --base <git-ref> [--root .]  compare the schemas with a ref
 //   assert-disposition <file|dir>...          check triage of findings (rule 6)
+//   check-manifest [root]                     check manifest/releases/ is consistent
+//   pending-tags [root]                       print "<tag> <previous tag or -> <dir>" per untagged component version
 //   check-repo [root] [--rule N]... [--require-own-finding]
 //
 // Exit status: 0 when everything passes, 1 when anything fails, 2 on usage.
@@ -18,10 +20,11 @@ import { checkCompat } from "./validators/compat.js";
 import { checkPublished } from "./validators/published.js";
 import { assertDisposition } from "./validators/disposition.js";
 import { checkRepo } from "./rules/index.js";
+import { checkManifest, pendingTags } from "./validators/manifest.js";
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error("usage: devloop-contracts validate --kind <kind> <path>... | check-compat (<old> <new> | --base <ref>) | assert-disposition <path>... | check-repo [root]");
+  console.error("usage: devloop-contracts validate --kind <kind> <path>... | check-compat (<old> <new> | --base <ref>) | assert-disposition <path>... | check-manifest [root] | check-repo [root]");
   return 2;
 }
 
@@ -99,6 +102,17 @@ export function main(argv) {
       } else console.log(`ok   ${f}`);
     }
     return bad ? 1 : 0;
+  }
+  if (cmd === "check-manifest") {
+    const root = resolve(args[0] ?? ".");
+    const problems = checkManifest(root);
+    for (const p of problems) console.log(`FAIL ${p}`);
+    if (!problems.length) console.log("manifest consistent");
+    return problems.length ? 1 : 0;
+  }
+  if (cmd === "pending-tags") {
+    for (const t of pendingTags(resolve(args[0] ?? "."))) console.log(`${t.tag} ${t.previous ?? "-"} ${t.dir}`);
+    return 0;
   }
   if (cmd === "check-repo") {
     const only = [];

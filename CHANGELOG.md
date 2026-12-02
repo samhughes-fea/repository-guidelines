@@ -15,6 +15,18 @@ of the standard it follows.
   shapes, `COMPATIBILITY.md`, `VERSIONING.md`, the validators and CLI
   (`validate`, `check-compat`, `assert-disposition`, `check-repo`), checks for the
   fourteen non-negotiable rules, and the `ci` and `self-check` workflows (#5).
+- `manifest/`: the first release, `2026-q1` (contracts v0.1.0, a draft until the
+  tag exists), the release format and the upgrade story; `check-manifest` and the
+  `manifest-compat` workflow for pull requests that touch more than one top-level
+  directory (#6).
+- The `release` workflow: on each push to `main` it tags every component version
+  that has no tag yet, after re-running the tests, rule checks, manifest check and
+  (for contracts) the compatibility check (#6).
+
+### Changed
+
+- The repository is public: `AGENTS.md` rule 1 and `SYNC.md` now say every file
+  is public text, and the `private/` folder is dropped (#6).
 
 ## 0.1.1 - 2026-11-24
 

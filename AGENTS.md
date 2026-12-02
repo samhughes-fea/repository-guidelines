@@ -6,10 +6,11 @@ repository**; the rules for tool repositories are in [standards/](standards/READ
 
 ## Hard rules
 
-1. **Synced text is public.** Everything under `standards/` and `sync/` ends up in
-   public repositories. Never write a confidential project or blade name, private
-   data, a credential, or a link into this repository there. Private notes go in
-   `private/`.
+1. **Everything here is public.** This repository is public, and `standards/` and
+   `sync/` are also copied into the tool repositories. Never write a confidential
+   project or blade name, private data or a credential anywhere in it, and keep
+   private notes out of it entirely. Synced text never links into this
+   repository: its relative links resolve in the tool repository it lands in.
 2. **Generic, not tailored.** A standard reads the same in every tool repository.
    Repository-specific values (scopes, area labels, version line, Python versions)
    are parameters in `repos.yml` and the target's `.github/repo.yml`, never

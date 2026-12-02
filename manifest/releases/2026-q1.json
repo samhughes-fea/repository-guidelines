@@ -1,0 +1,8 @@
+{
+  "release": "2026-q1",
+  "status": "draft",
+  "components": {
+    "contracts": "v0.1.0"
+  },
+  "notes": "First release: the v1 contracts only. Graph and documentation join as they ship. Becomes released once the contracts-v0.1.0 tag exists."
+}
