@@ -56,6 +56,7 @@ settings > Fine-grained tokens):
 
 Save it in this repository as the Actions secret `SYNC_TOKEN`. Until
 `SYNC_TOKEN` exists, `sync` only does dry runs and `audit` stops with a notice.
+A repository the token cannot reach is skipped with a warning in the run summary.
 To have every merge to `main` open sync pull requests, also set the repository
 variable `SYNC_APPLY` to `true`; otherwise apply a sync by hand from
 **Actions > sync > Run workflow** with "apply" ticked.
