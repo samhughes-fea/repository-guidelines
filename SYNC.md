@@ -22,7 +22,6 @@ the generator (Phase 6) can take over its job.
 | [`decisions/`](decisions/README.md) | Cross-repository decision records (G-0001, ...) | No; the standards carry the rules |
 | `sync/` | Workflows, issue forms, PR template, base labels, community files | Yes, file by file |
 | `repos.yml` | Each repository's profile and its own values | No |
-| `private/` | Notes that must never leave this repository | Never |
 
 ## Sync and audit
 
@@ -61,13 +60,14 @@ To have every merge to `main` open sync pull requests, also set the repository
 variable `SYNC_APPLY` to `true`; otherwise apply a sync by hand from
 **Actions > sync > Run workflow** with "apply" ticked.
 
-## Public and private
+## Everything here is public
 
-This repository is private, but **everything under `standards/` and `sync/` is
-published** the moment it is synced into a public repository. Write it as public
-text: no confidential project names, no private data, no links into this
-repository (a public reader gets a 404). Anything that must stay private goes in
-`private/`.
+This repository is public, and everything under `standards/` and `sync/` is also
+copied into the tool repositories. Write every file as public text: no
+confidential project names, no private data, no credentials. Synced text links
+to other synced files, not into this repository, because a relative link resolves
+against the tool repository it lands in. Notes that must stay private do not
+belong in this repository at all.
 
 ## How a rule changes
 

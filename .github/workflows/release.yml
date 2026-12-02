@@ -1,0 +1,73 @@
+name: release
+
+# Tags each component version that is new on main, once its checks pass, so a
+# release needs no one at a terminal. A component releases when the version in
+# its package.json has no tag yet (contracts: framework/package.json ->
+# contracts-vX.Y.Z; see framework/VERSIONING.md). Before tagging it re-runs the
+# gates: the framework tests, the fourteen rule checks, the manifest check, and
+# for contracts, no breaking schema change since the previous contracts tag.
+#
+# It only creates tags. It never merges, never pushes a branch, and never
+# changes a manifest: flipping a manifest release from draft to released is a
+# reviewed pull request.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create tags
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: framework/package-lock.json
+      - name: Install
+        working-directory: framework
+        run: npm ci
+      - name: Find untagged component versions
+        id: pending
+        run: |
+          node framework/src/cli.js pending-tags . > pending.txt
+          cat pending.txt
+          if [[ -s pending.txt ]]; then echo "any=true" >> "$GITHUB_OUTPUT"; else echo "any=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Tests
+        if: steps.pending.outputs.any == 'true'
+        working-directory: framework
+        run: npm test
+      - name: Rule checks
+        if: steps.pending.outputs.any == 'true'
+        run: node framework/src/cli.js check-repo .
+      - name: Manifest
+        if: steps.pending.outputs.any == 'true'
+        run: node framework/src/cli.js check-manifest .
+      - name: Create the tags
+        if: steps.pending.outputs.any == 'true'
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          while read -r tag previous dir; do
+            if [[ "$tag" == contracts-v* && "$previous" != "-" ]]; then
+              node framework/src/cli.js check-compat --base "$previous"
+            fi
+            git tag -a "$tag" "$SHA" -m "$tag ($dir)"
+            git push origin "refs/tags/$tag"
+            echo "Tagged $tag at $SHA" >> "$GITHUB_STEP_SUMMARY"
+          done < pending.txt

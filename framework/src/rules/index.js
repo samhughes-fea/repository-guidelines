@@ -13,6 +13,7 @@ import { SchemaSet, DEFAULT_SCHEMAS_DIR } from "../validators/schemas.js";
 import { assertDisposition } from "../validators/disposition.js";
 import { checkPublished, latestContractsTag } from "../validators/published.js";
 import { JUDGE_TOOLS } from "../guards/bundle-reader.js";
+import { checkManifest } from "../validators/manifest.js";
 import { listFiles, readText, readJson, exists, subdirs } from "./files.js";
 
 export const DETERMINISTIC_SHARE = 0.7;
@@ -96,7 +97,7 @@ export function policyFiles(root) {
 
 function pinsManifest(root, opts) {
   const set = schemaSet(opts);
-  const problems = [];
+  const problems = [...checkManifest(root)];
   const releases = new Set(listFiles(root, "manifest/releases").map((f) => posix.basename(f, ".json")));
   for (const f of policyFiles(root)) {
     const text = readText(root, f);
