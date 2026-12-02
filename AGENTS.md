@@ -47,6 +47,6 @@ The repository is being rebuilt as the framework described in
 in [BACKLOG.md](BACKLOG.md). Before a framework pull request:
 
 ```bash
-cd framework && npm ci && npm test       # schemas, validators, one test per rule
-node src/cli.js check-repo ..            # the fourteen rules against this checkout
+npm ci && npm test --workspaces            # every package: framework, machinery/graph
+node framework/src/cli.js check-repo .      # the fourteen rules against this checkout
 ```

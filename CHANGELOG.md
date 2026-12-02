@@ -22,8 +22,17 @@ of the standard it follows.
 - The `release` workflow: on each push to `main` it tags every component version
   that has no tag yet, after re-running the tests, rule checks, manifest check and
   (for contracts) the compatibility check (#6).
+- `machinery/graph/` (`@devloop/graph` 0.1.0): Python extractors (symbols,
+  typed dependency edges, directories, git history, doc index), `graphify` with
+  depth, token budgets and `summary_source`, the deterministic queries, the
+  `graphify` composite action, and its tests. The worked example's Python module
+  (`conventions/documentation/worked-example/src/`) it is tested against. A root
+  `package.json` makes the packages npm workspaces. Draft manifest `2026-q4` adds
+  the graph (#PR).
 
 ### Changed
+
+- Manifest `2026-q1` is released now that `contracts-v0.1.0` exists (#PR).
 
 - The repository is public: `AGENTS.md` rule 1 and `SYNC.md` now say every file
   is public text, and the `private/` folder is dropped (#6).
