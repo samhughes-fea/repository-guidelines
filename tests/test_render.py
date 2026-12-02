@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -16,8 +17,12 @@ import render  # noqa: E402
 REPOS = list(yaml.safe_load((ROOT / "repos.yml").read_text())["repos"])
 PROFILES = {"python-package", "data-repo"}
 
-# Words that must never appear in synced (public) text.
-PRIVATE_WORDS = re.compile(r"cotide|tidalshell|blade-structure|repository-guidelines", re.IGNORECASE)
+# Words that must never appear in synced (public) text. The confidential ones
+# are not written here, because this repository is public: they come from the
+# PRIVATE_WORDS environment variable (the Actions secret of the same name), one
+# word or phrase per line or separated by "|".
+_secret_words = [w.strip() for w in re.split(r"[|\n]", os.environ.get("PRIVATE_WORDS", "")) if w.strip()]
+PRIVATE_WORDS = re.compile("|".join(map(re.escape, ["repository-guidelines", *_secret_words])), re.IGNORECASE)
 
 
 def synced_sources() -> list[Path]:
