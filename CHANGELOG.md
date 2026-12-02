@@ -23,6 +23,11 @@ of the standard it follows.
   that has no tag yet, after re-running the tests, rule checks, manifest check and
   (for contracts) the compatibility check (#6).
 
+### Changed
+
+- The repository is public: `AGENTS.md` rule 1 and `SYNC.md` now say every file
+  is public text, and the `private/` folder is dropped (#6).
+
 ## 0.1.1 - 2026-11-24
 
 ### Added
