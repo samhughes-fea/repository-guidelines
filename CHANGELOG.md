@@ -19,6 +19,9 @@ of the standard it follows.
   tag exists), the release format and the upgrade story; `check-manifest` and the
   `manifest-compat` workflow for pull requests that touch more than one top-level
   directory (#6).
+- The `release` workflow: on each push to `main` it tags every component version
+  that has no tag yet, after re-running the tests, rule checks, manifest check and
+  (for contracts) the compatibility check (#6).
 
 ## 0.1.1 - 2026-11-24
 

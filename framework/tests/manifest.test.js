@@ -80,3 +80,13 @@ test("an empty manifest/releases/ fails; no manifest/ at all holds vacuously", (
 test("this repository's manifest is consistent", () => {
   assert.deepEqual(checkManifest(REPO_ROOT), []);
 });
+
+test("pending-tags lists each component version that has no tag yet", async () => {
+  const { pendingTags } = await import("../src/validators/manifest.js");
+  const root = makeRepo({ "framework/package.json": contractsPkg("0.1.0"), "machinery/graph/package.json": graphPkg("^0.1.0") }, { git: true });
+  assert.deepEqual(pendingTags(root).map((t) => [t.tag, t.previous]), [["contracts-v0.1.0", null], ["graph-v0.1.0", null]]);
+  sh(root, "tag", "contracts-v0.1.0");
+  assert.deepEqual(pendingTags(root).map((t) => t.tag), ["graph-v0.1.0"]);
+  writeFiles(root, { "framework/package.json": contractsPkg("0.2.0") });
+  assert.deepEqual(pendingTags(root).map((t) => [t.tag, t.previous]), [["contracts-v0.2.0", "contracts-v0.1.0"], ["graph-v0.1.0", null]]);
+});

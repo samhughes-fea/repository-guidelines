@@ -4,4 +4,4 @@ export { assertDisposition } from "./validators/disposition.js";
 export { checkPublished, latestContractsTag } from "./validators/published.js";
 export { createJudgeTools, surfacedFiles, bundleHash, SpeculativeReadError, JUDGE_TOOLS } from "./guards/bundle-reader.js";
 export { RULES, checkRepo } from "./rules/index.js";
-export { checkManifest, checkRelease, caretAccepts, COMPONENTS } from "./validators/manifest.js";
+export { checkManifest, checkRelease, caretAccepts, pendingTags, COMPONENTS } from "./validators/manifest.js";

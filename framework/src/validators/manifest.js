@@ -145,3 +145,26 @@ export function checkManifest(root) {
   for (const d of drafts) if (d !== sorted[sorted.length - 1]) p.push(`manifest/releases/${d}.json: only the newest release may be a draft`);
   return p;
 }
+
+/**
+ * Tags a release should create: for each component whose package.json exists,
+ * <tag prefix>-v<version>, when that tag does not exist yet.
+ * @returns {{component: string, tag: string, dir: string, previous: string|null}[]}
+ */
+export function pendingTags(root) {
+  const out = [];
+  for (const [component, spec] of Object.entries(COMPONENTS)) {
+    if (!exists(root, `${spec.dir}/package.json`)) continue;
+    const { version } = readJson(root, `${spec.dir}/package.json`);
+    const tag = `${spec.tag}-v${version}`;
+    if (tagExists(root, tag)) continue;
+    let previous = null;
+    try {
+      previous = git(root, ["tag", "--list", `${spec.tag}-v*`, "--sort=-v:refname"]).split("\n").filter(Boolean)[0] ?? null;
+    } catch {
+      previous = null;
+    }
+    out.push({ component, tag, dir: spec.dir, previous });
+  }
+  return out;
+}

@@ -47,5 +47,9 @@ A tag is pushed only when, on the commit it names:
 4. For any tag after Phase 2: `manifest-compat` passes for the manifest that will
    include it.
 
-`release.yml` (Phase 7) automates the checks and creates the tag; until then the
-maintainer tags by hand after the same checks pass.
+`.github/workflows/release.yml` does this on every push to `main`: for each
+component whose `package.json` version has no tag yet (`devloop-contracts
+pending-tags`), it re-runs the gates above and creates the tag. To release, merge a
+pull request that raises the version; nobody pushes tags by hand. The workflow only
+creates tags: it never merges and never pushes a branch, and moving a manifest
+release from `draft` to `released` stays a reviewed pull request.

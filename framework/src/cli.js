@@ -7,6 +7,7 @@
 //   check-compat --base <git-ref> [--root .]  compare the schemas with a ref
 //   assert-disposition <file|dir>...          check triage of findings (rule 6)
 //   check-manifest [root]                     check manifest/releases/ is consistent
+//   pending-tags [root]                       print "<tag> <previous tag or -> <dir>" per untagged component version
 //   check-repo [root] [--rule N]... [--require-own-finding]
 //
 // Exit status: 0 when everything passes, 1 when anything fails, 2 on usage.
@@ -19,7 +20,7 @@ import { checkCompat } from "./validators/compat.js";
 import { checkPublished } from "./validators/published.js";
 import { assertDisposition } from "./validators/disposition.js";
 import { checkRepo } from "./rules/index.js";
-import { checkManifest } from "./validators/manifest.js";
+import { checkManifest, pendingTags } from "./validators/manifest.js";
 
 function usage(msg) {
   if (msg) console.error(msg);
@@ -108,6 +109,10 @@ export function main(argv) {
     for (const p of problems) console.log(`FAIL ${p}`);
     if (!problems.length) console.log("manifest consistent");
     return problems.length ? 1 : 0;
+  }
+  if (cmd === "pending-tags") {
+    for (const t of pendingTags(resolve(args[0] ?? "."))) console.log(`${t.tag} ${t.previous ?? "-"} ${t.dir}`);
+    return 0;
   }
   if (cmd === "check-repo") {
     const only = [];
