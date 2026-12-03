@@ -44,6 +44,9 @@ of the standard it follows.
 ### Changed
 
 - Manifest `2026-q4` is released now that `graph-v0.1.0` exists (#10).
+- The synced standards (`data-and-security.md`, `testing.md`) no longer name the
+  private reference repository; the render test now guards them with the
+  `PRIVATE_WORDS` secret (#10).
 - Manifest `2026-q1` is released now that `contracts-v0.1.0` exists (#8).
 - The repository is public, so: the render test reads the confidential words
   it guards against from the `PRIVATE_WORDS` secret instead of the code;
