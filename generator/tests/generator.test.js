@@ -36,6 +36,9 @@ function sourceWithRelease() {
   cpSync(join(DEFAULT_SOURCE, "adopters"), join(src, "adopters"), { recursive: true });
   cpSync(join(DEFAULT_SOURCE, "manifest"), join(src, "manifest"), { recursive: true });
   for (const d of ["framework", "machinery/graph", "machinery/documentation"]) cpSync(join(DEFAULT_SOURCE, d, "package.json"), join(src, d, "package.json"));
+  // The tag holds the package at the version the release pins, whatever main has moved on to.
+  const pkg = join(src, "machinery", "documentation", "package.json");
+  writeFileSync(pkg, JSON.stringify({ ...JSON.parse(readFileSync(pkg, "utf8")), version: "0.3.0" }));
   const p = join(src, "manifest", "releases", "2027-q1.json");
   writeFileSync(p, JSON.stringify({ ...JSON.parse(readFileSync(p, "utf8")), status: "released" }));
   git(src, "init", "-q", "-b", "main");
@@ -128,7 +131,9 @@ test("sync-manifest pins a released release and the workflow follows its doc tag
   const wf = readFileSync(join(dir, ".github/workflows/doc-audit.yml"), "utf8");
   assert.match(wf, /doc-audit\.yml@doc-v0\.3\.0/);
   assert.match(wf, /ref: doc-v0\.3\.0/);
-  assert.throws(() => syncManifest(dir, "2027-q1"), /draft; pin a released one/);
+  const draft = join(src, "manifest", "releases", "2099-q1.json");
+  writeFileSync(draft, JSON.stringify({ ...JSON.parse(readFileSync(join(src, "manifest", "releases", "2027-q1.json"), "utf8")), name: "2099-q1", status: "draft" }));
+  assert.throws(() => syncManifest(dir, "2099-q1", { source: src }), /draft; pin a released one/);
 });
 
 test("check-compat flags a workflow pinned off the manifest", () => {
