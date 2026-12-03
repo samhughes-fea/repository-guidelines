@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import re
 import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,6 +57,22 @@ def standard_version() -> str:
         if m:
             return m.group(1)
     raise SystemExit("CHANGELOG.md has no version heading")
+
+
+# Files the shared workflows consist of. The callers pin the last commit that
+# changed one of them, so a sync pull request follows only a real change.
+SHARED_PATHS = (".github/workflows/reusable-*.yml", "shared/")
+
+
+def workflows_sha() -> str:
+    """The last commit that changed a shared workflow (needs the git history)."""
+    out = subprocess.run(
+        ["git", "log", "-1", "--format=%H", "--", *SHARED_PATHS],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", out):
+        raise SystemExit("no commit changes the shared workflows; is this a shallow clone?")
+    return out
 
 
 def load_repos() -> dict:
@@ -130,6 +147,7 @@ def plan(repo: str, target: Path) -> Plan:
         "package": cfg.get("package", ""),
         "version_line": str(cfg.get("version-line", "")),
         "stable": "true" if cfg.get("stable") else "false",
+        "workflows_sha": workflows_sha(),
     }
     files: dict[Path, str] = {}
 

@@ -19,3 +19,5 @@ repository. A private repository not listed in `repos.yml` writes the same thin
 files by hand. PyPI publishing, which trusted publishing does not allow from a
 called workflow, stays in the repository's own `release.yml`. Supersedes
 [G-0001](G-0001-one-private-source-synced-copies.md).
+
+**Superseded by** [G-0013](G-0013-pin-shared-workflows.md) for the `@main` ref only.

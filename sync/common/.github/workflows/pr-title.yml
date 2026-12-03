@@ -11,6 +11,6 @@ permissions:
 
 jobs:
   conventional:
-    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-pr-title.yml@main
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-pr-title.yml@@@workflows_sha@@ # pinned by the sync
     with:
       scopes: "@@scopes@@"
