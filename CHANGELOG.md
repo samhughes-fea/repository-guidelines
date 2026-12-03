@@ -52,7 +52,7 @@ of the standard it follows.
   install, examples, with the same commands everywhere), the repository
   conventions they rely on, a pull request fast lane (tests not marked `slow`, in
   parallel, oldest and newest Python; everything on `main`, nightly and with the
-  new `full-ci` label), `tests` values in `repos.yml`; decision G-0014 (#PR).
+  new `full-ci` label), `tests` values in `repos.yml`; decision G-0014 (#16).
 
 ### Changed
 
