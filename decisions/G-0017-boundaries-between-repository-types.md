@@ -19,7 +19,8 @@ reproducible.
 
 **Follows.** A tool's `src/` never reads a database layout; its tests and
 examples may read a database checkout and skip without it
-([data-and-security](../standards/data-and-security.md#private-data)). A gap an
-orchestrator finds is an issue in the tool or database, not a local patch. Tools
+([data-and-security](../standards/data-and-security.md#private-data)). A bug or gap an
+orchestrator finds is filed in the tool or database with a public reproduction;
+the orchestrator works around it on its pinned tag until a fixed release lands. Tools
 release bottom up, then orchestrators move their pins. Extends
 [G-0010](G-0010-suite-layering.md) from the tool layers to all four types.

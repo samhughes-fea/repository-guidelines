@@ -108,7 +108,7 @@ What crosses a boundary is fixed and versioned; nothing else does.
 | guideline -> any | links to the standard by full URL; synced thin files with the standard's version in a header; the shared `AGENTS.md` block | the sync's pull request in the consumer | the guideline repository; the consumer merges the sync PR |
 | guideline -> any | `reusable-*.yml` workflows, called with the consumer's `repos.yml` values as inputs | full commit SHA ([G-0013](../decisions/G-0013-pin-shared-workflows.md)) | the guideline repository, reviewed as a change to every consumer |
 | tool -> tool below | the lower tool's public API ([api-stability](api-stability.md)) | release tag ([releasing](releasing.md#pinning)) | the lower tool, deprecating before removing |
-| orchestrator -> tool | the tool's public API only; no private names (`_x`), no monkey-patching | release tag | the tool; the orchestrator moves its pin |
+| orchestrator -> tool | the tool's public API only; no private names (`_x`), no monkey-patching. Back the other way: bug reports ([below](#bugs-flow-back-to-the-tool)) | release tag | the tool; the orchestrator moves its pin |
 | orchestrator -> external program | input decks and output files in the program's own format | the program's version, recorded with every result | the orchestrator |
 | orchestrator or tool tests -> database | data files in the database's documented format, validated by its schema | the database's tag or commit, recorded with every result | the database, bumping the schema version on a breaking change |
 
@@ -128,3 +128,26 @@ Rules that follow:
 - **Generic code moves down.** When an orchestrator's model would serve another
   repository, it moves into a tool (new or existing) and the orchestrator
   imports it; until then it is logged as an issue in the orchestrator.
+
+## Bugs flow back to the tool
+
+Wiring a tool into an orchestrator's pipeline is often where its bugs show up.
+They are fixed in the tool, not in the orchestrator.
+
+1. **File it in the tool.** Open a bug report in the tool repository with its
+   issue form, labelled `bug` and the `area: <scope>` it touches
+   ([planning](planning.md#issues), [labels](labels.md#rules)). A missing
+   feature is a "gap in a lower package" issue instead.
+2. **Reproduce it in public terms.** The report carries a minimal case built from
+   public or synthetic inputs and the tool's tag. It never names the private
+   orchestrator or database, and never attaches their data
+   ([data-and-security](data-and-security.md#private-data)).
+3. **Work around it in the orchestrator.** Keep the pin on the known tag, and put
+   the workaround in one place with a comment linking the tool's issue, so it is
+   found and removed later.
+4. **Move the pin when the fix is released.** Once a tool release fixes it, the
+   orchestrator moves its pin to that tag and deletes the workaround in the same
+   pull request.
+
+Why: the fix then reaches every consumer of the tool, and the orchestrator never
+carries a private fork of it.
