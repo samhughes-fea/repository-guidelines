@@ -39,7 +39,7 @@ of the standard it follows.
   doc-auditor and name-proposer judges with their tool surfaces and harness,
   `emit-finding` (library, CLI and composite action) and `registry.json`. The
   documentation convention moves to 0.2.0: two new classes, every finding carries
-  `context_acquired`, and the bucket rule is explicit (#PR5).
+  `context_acquired`, and the bucket rule is explicit (#13).
 
 ### Changed
 
