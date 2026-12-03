@@ -11,10 +11,22 @@ fails on any other tag.
 | `contracts-vX.Y.Z` | `framework/`: schemas, validators, loop shapes | `@devloop/contracts` |
 | `graph-vX.Y.Z` | `machinery/graph/` | `@devloop/graph` (Phase 3) |
 | `doc-vX.Y.Z` | `conventions/documentation/` and `machinery/documentation/` together | `@devloop/documentation` (Phase 5) |
+| `generator-vX.Y.Z` | `generator/` and the `adopters/` templates it renders | `@devloop/generator` |
+| `standard-vX.Y.Z` | The prose standard: `standards/`, `decisions/`, `sync/`, `shared/` and the shared `reusable-*.yml` workflows; versioned by the root `CHANGELOG.md` | none |
 | `vX.Y.Z` | An iteration milestone only (`v0.1.0` closes iteration 1). It versions no package; consumers never pin it. | none |
 
 A new domain adds its own prefix here and in `TAG_PATTERNS`
-(`src/rules/index.js`) in the same change.
+(`src/rules/index.js`) in the same change. Each part keeps its own changelog
+beside it (`framework/`, `machinery/graph/`, `conventions/documentation/`,
+`generator/`); the root `CHANGELOG.md` is the standard's.
+
+The standard is not a package. Its version is the newest dated heading of the
+root `CHANGELOG.md`, which synced files carry in their header. To release it,
+merge a pull request titled `chore(release): prepare standard X.Y.Z` that dates
+the `Unreleased` heading; `release.yml` then tags `standard-vX.Y.Z` on that
+commit. Tool repositories still pin the shared workflows by commit SHA
+([G-0013](../decisions/G-0013-pin-shared-workflows.md)); the tag names which
+standard a commit belongs to.
 
 ## Two version numbers, kept apart
 
@@ -48,7 +60,8 @@ A tag is pushed only when, on the commit it names:
    include it.
 
 `.github/workflows/release.yml` does this on every push to `main`: for each
-component whose `package.json` version has no tag yet (`devloop-contracts
+component whose `package.json` version has no tag yet, and each dated standard
+version with no tag (`devloop-contracts
 pending-tags`), it re-runs the gates above and creates the tag. To release, merge a
 pull request that raises the version; nobody pushes tags by hand. The workflow only
 creates tags: it never merges and never pushes a branch, and moving a manifest
