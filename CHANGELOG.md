@@ -56,10 +56,10 @@ of the standard it follows.
   `PRIVATE_WORDS` secret (#10).
 - Manifest `2026-q1` is released now that `contracts-v0.1.0` exists (#8).
 - The repository is public, so: the render test reads the confidential words
-  it guards against from the `PRIVATE_WORDS` secret instead of the code;
-  reference-blades leaves `repos.yml` (a sensitive repository is not synced
-  from here); and the sync never writes a private target's diff to the run
-  summary (#8).
+  it guards against from the `PRIVATE_WORDS` secret instead of the code; the
+  private blades repository leaves `repos.yml` (a sensitive repository is not
+  synced from here); and the sync never writes a private target's diff to the
+  run summary (#8).
 
 - The repository is public: `AGENTS.md` rule 1 and `SYNC.md` now say every file
   is public text, and the `private/` folder is dropped (#6).
@@ -68,6 +68,8 @@ of the standard it follows.
 
 - `sync` skips a repository its token cannot reach (not created yet, or not
   granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#7).
+- This changelog and decision record G-0006 no longer name the private blades
+  repository (#18).
 
 ## 0.2.1 - 2026-12-03
 
