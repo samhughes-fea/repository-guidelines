@@ -24,5 +24,6 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0012](G-0012-link-the-standard-call-shared-workflows.md) | Tool repositories link the standard and call shared workflows (supersedes G-0001) | 2026-12-03 |
 | [G-0013](G-0013-pin-shared-workflows.md) | Tool repositories pin the shared workflows to a commit | 2026-12-03 |
 | [G-0014](G-0014-shared-test-workflow.md) | One shared test workflow, with a pull request fast lane | 2026-12-03 |
+| [G-0015](G-0015-owner-is-the-only-author.md) | The owner is the only author | 2026-12-03 |
 | [G-0016](G-0016-four-repository-types.md) | Every repository is one of four types: guideline, tool, database, orchestrator | 2026-12-03 |
 | [G-0017](G-0017-boundaries-between-repository-types.md) | Dependencies between repository types point one way, through fixed contracts | 2026-12-03 |

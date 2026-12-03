@@ -2,7 +2,9 @@ name: reusable-pr-title
 
 # Called by each repository's pr-title.yml. The PR title becomes the squash
 # commit on main, so it must be a Conventional Commit (standards/commits.md).
-# Allowed scopes are the caller's `scopes` plus the shared ones.
+# Allowed scopes are the caller's `scopes` plus the shared ones. The
+# `authorship` job refuses attribution to anyone but the owner in the PR body
+# and the branch's commits (standards/commits.md#authorship).
 on:
   workflow_call:
     inputs:
@@ -50,3 +52,37 @@ jobs:
           requireScope: false
           subjectPattern: ^(?![A-Z]).+$
           subjectPatternError: "Start the summary with a lower-case letter (the subject was \"{subject}\")."
+
+  authorship:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check for attribution lines
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          # Trailers, badges, session links and agent identities that name an
+          # author other than the owner. Matched case-insensitively.
+          pattern='^(co-authored-by|claude-session|assisted-by|generated-by):|generated (with|by) \[?claude|claude\.(ai|com)/code|noreply@anthropic\.com|claude-projects-attribution'
+          status=0
+          if printf '%s\n' "$BODY" | grep -inE "$pattern"; then
+            echo "::error::The pull request body carries an attribution line (above). The owner is the only author."
+            status=1
+          fi
+          page=1
+          while :; do
+            commits=$(gh api "repos/$REPO/pulls/$PR/commits?per_page=100&page=$page")
+            [ "$(jq length <<<"$commits")" -gt 0 ] || break
+            while IFS= read -r sha; do
+              text=$(jq -r --arg sha "$sha" '.[] | select(.sha == $sha) | .commit.message, "author: " + .commit.author.email' <<<"$commits")
+              if printf '%s\n' "$text" | grep -inE "$pattern"; then
+                echo "::error::Commit $sha carries an attribution line or a non-owner author (above)."
+                status=1
+              fi
+            done < <(jq -r '.[].sha' <<<"$commits")
+            page=$((page + 1))
+          done
+          exit "$status"

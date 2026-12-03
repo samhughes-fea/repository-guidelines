@@ -7,8 +7,8 @@
 - **Body:** the repository's pull request template: *What and why*, `Closes #N`,
   the labels, and the checklist. Keep the checklist; tick what applies and strike
   through what does not, with a word on why.
-- **Agent-made pull requests** say so in the body and link the session or thread
-  that made them.
+- **No attribution.** The body names no agent, session or thread and carries no
+  generated-by badge; the owner is the only author ([commits](commits.md#authorship)).
 
 ## Size and scope
 
