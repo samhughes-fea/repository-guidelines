@@ -38,6 +38,9 @@ below it and are numbered on from the shared ones.
    one is the release ([releasing](releasing.md)). Never push or move a tag.
 10. **Re-run only what failed.** After a failing check, re-run that check while
     fixing it; run everything again before asking for review.
+11. **Commit as the owner.** Set git's author to the repository owner and add no
+    co-author trailer, session link or generated-by line
+    ([commits](commits.md#authorship)).
 
 ## Writing for agents
 
