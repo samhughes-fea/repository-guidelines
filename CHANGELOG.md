@@ -54,6 +54,8 @@ of the standard it follows.
 - The synced callers pin the shared workflows, and the label sync its base
   labels, to the last commit that changed a shared workflow or `shared/`, not to
   `main`; decision record G-0013 (#12).
+- `data-and-security` and `testing` no longer name the private data repository;
+  the private-words check flagged both (#12).
 
 ## 0.2.0 - 2026-12-03
 
