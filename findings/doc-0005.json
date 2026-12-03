@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0005",
+  "module": "scripts/render.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.4.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "render.main",
+            "summary_source": "derived"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=scripts/render.py, max_tokens=8000)",
+    "bundle_hash": "sha256:81c8052603fa21aeb99facb6fb6b1c15af12f2d569059ce3834ce91e8f22b2fe",
+    "tokens": 838,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "closed",
+  "severity": "low",
+  "disposition": "rejected_as_noise"
+}

@@ -24,10 +24,12 @@ node bin/cli.js detect <root> --policy .docs-policy.yml --store .docs-findings
 node bin/cli.js emit-finding finding.json --store .docs-findings
 ```
 
-Detectors file findings untriaged and numbered from `--first-id`; triage is a human's
+Detectors read the sources in the policy's `scope.modules` (a `dir/**` entry reads
+`dir`) and the docs under `scope.docs_root`, unless `--src` or `--docs` say otherwise.
+They file findings untriaged and numbered from `--first-id`; triage is a human's
 (rule 6). With `--store`, a run keeps only findings the store does not hold yet (same
-class, module and detector, whatever their status) and numbers them after the store's
-highest ID, so a finding triaged as noise is not filed again. Consumers run it through
+class, module, detector and rule, whatever their status) and numbers them after the
+store's highest ID, so a finding triaged as noise is not filed again. Consumers run it through
 the reusable [`doc-audit`](../../.github/workflows/doc-audit.yml) workflow. Every finding carries `context_acquired`: the `graphify` call on its scope,
 so a reviewer can rebuild the bundle it came from.
 
