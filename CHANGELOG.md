@@ -47,6 +47,38 @@ of the standard it follows.
 - `sync` skips a repository its token cannot reach (not created yet, or not
   granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#7).
 
+## 0.2.0 - 2026-12-03
+
+The tool repositories link the standard and call shared workflows instead of
+carrying copies ([G-0012](decisions/G-0012-link-the-standard-call-shared-workflows.md)).
+
+### Added
+
+- Shared workflows `reusable-pr-title.yml`, `reusable-label-sync.yml`,
+  `reusable-codeql.yml` and `reusable-release.yml` in `.github/workflows/`;
+  this repository's own `pr-title` calls the shared one (#11).
+- Decision record G-0012, superseding G-0001 (#11).
+
+### Changed
+
+- The synced `pr-title`, `label-sync`, `codeql` and `release` workflows are thin
+  callers with the repository's values from `repos.yml` as inputs (#11).
+- The `AGENTS.md` block and the release checklist link the standards by URL (#11).
+- The base labels move to `shared/labels.base.yml`, read by the shared
+  `label-sync` at run time (#11).
+- `repos.yml` holds each repository's values; the kernel's scopes now match its
+  own labels (#11).
+- `audit` reads the standard's version from the synced `pr-title.yml` header (#11).
+
+### Removed
+
+- The render no longer copies `standards/` into `docs/conventions/standard/` or
+  seeds `.github/repo.yml`, and deletes both and `.github/labels.base.yml` where
+  an earlier version wrote them (#11).
+- `release.yml` no longer uploads to PyPI: trusted publishing does not accept a
+  called workflow, so a repository that publishes adds its own job (#11). No
+  repository publishes today.
+
 ## 0.1.1 - 2026-11-24
 
 ### Added

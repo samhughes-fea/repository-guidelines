@@ -1,3 +1,0 @@
-# This repository's values for its own pr-title check.
-profile: guidelines
-scopes: [standards, sync, decisions, scripts, audit, charter, contracts, manifest, graph, documentation, naming, layout, generator, adopters]

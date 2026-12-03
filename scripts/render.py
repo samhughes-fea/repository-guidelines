@@ -6,21 +6,24 @@
 Writes, relative to the target:
 
 - every file under sync/common/ and sync/<profile>/ (profile wins), with a
-  "synced" header and placeholders replaced;
-- standards/*.md into docs/conventions/standard/;
+  "synced" header and placeholders replaced. These are only the files GitHub
+  must find in the repository itself: thin workflows that call the shared ones
+  in .github/workflows/reusable-*.yml, issue forms and community files;
 - the block of each file under sync/blocks/ between the guidelines markers of
-  the target file (the file is created with only the block if it is missing);
-- .github/repo.yml from repos.yml, only if the target has none.
+  the target file (the file is created with only the block if it is missing).
+
+It deletes the paths in RETIRED: files earlier versions of the standard copied
+into the repositories and that now live only in the guidelines repository.
 
 --check writes nothing and exits 1 when the target differs (a list of paths is
-printed). Files the standard no longer ships are not deleted; the sync PR body
-lists them for a person to remove.
+printed; a deleted path is printed with a leading "-").
 """
 
 from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,8 +32,16 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SYNC = ROOT / "sync"
-STANDARDS = ROOT / "standards"
-STANDARD_DIR = Path("docs/conventions/standard")
+# The standards are read in the guidelines repository; tool repositories link here.
+GUIDE_URL = "https://github.com/{owner}/repository-guidelines/blob/main/standards"
+
+# Paths earlier versions of the standard wrote into each repository. A file or
+# directory here is deleted from the target.
+RETIRED = (
+    Path("docs/conventions/standard"),
+    Path(".github/repo.yml"),
+    Path(".github/labels.base.yml"),
+)
 
 BLOCK_RE = re.compile(
     r"<!-- guidelines:start[^>]*-->\n.*?<!-- guidelines:end -->\n?", re.DOTALL
@@ -95,6 +106,7 @@ def merge_block(existing: str | None, block: str, version: str) -> str:
 @dataclass
 class Plan:
     files: dict[Path, str]  # path relative to target -> full content
+    retire: list[Path]  # paths relative to target to delete
 
 
 def plan(repo: str, target: Path) -> Plan:
@@ -104,6 +116,7 @@ def plan(repo: str, target: Path) -> Plan:
     cfg = data["repos"][repo]
     owner = data["owner"]
     version = standard_version()
+    plan_doc = cfg.get("plan-doc")
     values = {
         "repo": repo,
         "owner": owner,
@@ -111,6 +124,12 @@ def plan(repo: str, target: Path) -> Plan:
         "docs_url": f"https://{owner}.github.io/{repo}/"
         if cfg.get("docs-site")
         else f"https://github.com/{owner}/{repo}#readme",
+        "guide_url": GUIDE_URL.format(owner=owner),
+        "plan_doc_clause": f", then the plan doc `{plan_doc}`" if plan_doc else "",
+        "scopes": " ".join(cfg.get("scopes", [])),
+        "package": cfg.get("package", ""),
+        "version_line": str(cfg.get("version-line", "")),
+        "stable": "true" if cfg.get("stable") else "false",
     }
     files: dict[Path, str] = {}
 
@@ -122,25 +141,14 @@ def plan(repo: str, target: Path) -> Plan:
             rel = src.relative_to(base)
             files[rel] = with_header(rel, substitute(src.read_text(), values), version)
 
-    for src in sorted(STANDARDS.glob("*.md")):
-        rel = STANDARD_DIR / src.name
-        files[rel] = with_header(rel, substitute(src.read_text(), values), version)
-
     for src in sorted(p for p in (SYNC / "blocks").rglob("*") if p.is_file()):
         rel = src.relative_to(SYNC / "blocks")
         dest = target / rel
         existing = dest.read_text() if dest.is_file() else None
         files[rel] = merge_block(existing, substitute(src.read_text(), values), version)
 
-    repo_yml = Path(".github/repo.yml")
-    if not (target / repo_yml).is_file():
-        seed = {k: v for k, v in cfg.items()}
-        files[repo_yml] = (
-            "# This repository's values for the shared development standard\n"
-            "# (docs/conventions/standard/repo-profile.md). Owned by this repository.\n"
-            + yaml.safe_dump(seed, sort_keys=False, default_flow_style=None)
-        )
-    return Plan(files)
+    retire = [rel for rel in RETIRED if (target / rel).exists()]
+    return Plan(files, retire)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -160,6 +168,12 @@ def main(argv: list[str] | None = None) -> int:
         if not args.check:
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(content)
+
+    for rel in result.retire:
+        changed.append(Path(f"-{rel}"))
+        if not args.check:
+            dest = args.target / rel
+            shutil.rmtree(dest) if dest.is_dir() else dest.unlink()
 
     for rel in changed:
         print(rel)

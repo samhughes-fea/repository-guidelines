@@ -1,4 +1,5 @@
-# Labels shared by every tool repository (rules: docs/conventions/standard/labels.md).
+# Labels shared by every tool repository (rules: standards/labels.md). The shared
+# label-sync workflow reads this file at run time; it is not copied anywhere.
 # The repository's own area labels are in .github/labels.yml.
 
 # Type: one per issue or pull request

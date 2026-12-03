@@ -6,21 +6,25 @@ repository**; the rules for tool repositories are in [standards/](standards/READ
 
 ## Hard rules
 
-1. **Everything here is public.** This repository is public, and `standards/` and
-   `sync/` are also copied into the tool repositories. Never write a confidential
-   project or blade name, private data or a credential anywhere in it, and keep
-   private notes out of it entirely. Synced text never links into this
-   repository: its relative links resolve in the tool repository it lands in.
-2. **Generic, not tailored.** A standard reads the same in every tool repository.
-   Repository-specific values (scopes, area labels, version line, Python versions)
-   are parameters in `repos.yml` and the target's `.github/repo.yml`, never
-   hard-coded in a standard.
-3. **One rule, one home.** Each rule is stated once, in the standard that owns
+1. **Everything here is public.** This repository is public, and `sync/` is also
+   copied into the tool repositories. Never write a confidential project or blade
+   name, private data or a credential anywhere in it, and keep private notes out
+   of it entirely. Synced text links into this repository by full URL (the
+   `@@guide_url@@` placeholder), never by a relative path.
+2. **Thin tool repositories.** A tool repository carries only what GitHub must
+   find in it ([repo-profile](standards/repo-profile.md)); everything else is
+   linked or called from here ([G-0012](decisions/G-0012-link-the-standard-call-shared-workflows.md)).
+   A change to a `reusable-*.yml` workflow reaches every repository on merge, so
+   review it as a change to all of them.
+3. **Generic, not tailored.** A standard reads the same in every tool repository.
+   Repository-specific values (scopes, version line, plan doc) are parameters in
+   `repos.yml`, never hard-coded in a standard or a shared workflow.
+4. **One rule, one home.** Each rule is stated once, in the standard that owns
    it; others link to it. Do not copy a rule into a second file.
-4. **Decisions are records.** A lasting cross-repository choice gets a record in
+5. **Decisions are records.** A lasting cross-repository choice gets a record in
    `decisions/`. To change one, add a new record that supersedes it; never edit
    an accepted one except to add the "Superseded by" line.
-5. **The maintainer decides.** Agents propose changes to the standard in pull
+6. **The maintainer decides.** Agents propose changes to the standard in pull
    requests; a new rule is not in force until it is merged.
 
 ## Working conventions
