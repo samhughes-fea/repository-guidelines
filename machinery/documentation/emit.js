@@ -59,8 +59,12 @@ export function emitFindings(findings, store, { dryRun = false } = {}) {
 
 export const serialise = (f) => `${JSON.stringify(f, null, 2)}\n`;
 
-/** What makes two findings the same finding across runs: class, module and mechanism. */
-export const findingKey = (f) => `${f.subclass}|${f.module}|${String(f.detected_by).replace(/@.*$/, "")}`;
+/**
+ * What makes two findings the same finding across runs: class, module,
+ * mechanism, and the rule's query (one detector can file one class on one
+ * module for two reasons, such as a vague name and a short path).
+ */
+export const findingKey = (f) => `${f.subclass}|${f.module}|${String(f.detected_by).replace(/@.*$/, "")}|${f.evidence?.graph_evidence?.query?.replace(/\(scope=.*$/, "") ?? ""}`;
 
 /** The findings already in a store (unreadable files are skipped). */
 export function readStore(store) {
@@ -80,7 +84,7 @@ export function readStore(store) {
 /**
  * The findings of a new run that the store does not already hold, numbered
  * after the store's highest ID. A finding is already held when one with the
- * same class, module and mechanism is in the store, whatever its status: a
+ * same key (findingKey) is in the store, whatever its status: a
  * finding triaged as noise stays dismissed, and a resolved one is re-filed only
  * under a new mechanism.
  */
