@@ -4,6 +4,16 @@ Released under the `doc-v*` tags, together with `machinery/documentation`. From
 0.2.0 the domain's version is that package's; before it, it was the newest heading
 here. Keep the two in step.
 
+## 0.4.0
+
+Machinery only; the convention's text is unchanged.
+
+- `detect` reads its sources and docs from the policy's `scope.modules` and
+  `scope.docs_root` when `--src` and `--docs` are not given.
+- A store's finding key adds the rule that fired (the evidence query), so one
+  detector filing one class on one module for two reasons files two findings. A
+  store written by 0.3.0 may see such a second finding filed once.
+
 ## 0.3.0
 
 Machinery only; the convention's text is unchanged.

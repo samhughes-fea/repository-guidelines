@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0006",
+  "module": "scripts/audit.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.4.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path_lint(segment count)",
+      "result": {
+        "segments": [
+          "scripts",
+          "audit"
+        ],
+        "minimum": 3
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=scripts/audit.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e0ecfd3ab35ee459b1fb62a2a32e99385526b910c9795eed8b9438097602bc7e",
+    "tokens": 599,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low",
+  "disposition": "deferred"
+}

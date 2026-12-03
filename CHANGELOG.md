@@ -48,8 +48,20 @@ of the standard it follows.
   (doc v0.3.0). `@devloop/documentation` 0.3.0: `detect --store` skips findings
   the store already holds (#14).
 
+- Dogfood (Phase 7): this repository's own `.docs-policy.yml` (manifest
+  `2027-q1`), its findings store `findings/` with twelve findings from the
+  documentation detectors and their triage (`findings/TRIAGE.md`; three accepted
+  and resolved, five noise, four deferred), tests for `scripts/check_links.py`
+  and `scripts/targets.py` that resolve them, `.github/agents/doc-auditor.md`,
+  `CODEOWNERS`, a pull request template and `RETROSPECTIVE.md`. `self-check` runs
+  the detectors and fails on a finding `findings/` does not record; `doc-audit`
+  also runs in the merge queue, one run per pull request. `@devloop/documentation`
+  0.4.0: `detect` reads the policy's scope, and the store key includes the rule
+  that fired (#15).
+
 ### Changed
 
+- Manifest `2027-q1` is released now that `doc-v0.3.0` exists (#15).
 - Manifest `2026-q4` is released now that `graph-v0.1.0` exists (#10).
 - Manifest `2026-q1` is released now that `contracts-v0.1.0` exists (#8).
 - The repository is public, so the sync never writes a private target's diff
