@@ -1,0 +1,46 @@
+# The Copier template a consumer repository adopts the documentation domain from.
+# Render it with Copier (`copier copy`) or with this repository's generator
+# (`node generator/src/cli.js init <target>`), which also keeps the generated
+# regions up to date. Delimiters are [[ ]] so GitHub's ${{ }} passes through.
+_subdirectory: template
+_templates_suffix: .jinja
+_envops:
+  variable_start_string: "[["
+  variable_end_string: "]]"
+  block_start_string: "[%"
+  block_end_string: "%]"
+  comment_start_string: "[#"
+  comment_end_string: "#]"
+
+template_version:
+  type: str
+  default: "0.1.0"
+  when: false
+generator_version:
+  type: str
+  default: copier
+  when: false
+project_name:
+  type: str
+  help: The consumer repository's name.
+  default: my-project
+source_repo:
+  type: str
+  help: The repository the doc-audit workflow is called from.
+  default: samhughes-fea/repository-guidelines
+manifest_release:
+  type: str
+  help: The manifest release to pin (manifest/releases/<name>.json).
+  default: 2027-q1
+doc_ref:
+  type: str
+  help: The doc-v* tag the workflow runs; sync-manifest sets it from the release.
+  default: doc-v0.3.0
+modules:
+  type: str
+  help: The source root to audit.
+  default: src
+docs_root:
+  type: str
+  help: Where the documentation lives.
+  default: docs
