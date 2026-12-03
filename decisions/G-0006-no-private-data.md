@@ -1,6 +1,7 @@
 # G-0006. No private data or private names in public repositories
 
-*Origin: implicit-geometry-kernel decision 0010 and the reference-blades rules.*
+*Origin: implicit-geometry-kernel decision 0010 and the rules for the private
+reference blades.*
 
 **Decision.** Public repositories hold no confidential inputs and name no private
 project. Reference blades are read from a private checkout outside version
