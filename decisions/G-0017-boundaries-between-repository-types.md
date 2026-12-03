@@ -1,4 +1,4 @@
-# G-0016. Dependencies between repository types point one way, through fixed contracts
+# G-0017. Dependencies between repository types point one way, through fixed contracts
 
 **Decision.** Orchestrators depend on tools and databases; tools depend on lower
 tools; every repository depends on the guideline repository. Nothing depends on

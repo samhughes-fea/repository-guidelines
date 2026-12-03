@@ -1,4 +1,4 @@
-# G-0015. Every repository is one of four types
+# G-0016. Every repository is one of four types
 
 **Decision.** A repository is a **guideline**, **tool**, **database** or
 **orchestrator** repository, as [repo-types](../standards/repo-types.md)
