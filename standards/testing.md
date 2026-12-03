@@ -12,7 +12,7 @@
 | Marker | Means | CI |
 |---|---|---|
 | `slow` | over about 5 s | full run on `main`; PRs may run `-m "not slow"` |
-| `reference` | needs the reference-materials checkout | skipped when absent |
+| `reference` | needs the reference-blades checkout | skipped when absent |
 | `external` | needs a system tool (gmsh, ccx) | skipped when absent |
 
 Markers are registered in `pyproject.toml` (`--strict-markers`).

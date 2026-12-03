@@ -54,8 +54,6 @@ of the standard it follows.
 - The synced callers pin the shared workflows, and the label sync its base
   labels, to the last commit that changed a shared workflow or `shared/`, not to
   `main`; decision record G-0013 (#12).
-- The standards name the private data repository by its new name,
-  reference-materials (#12).
 
 ## 0.2.0 - 2026-12-03
 

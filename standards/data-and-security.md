@@ -10,8 +10,7 @@ The tool repositories are public. Confidential inputs never enter them.
   public repository, including commit messages, issues and pull requests.
 - **Allowed:** figures and summary results of our own models for any blade, and
   headline facts (length, rated power) of published blades.
-- **Reference blades** live in the private reference-materials repository (formerly
-  reference-blades), which sets
+- **Reference blades** live in the private reference-blades repository, which sets
   the data classes (`open`, `restricted`, `nda`) and the rules for consumers.
   A consumer reads them from a checkout outside version control:
   `REFERENCE_BLADES_DIR`, or a `reference_blades/` folder listed in
