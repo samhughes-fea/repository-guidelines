@@ -38,6 +38,32 @@ def test_repos_yml_is_complete() -> None:
         if cfg["profile"] == "python-package":
             assert cfg.get("package"), name
         assert cfg.get("scopes"), name
+        assert isinstance(cfg.get("layer"), int) and cfg["layer"] >= 1, f"{name}: layer"
+
+
+def test_siblings_are_installed_from_lower_layers() -> None:
+    data = yaml.safe_load((ROOT / "repos.yml").read_text())
+    repos = data["repos"]
+    pin = re.compile(rf"github\.com/{re.escape(data['owner'])}/([A-Za-z0-9_.-]+)@")
+    for name, cfg in repos.items():
+        tests = cfg.get("tests", {})
+        text = " ".join(str(tests.get(k, "")) for k in ("setup", "install"))
+        for sibling in pin.findall(text):
+            assert sibling in repos, f"{name} installs {sibling}, which repos.yml does not list"
+            assert repos[sibling]["layer"] < cfg["layer"], f"{name} (layer {cfg['layer']}) installs {sibling} (layer {repos[sibling]['layer']})"
+
+
+def test_shared_blocks_are_rendered_from_the_standard(tmp_path: Path) -> None:
+    render.main(["--repo", REPOS[0], "--target", str(tmp_path)])
+    agents = (tmp_path / "AGENTS.md").read_text()
+    standard = (ROOT / "standards/agents.md").read_text()
+    titles = re.findall(r"^\d+\. \*\*([^*]+)\*\*", standard, re.M)
+    assert titles and titles == re.findall(r"^\d+\. \*\*([^*]+)\*\*", agents, re.M)
+    template = (tmp_path / ".github/pull_request_template.md").read_text()
+    checklist = re.findall(r"^- \[ \] .*$", (ROOT / "standards/pull-requests.md").read_text(), re.M)
+    assert checklist and checklist == re.findall(r"^- \[ \] .*$", template, re.M)
+    for text in (agents, template):
+        assert not re.search(r"\]\([a-z0-9-]+\.md", text), "a relative link to a standard page would break in a tool repository"
 
 
 @pytest.mark.parametrize("path", synced_sources(), ids=lambda p: str(p.relative_to(ROOT)))

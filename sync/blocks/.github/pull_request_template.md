@@ -6,13 +6,8 @@ Closes #
 
 ## Labels
 
-One type, one or more areas, and any flag that applies (`deprecation`, `breaking`, `golden-change`, `release`).
+One type, one or more areas, and any flag that applies (`deprecation`, `breaking`, `golden-change`, `full-ci`, `release`).
 
 ## Checks
 
-- [ ] Checks in `CONTRIBUTING.md` pass locally
-- [ ] `CHANGELOG.md` updated under the next version, line ending with this PR number
-- [ ] Plan doc status updated (if this repository has one)
-- [ ] No public name removed or changed without a release of `DeprecationWarning` first
-- [ ] No private data and no downstream project names in `src/` or `tests/`
-- [ ] Regenerated example figures committed only where the example's subject changed
+@@shared_checklist@@

@@ -20,7 +20,7 @@ read at run time (the base labels), which are not copied either.
 Placeholders, replaced at render time from `repos.yml`: `@@repo@@`, `@@owner@@`,
 `@@std_version@@` (the standard's version, from `CHANGELOG.md`), `@@docs_url@@`
 (the repository's Pages site), `@@guide_url@@` (the standards folder here, as a
-URL), `@@plan_doc_clause@@`, `@@scopes@@` (space-separated), `@@package@@`,
+URL), `@@plan_doc_line@@`, `@@scopes@@` (space-separated), `@@package@@`,
 `@@version_line@@` and `@@stable@@`. A placeholder in a YAML value is quoted,
 except `@@stable@@`, which renders to a boolean.
 
