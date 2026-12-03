@@ -71,6 +71,10 @@ of the standard it follows.
 
 ### Changed
 
+- The standards read the same in any repository: examples and lists no longer
+  name one suite's subject (blades, aerofoils, CalculiX, wind energy), the scope
+  lines say which repository types each page binds, and `repo-types.md` says
+  tools and orchestrators are Python packages (#27).
 - Manifest `2027-q1` is released now that `doc-v0.3.0` exists (#15).
 - Manifest `2026-q4` is released now that `graph-v0.1.0` exists (#10).
 - The synced standards (`data-and-security.md`, `testing.md`) no longer name the

@@ -16,7 +16,7 @@ form.
 ```
 
 - **Summary:** imperative, lower case after the colon, no full stop, under 72
-  characters. Example: `fix(blade): classify a twisted flatback trailing edge as blunt`.
+  characters. Example: `fix(parser): reject a negative tolerance`.
 - **Body:** optional for small changes; say why, not how.
 - **Footers:** `Closes #N` / `Refs #N`, `BREAKING CHANGE: ...`, co-author lines.
 

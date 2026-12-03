@@ -67,5 +67,5 @@ Code scanning and secret scanning are free on public repositories only.
 
 ## About box
 
-Description in one line, the Pages URL, and topics (for example `python`,
-`finite-elements`, `wind-energy`).
+Description in one line, the Pages URL, and topics: `python` and the subject's
+own terms.

@@ -1,7 +1,9 @@
 # Development standard
 
-These are the conventions every `samhughes-fea` tool repository follows. They
-live only here: tool repositories link to these pages instead of copying them,
+These are the conventions every `samhughes-fea` repository follows, as far as
+its [type](repo-types.md) allows: tools and orchestrators follow all of them; a
+database follows those on data, workflow, commits, pull requests and settings.
+They live only here: repositories link to these pages instead of copying them,
 and carry only the thin files GitHub must find in the repository itself
 ([repo-profile](repo-profile.md)). A repository
 adds what is specific to it in its own `AGENTS.md`, `SCOPE.md` and

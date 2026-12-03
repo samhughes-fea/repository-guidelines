@@ -8,7 +8,7 @@ one profile.
 | Type | Purpose | Profile | Examples |
 |---|---|---|---|
 | **guideline** | Holds a standard and the machinery that applies it | none (it is the source) | this repository |
-| **tool** | An installable library that does one job well | `python-package` | the repositories in [architecture](architecture.md#across-the-suite) |
+| **tool** | An installable Python library that does one job well | `python-package` | the repositories in [architecture](architecture.md#across-the-suite) |
 | **database** | Curated input data, with its schema | `data-repo` | a private data catalogue |
 | **orchestrator** | Runs an end-to-end pipeline for one application, built on tools and data | `python-package` | a private design pipeline |
 
@@ -33,6 +33,10 @@ the sync that delivers them.
 ## tool
 
 **For:** one subject (geometry, materials, a solver), as a library others import.
+
+Tools and orchestrators are Python packages: the `python-package` profile, and
+the standards on testing, typing, versioning, releasing and API stability,
+assume it. A tool in another language needs its own profile, added here first.
 
 - **May hold:** `src/<package>/`, its tests, examples, docs and benchmarks built
   from public or synthetic inputs.
