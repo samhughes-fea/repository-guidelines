@@ -91,11 +91,11 @@ of the standard it follows.
 - Private data has generic names: `PRIVATE_DATA_DIR`, a `private_data/` folder
   and the `private_data` test marker, with a one-release fallback for the older
   names; `data-and-security.md` says public names are never taken from a private
-  data set or its repository, and G-0006 is reworded to match (#22).
+  data set or its repository, and G-0006 is reworded to match (#23).
 - The confidential-words scan covers every tracked file and file name, plus each
   pull request's title, body and commit messages, instead of `sync/` and
   `standards/` only; a hit is reported by place, never by word, and a push to
-  `main` fails when the `PRIVATE_WORDS` secret is empty (#22).
+  `main` fails when the `PRIVATE_WORDS` secret is empty (#23).
 - `sync` skips a repository its token cannot reach (not created yet, or not
   granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#7).
 - This changelog and decision record G-0006 no longer name the private blades
