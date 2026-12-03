@@ -4,11 +4,10 @@
 data repository.*
 
 **Decision.** Public repositories hold no confidential inputs and name no private
-project. Reference blades are read from a private checkout outside version
-control; public CI never has access. Figures and summary results of our own models
+project. Private data is read from a checkout of a private database repository,
+outside version control; public CI never has access. Figures and summary results of our own models
 are allowed.
 
-**Why.** The repositories are public and the data includes restricted and NDA
-material.
+**Why.** The repositories are public and some of the data is confidential.
 
 **Follows.** [data-and-security](../standards/data-and-security.md).

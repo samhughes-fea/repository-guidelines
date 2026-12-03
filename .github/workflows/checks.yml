@@ -1,11 +1,13 @@
 name: checks
 
-# This repository's own checks: the render and audit scripts' tests, the synced
-# workflows' lint, and relative links in the Markdown.
+# This repository's own checks: the render and audit scripts' tests, the scan of
+# every public text for confidential words, the synced workflows' lint, and
+# relative links in the Markdown.
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, edited] # edited: a new title or body is public text too
 
 permissions:
   contents: read
@@ -29,9 +31,30 @@ jobs:
           cache-dependency-path: requirements.txt
       - name: Install
         run: python -m pip install -r requirements.txt
+      - name: The confidential words are available
+        # A pull request from a fork gets no secrets, so the scan skips there;
+        # on main it must run.
+        if: github.event_name == 'push'
+        env:
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+        run: |
+          if [[ -z "$PRIVATE_WORDS" ]]; then
+            echo "::error::The PRIVATE_WORDS secret is empty, so nothing public is scanned for confidential words."
+            exit 1
+          fi
+      - name: Pull request text to scan
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          { printf '%s\n%s\n' "$TITLE" "$BODY"; git log --format=%B "$BASE..$HEAD"; } > "$RUNNER_TEMP/pr-text.txt"
+          echo "PR_TEXT=$RUNNER_TEMP/pr-text.txt" >> "$GITHUB_ENV"
       - name: Tests
         env:
-          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }} # confidential names synced text must not contain
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }} # confidential words no public text may contain (tests/test_public_text.py)
         run: python -m pytest -q
       - name: Lint workflows
         # The synced callers hold placeholders, so lint them as rendered.

@@ -36,5 +36,5 @@ The tools are run like a professional software team's: every change is
 ## Open by default, private by rule
 
 The tool repositories are public. Confidential inputs (for example non-public
-blade data) never enter them; they are read from a private checkout that public
+design data) never enter them; they are read from a private checkout that public
 CI never sees ([data-and-security](data-and-security.md)).

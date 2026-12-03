@@ -86,6 +86,14 @@ of the standard it follows.
 
 ### Fixed
 
+- Private data has generic names: `PRIVATE_DATA_DIR`, a `private_data/` folder
+  and the `private_data` test marker, with a one-release fallback for the older
+  names; `data-and-security.md` says public names are never taken from a private
+  data set or its repository, and G-0006 is reworded to match (#23).
+- The confidential-words scan covers every tracked file and file name, plus each
+  pull request's title, body and commit messages, instead of `sync/` and
+  `standards/` only; a hit is reported by place, never by word, and a push to
+  `main` fails when the `PRIVATE_WORDS` secret is empty (#23).
 - `doc-audit` (`@devloop/documentation` 0.5.0) keeps one findings branch and
   pull request at a time instead of opening a new one on every push, opens it
   with a `token` secret because `github-settings.md` keeps Actions from opening
