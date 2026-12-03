@@ -1,0 +1,6 @@
+{
+  "tools": ["graphify", "read"],
+  "prompt": "v1.md",
+  "role": "auditor",
+  "may_file": ["structural_ambiguity", "doc_stale", "code_bug", "context_bloat"]
+}

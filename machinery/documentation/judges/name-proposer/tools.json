@@ -1,0 +1,6 @@
+{
+  "tools": ["graphify", "read"],
+  "prompt": "v1.md",
+  "role": "name-proposer",
+  "may_file": []
+}
