@@ -20,7 +20,17 @@ roadmap decides when, if ever, an item moves.
   (Phase 1).
 - Decide whether `sync/python-package/.github/workflows/release.yml` (OIDC trusted
   publishing, `pypi` environment) moves to `platform-infra` (Phase 1).
-- Decide whether `standards/documentation.md` folds into `conventions/documentation/`
-  in Phase 4, or stays as the synced summary (Phase 1).
+- Decide whether `standards/documentation.md` folds into `conventions/documentation/`,
+  or stays as the synced summary. Phase 4 left it as it is: it is synced to tool
+  repositories, and changing it changes their files (Phase 1).
 - Rename `manifest/releases/2026-q1.json` to the quarter it actually ships in, if the
   maintainer agrees (Phase 1).
+- From the documentation worked example's retrospective (Phase 4):
+  - say in `taxonomy.md` when to file `flat_namespace` and when `generic_bucket`,
+    or merge them;
+  - a `test_mirror_missing` class, found by a detector over test edges;
+  - a way for a directory to declare "one module, on purpose" so the fanout rule
+    does not flag a split it recommended;
+  - a size above which the depth rule applies;
+  - read `budget_used` alongside the share of non-authoritative nodes in a bundle;
+  - reconsider the shedding order: inbound edges carry the most for a judge.

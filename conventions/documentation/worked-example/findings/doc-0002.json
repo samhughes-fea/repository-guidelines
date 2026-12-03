@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0002",
+  "module": "src/ledger/misc",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:graph/summary-source@0.1.0",
+  "disposition": "accepted",
+  "resolution_window": "post_merge",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/ledger, depth=2) -> layout.children[src/ledger/misc]; orphans()",
+      "result": {
+        "summary_source": "inferred",
+        "files": 4,
+        "dependency_components": 4,
+        "orphans": [
+          "ledger.misc.audit",
+          "ledger.misc.calendar"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "conventions/documentation/worked-example/bundles/before.src-ledger.json"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/ledger, depth=2, max_tokens=4000)",
+    "bundle_hash": "sha256:ea725a1232b8fd69b43669fd225544efc33f25a9b2eb9a854ff3f0e9cb109349",
+    "tokens": 1474,
+    "summary_source": "inferred"
+  },
+  "proposed_resolution": "code_fix",
+  "cross_refs": [
+    "doc-0001"
+  ],
+  "status": "open",
+  "severity": "medium"
+}

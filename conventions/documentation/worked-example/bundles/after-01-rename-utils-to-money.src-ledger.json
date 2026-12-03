@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "src/ledger",
+  "kind": "directory",
+  "depth": 2,
+  "symbols": [
+    {
+      "id": "ledger",
+      "name": "ledger",
+      "kind": "module",
+      "file": "src/ledger/__init__.py",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.accounts",
+      "name": "accounts",
+      "kind": "module",
+      "file": "src/ledger/accounts.py",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.accounts.Account",
+      "name": "Account",
+      "kind": "class",
+      "file": "src/ledger/accounts.py",
+      "signature": "(name: str, currency: str, entries: list[Entry])",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.accounts.Account.unmatched",
+      "name": "unmatched",
+      "kind": "method",
+      "file": "src/ledger/accounts.py",
+      "signature": "(self, matched_refs: set[str]) -> list[Entry]",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.accounts.Account.entries_between",
+      "name": "entries_between",
+      "kind": "method",
+      "file": "src/ledger/accounts.py",
+      "signature": "(self, start: date, end: date) -> list[Entry]",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.accounts.Account.balance",
+      "name": "balance",
+      "kind": "method",
+      "file": "src/ledger/accounts.py",
+      "signature": "(self, until: date | None = None) -> float",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.accounts.Account.balance_minor",
+      "name": "balance_minor",
+      "kind": "method",
+      "file": "src/ledger/accounts.py",
+      "signature": "(self, until: date | None = None) -> int",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.accounts.Account.post",
+      "name": "post",
+      "kind": "method",
+      "file": "src/ledger/accounts.py",
+      "signature": "(self, posted_on: date, amount: str, reference: str) -> Entry",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.accounts.Entry",
+      "name": "Entry",
+      "kind": "class",
+      "file": "src/ledger/accounts.py",
+      "signature": "(posted_on: date, amount_minor: int, reference: str, currency: str)",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.export",
+      "name": "export",
+      "kind": "module",
+      "file": "src/ledger/export.py",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.export.to_json",
+      "name": "to_json",
+      "kind": "function",
+      "file": "src/ledger/export.py",
+      "signature": "(match: Match) -> str",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.export.to_csv",
+      "name": "to_csv",
+      "kind": "function",
+      "file": "src/ledger/export.py",
+      "signature": "(match: Match) -> str",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.money",
+      "name": "money",
+      "kind": "module",
+      "file": "src/ledger/money.py",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.money.parse_signed",
+      "name": "parse_signed",
+      "kind": "function",
+      "file": "src/ledger/money.py",
+      "signature": "(amount: str, debit: bool) -> int",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.money.format_money",
+      "name": "format_money",
+      "kind": "function",
+      "file": "src/ledger/money.py",
+      "signature": "(minor: int, currency: str = 'GBP') -> str",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.money.round_half_even",
+      "name": "round_half_even",
+      "kind": "function",
+      "file": "src/ledger/money.py",
+      "signature": "(value: float, places: int) -> float",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.money.from_minor_units",
+      "name": "from_minor_units",
+      "kind": "function",
+      "file": "src/ledger/money.py",
+      "signature": "(minor: int) -> Decimal",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.money.to_minor_units",
+      "name": "to_minor_units",
+      "kind": "function",
+      "file": "src/ledger/money.py",
+      "signature": "(amount: str) -> int",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile",
+      "name": "reconcile",
+      "kind": "module",
+      "file": "src/ledger/reconcile.py",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile._round_totals",
+      "name": "_round_totals",
+      "kind": "function",
+      "file": "src/ledger/reconcile.py",
+      "public": false,
+      "signature": "(total_minor: int) -> int",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile._to_currency",
+      "name": "_to_currency",
+      "kind": "function",
+      "file": "src/ledger/reconcile.py",
+      "public": false,
+      "signature": "(line: StatementLine, currency: str) -> StatementLine",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile._amount_in",
+      "name": "_amount_in",
+      "kind": "function",
+      "file": "src/ledger/reconcile.py",
+      "public": false,
+      "signature": "(line: StatementLine, currency: str) -> int",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile._best_line",
+      "name": "_best_line",
+      "kind": "function",
+      "file": "src/ledger/reconcile.py",
+      "public": false,
+      "signature": "(entry: Entry, lines: list[StatementLine], window_days: int, currency: str) -> StatementLine | None",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile.reconcile",
+      "name": "reconcile",
+      "kind": "function",
+      "file": "src/ledger/reconcile.py",
+      "signature": "(account: Account, lines: list[StatementLine], window_days: int = 3, for_export: bool = False) -> Match",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile.Match",
+      "name": "Match",
+      "kind": "class",
+      "file": "src/ledger/reconcile.py",
+      "signature": "(pairs: list[tuple[Entry, StatementLine]], unmatched_entries: list[Entry], unmatched_lines: list[StatementLine], total_minor: int)",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile.Match.is_clean",
+      "name": "is_clean",
+      "kind": "method",
+      "file": "src/ledger/reconcile.py",
+      "signature": "(self) -> bool",
+      "summary_source": "name_only"
+    }
+  ],
+  "inbound": [],
+  "outbound": [],
+  "tests": [
+    {
+      "file": "tests/ledger/test_accounts.py",
+      "covers": [
+        "ledger.accounts.Account"
+      ]
+    },
+    {
+      "file": "tests/ledger/test_reconcile.py",
+      "covers": [
+        "ledger.accounts.Account",
+        "ledger.misc.csvio.read_statement",
+        "ledger.reconcile.reconcile"
+      ]
+    }
+  ],
+  "docs": [
+    {
+      "file": "docs/reference/accounts.md",
+      "symbols": [
+        "ledger.accounts.Account",
+        "ledger.accounts.Account.balance",
+        "ledger.accounts.Account.post",
+        "ledger.accounts.Entry"
+      ]
+    },
+    {
+      "file": "docs/reference/reconcile.md",
+      "symbols": [
+        "ledger.reconcile",
+        "ledger.reconcile.Match",
+        "ledger.reconcile.Match.is_clean",
+        "ledger.reconcile.reconcile"
+      ]
+    }
+  ],
+  "recent": [],
+  "hot_path": [
+    "ledger.money.format_money",
+    "ledger.money.to_minor_units",
+    "ledger.reconcile._amount_in"
+  ],
+  "layout": {
+    "depth": 2,
+    "children": [
+      {
+        "path": "src/ledger/misc",
+        "summary_source": "inferred",
+        "files": 4,
+        "cohesion": null
+      }
+    ],
+    "cohesion": null,
+    "external_fan_in": 0,
+    "external_fan_out": 0
+  },
+  "budget_used": 1450,
+  "budget_max": 4000
+}
