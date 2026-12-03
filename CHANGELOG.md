@@ -36,6 +36,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `README.md` says where to start for each kind of reader and what each folder
+  holds, and that `START_HERE.md` is the original brief; `AGENTS.md` lists every
+  check CI runs, with `git fetch --tags` first, and points to the scopes the
+  title check accepts instead of a list that disagreed with it (#28).
 - The standards read the same in any repository: examples and lists no longer
   name one suite's subject (blades, aerofoils, CalculiX, wind energy), the scope
   lines say which repository types each page binds, and `repo-types.md` says
