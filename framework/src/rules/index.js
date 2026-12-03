@@ -17,7 +17,7 @@ import { checkManifest } from "../validators/manifest.js";
 import { listFiles, readText, readJson, exists, subdirs } from "./files.js";
 
 export const DETERMINISTIC_SHARE = 0.7;
-export const TAG_PATTERNS = [/^(contracts|graph|doc)-v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/, /^v\d+\.\d+\.\d+$/];
+export const TAG_PATTERNS = [/^(contracts|graph|doc|generator|standard)-v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/, /^v\d+\.\d+\.\d+$/];
 
 /** Finding stores this repository keeps: its own, and each worked example's. */
 export function findingStores(root) {
@@ -303,7 +303,7 @@ function subtreeSplittable(root) {
 
 // Rule 12 ----------------------------------------------------------------
 export function tagProblem(tag) {
-  return TAG_PATTERNS.some((re) => re.test(tag)) ? null : `tag ${tag} is not <domain>-vX.Y.Z (contracts, graph, doc) or the iteration tag vX.Y.Z`;
+  return TAG_PATTERNS.some((re) => re.test(tag)) ? null : `tag ${tag} is not <component>-vX.Y.Z (contracts, graph, doc, generator, standard) or the iteration tag vX.Y.Z`;
 }
 
 function perDomainTags(root, opts) {

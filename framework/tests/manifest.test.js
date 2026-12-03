@@ -106,3 +106,26 @@ test("a changelog with only an Unreleased heading gives no doc version", async (
   const root = makeRepo({ "conventions/documentation/CHANGELOG.md": "# Changelog\n\n## Unreleased\n" }, { git: true });
   assert.deepEqual(pendingTags(root), []);
 });
+
+test("the generator releases under generator-v*", async () => {
+  const { pendingTags } = await import("../src/validators/manifest.js");
+  const root = makeRepo({ "generator/package.json": JSON.stringify({ name: "@devloop/generator", version: "0.1.0" }) }, { git: true });
+  assert.deepEqual(pendingTags(root).map((t) => [t.tag, t.dir, t.sha]), [["generator-v0.1.0", "generator", null]]);
+});
+
+test("each dated standard version is tagged on the commit that dated it", async () => {
+  const { pendingTags } = await import("../src/validators/manifest.js");
+  const root = makeRepo({ "CHANGELOG.md": "# Changelog\n\n## Unreleased\n\n## 0.1.0 - 2026-11-24\n\n- First.\n" }, { git: true });
+  const first = sh(root, "rev-parse", "HEAD").trim();
+  writeFiles(root, { "CHANGELOG.md": "# Changelog\n\n## Unreleased\n\n## 0.2.0 - 2026-12-01\n\n- Second.\n\n## 0.1.0 - 2026-11-24\n\n- First.\n" });
+  sh(root, "commit", "-qam", "chore(release): prepare 0.2.0");
+  const second = sh(root, "rev-parse", "HEAD").trim();
+  writeFiles(root, { "CHANGELOG.md": "# Changelog\n\n## Unreleased\n\n- Later.\n\n## 0.2.0 - 2026-12-01\n\n- Second.\n\n## 0.1.0 - 2026-11-24\n\n- First.\n" });
+  sh(root, "commit", "-qam", "docs: later");
+  assert.deepEqual(pendingTags(root).map((t) => [t.tag, t.previous, t.sha]), [
+    ["standard-v0.1.0", null, first],
+    ["standard-v0.2.0", "standard-v0.1.0", second],
+  ]);
+  sh(root, "tag", "standard-v0.1.0", first);
+  assert.deepEqual(pendingTags(root).map((t) => t.tag), ["standard-v0.2.0"]);
+});
