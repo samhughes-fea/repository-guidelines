@@ -46,7 +46,7 @@ of the standard it follows.
   stub, auditor adapter, findings store), the reusable `doc-audit` workflow,
   `examples/worked-example-index.md`, and draft manifest `2027-q1`
   (doc v0.3.0). `@devloop/documentation` 0.3.0: `detect --store` skips findings
-  the store already holds (#PR6).
+  the store already holds (#14).
 
 ### Changed
 
