@@ -19,6 +19,12 @@ implicit-geometry-kernel:
   docs-site: true                  # build and deploy GitHub Pages
   plan-doc: docs/internal/REFACTOR_PLAN.md  # updated in every PR; omit if none
   scopes: [sdf, section, blade]    # Conventional Commit scopes = area labels
+  tests:                           # environment of the shared tests.yml; all optional
+    system-packages: [libgeos-dev] # apt packages
+    setup: pip install "shapely==2.2.0"  # dependencies not on PyPI, before every install
+    install: pip install -c requirements/ci.txt -e ".[dev]"  # default: pip install -e ".[dev]"
+    coverage: false                # default true (newest Python)
+    core-install-skip: [implicit_geometry_kernel.plotting]  # modules of optional extras
 ```
 
 ## What a repository carries
@@ -26,12 +32,12 @@ implicit-geometry-kernel:
 | File | Why it must be in the repository | Kept in step by |
 |---|---|---|
 | `.github/workflows/pr-title.yml`, `label-sync.yml` | GitHub runs only workflows in the repository; each is a few lines calling the shared `reusable-*.yml` | the sync |
-| `.github/workflows/release.yml`, `codeql.yml` (python-package) | as above, with the repository's values as inputs | the sync |
+| `.github/workflows/release.yml`, `codeql.yml`, `tests.yml` (python-package) | as above, with the repository's values as inputs | the sync |
 | `.github/ISSUE_TEMPLATE/`, the pull request template | GitHub reads them only from the repository (or a public `.github` repository) | the sync |
 | `.github/dependabot.yml` | GitHub reads it only from the repository | the sync |
 | `CODE_OF_CONDUCT.md`, `SECURITY.md` | community files GitHub shows from the repository | the sync (`SECURITY.md`: its shared block) |
 | `AGENTS.md` | the entry point for agents ([agents](agents.md)); a short shared block linking these standards, then the repository's own rules | the sync (shared block only) |
-| `.github/labels.yml`, `SCOPE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/decisions/`, `tests.yml` | the repository's own | the repository |
+| `.github/labels.yml`, `SCOPE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/decisions/`, workflows for checks only it needs | the repository's own | the repository |
 
 A repository does not carry copies of these standards, a `.github/repo.yml` or
 the shared labels file; the sync deletes them where an earlier version wrote
@@ -41,7 +47,7 @@ them.
 
 | Profile | For | Gets |
 |---|---|---|
-| `python-package` | An installable library | the common files, plus `release.yml`, `codeql.yml` and Dependabot for Actions and `requirements/` |
+| `python-package` | An installable library | the common files, plus `release.yml`, `codeql.yml`, `tests.yml` and Dependabot for Actions and `requirements/` |
 | `data-repo` | A data catalogue | the common files, plus Dependabot for Actions |
 
 ## Rules
@@ -54,5 +60,5 @@ them.
   refuses a version outside it.
 - A value changes in a pull request to `repos.yml`; the sync then opens the
   pull request that updates the repository's files.
-- `python` and `system-packages` document the repository's local `tests.yml`;
-  the shared workflows do not read them.
+- `python` and `tests` are the inputs of the shared `tests.yml`; nothing else about
+  the checks varies between repositories ([ci](ci.md#the-standard-checks)).

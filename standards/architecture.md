@@ -42,4 +42,4 @@ implicit-geometry-kernel          geometry
   versions and Dependabot moves them.
 - Sibling repositories are pinned by release tag ([releasing](releasing.md#pinning)).
 - System libraries (GEOS, gmsh, CalculiX) are documented in the U manual's install
-  page and installed by the repository's own `tests.yml`.
+  page and listed in the repository's `tests` values in `repos.yml` ([ci](ci.md#the-standard-checks)).
