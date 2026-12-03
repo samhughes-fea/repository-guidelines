@@ -10,6 +10,7 @@ here. Keep the two in step.
   pages into manuals nests the type folders in them (G-0018).
 - A repository's own tighter depth limit is a policy value (`layout.depth_max`).
 - `spec.md` and `INDEX.md` point to this changelog instead of naming a version.
+
 ## 0.5.1
 
 Machinery only; the convention's text is unchanged.
