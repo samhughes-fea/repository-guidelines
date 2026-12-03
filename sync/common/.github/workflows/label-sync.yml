@@ -12,4 +12,6 @@ permissions:
 
 jobs:
   sync:
-    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-label-sync.yml@main
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-label-sync.yml@@@workflows_sha@@ # pinned by the sync
+    with:
+      guidelines-ref: "@@workflows_sha@@"
