@@ -10,7 +10,7 @@ that repository's `docs/decisions/`. Several records here started there; the
 
 | No. | Decision | Date |
 |-----|----------|------|
-| [G-0001](G-0001-one-private-source-synced-copies.md) | One private source of the standard, synced into each repository | 2026-11-24 |
+| [G-0001](G-0001-one-private-source-synced-copies.md) | One private source of the standard, synced into each repository (superseded by G-0012) | 2026-11-24 |
 | [G-0002](G-0002-conventional-commits.md) | Commits follow Conventional Commits; PRs are squash-merged on their title | 2026-11-21 |
 | [G-0003](G-0003-tags-are-permanent-releases.md) | Tags name releases only and are permanent | 2026-11-21 |
 | [G-0004](G-0004-release-on-merge.md) | Merging the release pull request makes the tag and release | 2026-11-22 |
@@ -21,3 +21,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0009](G-0009-deprecate-before-removing.md) | Public names are deprecated for a release before removal | 2026-11-21 |
 | [G-0010](G-0010-suite-layering.md) | The repositories are layered; imports point down only | 2026-11-05 |
 | [G-0011](G-0011-agents-md-entry-point.md) | `AGENTS.md` is the one entry point for agents and people | 2026-11-21 |
+| [G-0012](G-0012-link-the-standard-call-shared-workflows.md) | Tool repositories link the standard and call shared workflows (supersedes G-0001) | 2026-12-03 |

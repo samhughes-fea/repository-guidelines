@@ -22,7 +22,7 @@ PROFILES = {"python-package", "data-repo"}
 # PRIVATE_WORDS environment variable (the Actions secret of the same name), one
 # word or phrase per line or separated by "|".
 _secret_words = [w.strip() for w in re.split(r"[|\n]", os.environ.get("PRIVATE_WORDS", "")) if w.strip()]
-PRIVATE_WORDS = re.compile("|".join(map(re.escape, ["repository-guidelines", *_secret_words])), re.IGNORECASE)
+PRIVATE_WORDS = re.compile("|".join(map(re.escape, _secret_words)), re.IGNORECASE) if _secret_words else None
 
 
 def synced_sources() -> list[Path]:
@@ -42,6 +42,8 @@ def test_repos_yml_is_complete() -> None:
 
 @pytest.mark.parametrize("path", synced_sources(), ids=lambda p: str(p.relative_to(ROOT)))
 def test_synced_text_is_public(path: Path) -> None:
+    if PRIVATE_WORDS is None:
+        pytest.skip("PRIVATE_WORDS is not set")
     assert not PRIVATE_WORDS.search(path.read_text()), f"{path} names something private"
 
 
@@ -59,10 +61,10 @@ def test_render_into_empty_target(repo: str, tmp_path: Path) -> None:
             assert "@@" not in text, f"placeholder left in {path}"
             if path.suffix in {".yml", ".yaml"}:
                 yaml.safe_load(text)
-    assert (tmp_path / "docs/conventions/standard/README.md").is_file()
-    assert (tmp_path / ".github/repo.yml").is_file()
+    assert not (tmp_path / "docs/conventions/standard").exists()
+    assert not (tmp_path / ".github/repo.yml").exists()
     assert (tmp_path / ".github/workflows/pr-title.yml").is_file()
-    profile = yaml.safe_load((tmp_path / ".github/repo.yml").read_text())["profile"]
+    profile = yaml.safe_load((ROOT / "repos.yml").read_text())["repos"][repo]["profile"]
     assert (tmp_path / ".github/workflows/release.yml").is_file() == (profile == "python-package")
     # A second run changes nothing.
     assert render.main(["--repo", repo, "--target", str(tmp_path), "--check"]) == 0
@@ -81,12 +83,38 @@ def test_block_keeps_local_text(tmp_path: Path) -> None:
     assert agents.read_text() == text
 
 
-def test_existing_repo_yml_is_kept(tmp_path: Path) -> None:
-    own = tmp_path / ".github/repo.yml"
-    own.parent.mkdir(parents=True)
-    own.write_text("profile: python-package\npackage: shell_fem\nscopes: [mine]\n")
+def test_retired_copies_are_deleted(tmp_path: Path) -> None:
+    old = tmp_path / "docs/conventions/standard"
+    old.mkdir(parents=True)
+    (old / "commits.md").write_text("old copy\n")
+    (tmp_path / ".github").mkdir()
+    (tmp_path / ".github/repo.yml").write_text("profile: python-package\n")
+    (tmp_path / "docs/conventions/TESTING.md").write_text("the repository's own page\n")
+    assert render.main(["--repo", "shell-fem", "--target", str(tmp_path), "--check"]) == 1
+    assert old.exists()
     render.main(["--repo", "shell-fem", "--target", str(tmp_path)])
-    assert own.read_text().endswith("scopes: [mine]\n")
+    assert not old.exists() and not (tmp_path / ".github/repo.yml").exists()
+    assert (tmp_path / "docs/conventions/TESTING.md").is_file()
+
+
+def test_callers_use_the_shared_workflows(tmp_path: Path) -> None:
+    render.main(["--repo", "implicit-geometry-kernel", "--target", str(tmp_path)])
+    release = yaml.safe_load((tmp_path / ".github/workflows/release.yml").read_text())
+    job = release["jobs"]["release"]
+    assert job["uses"].endswith("/.github/workflows/reusable-release.yml@main")
+    assert job["with"]["package"] == "implicit_geometry_kernel"
+    assert job["with"]["version-line"] == "0.9"
+    assert job["with"]["stable"] is False
+    title = yaml.safe_load((tmp_path / ".github/workflows/pr-title.yml").read_text())
+    assert title["jobs"]["conventional"]["with"]["scopes"].split()[0] == "sdf"
+    for name in ("pr-title", "label-sync", "codeql", "release"):
+        uses = yaml.safe_load((tmp_path / f".github/workflows/{name}.yml").read_text())
+        (job,) = uses["jobs"].values()
+        called = ROOT / job["uses"].split("/", 2)[2].split("@")[0]
+        assert called.is_file(), called
+    agents = (tmp_path / "AGENTS.md").read_text()
+    assert "docs/internal/REFACTOR_PLAN.md" in agents
+    assert "https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/commits.md" in agents
 
 
 def test_headers_name_the_version(tmp_path: Path) -> None:
@@ -94,5 +122,5 @@ def test_headers_name_the_version(tmp_path: Path) -> None:
     version = render.standard_version()
     head = (tmp_path / ".github/workflows/release.yml").read_text().splitlines()[0]
     assert version in head and head.startswith("#")
-    head = (tmp_path / "docs/conventions/standard/commits.md").read_text().splitlines()[0]
+    head = (tmp_path / "CODE_OF_CONDUCT.md").read_text().splitlines()[0]
     assert version in head and head.startswith("<!--")

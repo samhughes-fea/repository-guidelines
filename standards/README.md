@@ -1,8 +1,9 @@
 # Development standard
 
-These are the conventions every `samhughes-fea` tool repository follows. They are
-written once and synced into each repository's `docs/conventions/standard/`; do
-not edit them there. A repository
+These are the conventions every `samhughes-fea` tool repository follows. They
+live only here: tool repositories link to these pages instead of copying them,
+and carry only the thin files GitHub must find in the repository itself
+([repo-profile](repo-profile.md)). A repository
 adds what is specific to it in its own `AGENTS.md`, `SCOPE.md` and
 `docs/decisions/`; where the two differ, the repository's own rule wins and should
 say why.
@@ -10,7 +11,7 @@ say why.
 | Standard | Covers |
 |---|---|
 | [principles](principles.md) | What "run like a professional team" means here |
-| [repo-profile](repo-profile.md) | The per-repository values the standard reads (`.github/repo.yml`) |
+| [repo-profile](repo-profile.md) | Each repository's values, and the files it carries |
 | [agents](agents.md) | `AGENTS.md`, `CLAUDE.md`, how coding agents work in a repository |
 | [workflow](workflow.md) | Issue, branch, pull request, squash commit, release |
 | [commits](commits.md) | Conventional Commits, types, scopes, breaking changes |
