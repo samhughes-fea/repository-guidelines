@@ -1,6 +1,6 @@
-# The tool repositories the standard is synced into, with each one's profile and
-# the seed for its .github/repo.yml. After the first sync the repository owns
-# its .github/repo.yml; the values here are only used when that file is missing.
+# The tool repositories the standard is synced into, with each one's values
+# (standards/repo-profile.md). The values are rendered into the repository's
+# thin workflows and AGENTS.md block; a repository changes them here.
 #
 # This repository is public. A repository whose content is sensitive is not
 # listed here at all (its name, settings and the sync's diffs would show in
@@ -16,7 +16,7 @@ repos:
     pypi: false
     docs-site: true
     plan-doc: docs/internal/REFACTOR_PLAN.md
-    scopes: [sdf, section, blade, structure, mesh, frames, catalogue]
+    scopes: [sdf, section, blade, structure, mesh]
 
   laminate-constitutive-model:
     profile: python-package

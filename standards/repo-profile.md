@@ -1,47 +1,58 @@
 # Repository profile
 
-Each repository describes itself in `.github/repo.yml`. The synced workflows and
-templates read their repository-specific values from this file, so the shared
-files stay identical everywhere.
+A tool repository carries only the files GitHub must find in the repository
+itself. Everything else, these standards included, lives in the guidelines
+repository and is linked, not copied. Each repository's values are listed once,
+in the guidelines repository's `repos.yml`, and rendered into its thin files by
+the sync. A repository that is not listed there (a private data repository, for
+example) writes the same files by hand with its values filled in.
 
 ```yaml
-# .github/repo.yml
-profile: python-package          # python-package | data-repo
-package: implicit_geometry_kernel # import name; omit for data-repo
-version-line: "0.9"              # releases must match this prefix; omit for none
-stable: false                    # true only after the maintainer decides on 1.0.0
-python: ["3.11", "3.12", "3.13"] # test matrix; first is the minimum
-pypi: false                      # publish to PyPI from release.yml
-docs-site: true                  # build and deploy GitHub Pages
-plan-doc: docs/internal/REFACTOR_PLAN.md  # updated in every PR; omit if none
-scopes:                          # Conventional Commit scopes = area labels
-  - sdf
-  - section
-  - blade
-system-packages: [libgeos-dev]   # apt packages CI installs
+# repos.yml (guidelines repository)
+implicit-geometry-kernel:
+  profile: python-package          # python-package | data-repo
+  package: implicit_geometry_kernel # import name; omit for data-repo
+  version-line: "0.9"              # releases must match this prefix; omit for none
+  stable: false                    # true only after the maintainer decides on 1.0.0
+  python: ["3.11", "3.12", "3.13"] # test matrix; first is the minimum
+  pypi: false                      # the repository's release.yml adds a publish job
+  docs-site: true                  # build and deploy GitHub Pages
+  plan-doc: docs/internal/REFACTOR_PLAN.md  # updated in every PR; omit if none
+  scopes: [sdf, section, blade]    # Conventional Commit scopes = area labels
 ```
+
+## What a repository carries
+
+| File | Why it must be in the repository | Kept in step by |
+|---|---|---|
+| `.github/workflows/pr-title.yml`, `label-sync.yml` | GitHub runs only workflows in the repository; each is a few lines calling the shared `reusable-*.yml` | the sync |
+| `.github/workflows/release.yml`, `codeql.yml` (python-package) | as above, with the repository's values as inputs | the sync |
+| `.github/ISSUE_TEMPLATE/`, the pull request template | GitHub reads them only from the repository (or a public `.github` repository) | the sync |
+| `.github/dependabot.yml` | GitHub reads it only from the repository | the sync |
+| `CODE_OF_CONDUCT.md`, `SECURITY.md` | community files GitHub shows from the repository | the sync (`SECURITY.md`: its shared block) |
+| `AGENTS.md` | the entry point for agents ([agents](agents.md)); a short shared block linking these standards, then the repository's own rules | the sync (shared block only) |
+| `.github/labels.yml`, `SCOPE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/decisions/`, `tests.yml` | the repository's own | the repository |
+
+A repository does not carry copies of these standards, a `.github/repo.yml` or
+the shared labels file; the sync deletes them where an earlier version wrote
+them.
 
 ## Profiles
 
 | Profile | For | Gets |
 |---|---|---|
 | `python-package` | An installable library | the common files, plus `release.yml`, `codeql.yml` and Dependabot for Actions and `requirements/` |
-| `data-repo` | A data catalogue such as reference-blades | the common files, plus Dependabot for Actions |
-
-The common files, for every profile: `pr-title.yml`, `label-sync.yml`,
-`labels.base.yml`, the issue forms, `CODE_OF_CONDUCT.md`, the shared blocks of
-`AGENTS.md`, `SECURITY.md` and the pull request template, and this standard in
-`docs/conventions/standard/`.
+| `data-repo` | A data catalogue | the common files, plus Dependabot for Actions |
 
 ## Rules
 
 - `scopes` lists the areas a change can touch. Each scope has an `area: <scope>`
-  label in the repository's local labels, and the PR title check accepts only
-  these scopes plus the shared ones (`release`, `deps`, `ci`, `docs-site`,
+  label in the repository's `.github/labels.yml`, and the PR title check accepts
+  only these scopes plus the shared ones (`release`, `deps`, `ci`, `docs-site`,
   `examples`).
 - `version-line` is the rule from [versioning](versioning.md); `release.yml`
   refuses a version outside it.
-- The first sync writes `.github/repo.yml` from the standard's seed values; after
-  that the repository owns it and changes it in a pull request like any other file.
+- A value changes in a pull request to `repos.yml`; the sync then opens the
+  pull request that updates the repository's files.
 - `python` and `system-packages` document the repository's local `tests.yml`;
-  the synced workflows do not read them yet.
+  the shared workflows do not read them.

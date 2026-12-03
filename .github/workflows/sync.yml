@@ -182,7 +182,7 @@ jobs:
           {
             echo "Synced from the shared development standard ${version}. Files with a \"synced\" header are owned by the standard; change them there. Text between the guidelines markers in AGENTS.md, SECURITY.md and the PR template is replaced; the rest of each file is this repository's."
             echo
-            echo "Check before merging: required checks pass, and any local file that now duplicates a synced one (old conventions pages, labels already in labels.base.yml) is removed in a follow-up commit on this branch."
+            echo "The standard itself is read in the guidelines repository, not copied here; files earlier versions copied (docs/conventions/standard/, .github/repo.yml, .github/labels.base.yml) are deleted. Check before merging: required checks pass, and no local page still links to a deleted one."
             echo
             echo "Files changed:"
             echo

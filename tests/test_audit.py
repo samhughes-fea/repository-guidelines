@@ -41,7 +41,7 @@ TAG_RS = {
 
 def fake(repo: dict, rulesets: bool = True, synced: bool = True):
     version = standard_version()
-    head = f"<!-- Synced from the shared development standard {version}. Edit it there, not here. -->\n# x\n"
+    head = f"# Synced from the shared development standard {version}. Edit it there, not here.\nname: x\n"
 
     def get(path: str):
         if path.endswith("/rulesets"):
@@ -54,7 +54,7 @@ def fake(repo: dict, rulesets: bool = True, synced: bool = True):
             return 200, {"enabled": True}
         if path.endswith("/pages"):
             return 200, {"build_type": "workflow"}
-        if path.endswith("/contents/docs/conventions/standard/README.md"):
+        if path.endswith("/contents/.github/workflows/pr-title.yml"):
             return (200, {"content": base64.b64encode(head.encode()).decode()}) if synced else (404, None)
         return 200, repo
 

@@ -15,3 +15,5 @@ also keep each repository readable on its own, by people and by agents.
 are changed only here. Public repositories never link into this repository. Chosen
 over a public `.github` repository of shared workflows (option B) and making this
 repository public (option C).
+
+**Superseded by** [G-0012](G-0012-link-the-standard-call-shared-workflows.md).

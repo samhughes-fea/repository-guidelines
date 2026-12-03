@@ -19,8 +19,8 @@ below it and are numbered on from the shared ones.
 
 ## Shared rules for every agent
 
-1. **Read before changing.** `AGENTS.md`, `SCOPE.md`, then the plan doc named in
-   `.github/repo.yml`.
+1. **Read before changing.** `AGENTS.md`, `SCOPE.md`, then the plan doc, if the
+   repository has one (its `AGENTS.md` names it).
 2. **Work through pull requests.** `main` is protected. One concern per pull
    request; a Conventional Commit title ([commits](commits.md)).
 3. **Keep the plan doc current.** Update its status in the same pull request as

@@ -5,7 +5,7 @@ Labels are defined in files and synced to GitHub by the `label-sync` workflow fr
 
 | File | Holds | Owner |
 |---|---|---|
-| `.github/labels.base.yml` | Type, flag and closing labels shared by every repository | Synced from the standard |
+| `shared/labels.base.yml` in the guidelines repository | Type, flag and closing labels shared by every repository | The standard (read by the shared `label-sync` at run time) |
 | `.github/labels.yml` | The repository's `area:` labels and any local flags; never a label already in the base file | The repository |
 
 ## Rules
@@ -13,8 +13,8 @@ Labels are defined in files and synced to GitHub by the `label-sync` workflow fr
 - **One type label** on every issue and pull request: `bug`, `enhancement`,
   `documentation`, `maintenance` or `dependencies`. Issue forms and Dependabot
   set it; check it when a pull request changes kind.
-- **One or more area labels**, `area: <scope>`, matching the scopes in
-  `.github/repo.yml` and the part of the code the change touches.
+- **One or more area labels**, `area: <scope>`, matching the repository's
+  `scopes` ([repo-profile](repo-profile.md)) and the part of the code the change touches.
 - **Flags**, whenever they apply:
 
 | Flag | Means |

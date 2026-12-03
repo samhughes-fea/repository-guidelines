@@ -50,6 +50,6 @@ Built-in project workflows:
 ## The plan doc
 
 Some repositories also keep a plan doc in the repository (named in
-`.github/repo.yml`), so the plan travels with the code and an agent can resume
+its profile, [repo-profile](repo-profile.md), and so in its `AGENTS.md`), so the plan travels with the code and an agent can resume
 from the repository alone. Its rows link their issues, so the document and
 GitHub agree; the project board is the overview, the plan doc the detail.

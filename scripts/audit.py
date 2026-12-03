@@ -116,11 +116,12 @@ def audit_repo(get: Getter, owner: str, name: str, cfg: dict, version: str) -> l
         else:
             out.append(Result(name, "Pages built by Actions", "fail", f"HTTP {status}: Pages not set up"))
 
-    status, readme = get(f"/repos/{owner}/{name}/contents/docs/conventions/standard/README.md")
+    # Every synced file starts with a header naming the standard's version.
+    status, readme = get(f"/repos/{owner}/{name}/contents/.github/workflows/pr-title.yml")
     if status == 200 and isinstance(readme, dict) and readme.get("content"):
         first = base64.b64decode(readme["content"]).decode().splitlines()[0]
         ok = f"standard {version}." in first
-        out.append(Result(name, f"Synced standard is {version}", "ok" if ok else "fail", first.strip("<!-> ")))
+        out.append(Result(name, f"Synced standard is {version}", "ok" if ok else "fail", first.strip("<!-># ")))
     else:
         out.append(Result(name, f"Synced standard is {version}", "fail", "not synced yet"))
     return out

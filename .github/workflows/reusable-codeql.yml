@@ -1,0 +1,35 @@
+name: reusable-codeql
+
+# Called by each repository's codeql.yml: static security analysis of the
+# Python source and the workflows. The caller grants `security-events: write`.
+on:
+  workflow_call:
+    inputs:
+      languages:
+        description: "JSON list of CodeQL languages"
+        required: false
+        type: string
+        default: '["python", "actions"]'
+
+permissions:
+  security-events: write
+  contents: read
+  actions: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(inputs.languages) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:${{ matrix.language }}
