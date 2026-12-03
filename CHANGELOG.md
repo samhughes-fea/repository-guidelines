@@ -100,6 +100,10 @@ of the standard it follows.
   pull request's title, body and commit messages, instead of `sync/` and
   `standards/` only; a hit is reported by place, never by word, and a push to
   `main` fails when the `PRIVATE_WORDS` secret is empty (#23).
+- `doc-audit` (`@devloop/documentation` 0.5.0) keeps one findings branch and
+  pull request at a time instead of opening a new one on every push, opens it
+  with a `token` secret because `github-settings.md` keeps Actions from opening
+  pull requests, and files findings from the default branch only (#21).
 - The synced `label-sync.yml` also runs when the sync moves its pinned
   `guidelines-ref`, so a change to the shared labels reaches each repository;
   before, it ran only when the repository's own `labels.yml` changed (#20).
