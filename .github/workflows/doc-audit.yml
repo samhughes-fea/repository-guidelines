@@ -1,0 +1,99 @@
+name: doc-audit
+
+# The documentation audit a consumer repository calls, pinned to a doc-v* tag of
+# this repository (adopters/copier renders the caller). It runs the
+# documentation detectors on the caller's tree, keeps only findings its store
+# does not hold yet, emits them through emit-finding, and opens a pull request
+# with them. It never merges and never pushes to the default branch (rule 8):
+# the findings land on their own branch for a human to triage.
+#
+# Iteration 1 runs the deterministic detectors only. The doc-auditor judge needs
+# a model adapter, which is deferred (BACKLOG.md).
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The doc-v* tag of this repository to run, the same one the caller pins in `uses:`.
+        type: string
+        required: true
+      policy:
+        description: The caller's documentation policy.
+        type: string
+        default: .docs-policy.yml
+      store:
+        description: The caller's findings store.
+        type: string
+        default: .docs-findings
+      root:
+        description: The tree to audit, relative to the caller's checkout.
+        type: string
+        default: "."
+      open-pr:
+        description: Open a pull request with new findings (otherwise only report them).
+        type: boolean
+        default: true
+    outputs:
+      new-findings:
+        description: How many findings this run filed.
+        value: ${{ jobs.audit.outputs.new }}
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the findings branch
+      pull-requests: write # the findings pull request
+    outputs:
+      new: ${{ steps.detect.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # co-change history for the cohesion detector
+      - uses: actions/checkout@v7
+        with:
+          repository: samhughes-fea/repository-guidelines
+          ref: ${{ inputs.ref }}
+          path: .devloop
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v7 # the graph's Python extractor
+        with:
+          python-version: "3.12"
+      - name: Install the documentation machinery
+        working-directory: .devloop
+        run: npm ci --workspace machinery/documentation --no-audit --no-fund
+      - name: Detect
+        id: detect
+        env:
+          ROOT: ${{ inputs.root }}
+          POLICY: ${{ inputs.policy }}
+          STORE: ${{ inputs.store }}
+        run: |
+          node .devloop/machinery/documentation/bin/cli.js detect "$ROOT" --policy "$POLICY" --store "$STORE" > detect.json
+          new=$(node -e 'console.log(require(process.argv[1]).findings.length)' "$(realpath detect.json)")
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          echo "doc-audit: $new new finding(s) in $STORE" >> "$GITHUB_STEP_SUMMARY"
+      - name: Open a pull request with the new findings
+        if: inputs.open-pr && steps.detect.outputs.new != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STORE: ${{ inputs.store }}
+          REF: ${{ inputs.ref }}
+          NEW: ${{ steps.detect.outputs.new }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          branch="devloop/doc-audit-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- "$STORE"
+          git commit -m "docs: file $NEW documentation finding(s) from doc-audit ($REF)"
+          git push origin "refs/heads/$branch"
+          gh pr create --base "$BASE" --head "$branch" \
+            --title "docs: $NEW documentation finding(s) to triage" \
+            --body "The documentation audit ($REF) filed $NEW new finding(s) in \`$STORE/\`. Each is untriaged: set its \`disposition\` (accepted, rejected_as_noise or deferred) before merging. Nothing here merges itself."

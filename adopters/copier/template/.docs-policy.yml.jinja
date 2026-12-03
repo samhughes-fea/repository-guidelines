@@ -1,0 +1,19 @@
+# The documentation policy for [[ project_name ]] (policy/v1.json). The detectors
+# and the doc-audit workflow read it. Edit freely outside the generated block.
+# >>> devloop:generated (sync-manifest rewrites this block)
+schema_version: "1.0.0"
+manifest: "[[ manifest_release ]]"
+# <<< devloop:generated
+scope:
+  modules: ["[[ modules ]]/**"]
+  docs_root: [[ docs_root ]]
+coverage:
+  gate: warn
+  threshold: 1
+naming:
+  test_mirror: true
+layout:
+  depth_max: 5
+context:
+  budget_tokens: 8000
+  graphify_required: true

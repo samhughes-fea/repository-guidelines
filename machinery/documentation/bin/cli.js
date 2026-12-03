@@ -4,8 +4,10 @@
 //   detect <root> [--policy .docs-policy.yml] [--only coverage,xref,naming,layout]
 //          [--first-id N] [--store dir] [--no-history]
 //          [--src dir]... [--tests dir]... [--docs dir]...
-//       Run the detectors. Prints {findings, signals} as JSON; with --store,
-//       emits the findings there through emit-finding (all or nothing).
+//       Run the detectors. Prints {findings, signals} as JSON. With --store,
+//       only findings the store does not hold yet (same class, module and
+//       detector) are kept, numbered after the store's highest ID, and emitted
+//       there through emit-finding (all or nothing).
 //   emit-finding <file.json>... --store <dir> [--dry-run]
 //       Validate findings and write them to a store; refuses the whole batch,
 //       writing nothing and exiting 1, if any finding fails.
@@ -18,7 +20,7 @@ import { resolve } from "node:path";
 import { parse } from "yaml";
 import { extractGraph } from "@devloop/graph";
 import { runDetectors } from "../detectors/index.js";
-import { emitFindings } from "../emit.js";
+import { emitFindings, newFindings } from "../emit.js";
 
 function takeAll(args, flag) {
   const out = [];
@@ -55,6 +57,7 @@ export function main(argv) {
     const graph = extractGraph(resolve(root), { ...(sources.length && { sources }), ...(tests.length && { tests }), ...(docs.length && { docs }), history });
     const policy = policyFile ? parse(readFileSync(policyFile, "utf8")) : undefined;
     const result = runDetectors(graph, { policy, ...(only && { only: only.split(",") }), firstId });
+    if (store) result.findings = newFindings(result.findings, store);
     console.log(JSON.stringify(result, null, 2));
     return store ? report(emitFindings(result.findings, store)) : 0;
   }

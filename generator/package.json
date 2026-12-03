@@ -1,0 +1,25 @@
+{
+  "name": "@devloop/generator",
+  "version": "0.1.0",
+  "description": "Adopt the devloop conventions in a consumer repository from adopters/copier, and keep them pinned to a manifest release.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "devloop-generator": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "@devloop/contracts": "^0.1.0",
+    "yaml": "^2.5.0"
+  },
+  "devDependencies": {
+    "@devloop/documentation": "^0.3.0",
+    "@devloop/graph": "^0.1.0"
+  }
+}

@@ -40,6 +40,13 @@ of the standard it follows.
   `emit-finding` (library, CLI and composite action) and `registry.json`. The
   documentation convention moves to 0.2.0: two new classes, every finding carries
   `context_acquired`, and the bucket rule is explicit (#13).
+- `generator/` (`@devloop/generator` 0.1.0: `init`, `sync-manifest`, `validate`,
+  `check-compat`; dry run by default, generated regions, commits on a new branch,
+  never pushes), `adopters/copier` and `adopters/templates` (policy, `doc-audit`
+  stub, auditor adapter, findings store), the reusable `doc-audit` workflow,
+  `examples/worked-example-index.md`, and draft manifest `2027-q1`
+  (doc v0.3.0). `@devloop/documentation` 0.3.0: `detect --store` skips findings
+  the store already holds (#14).
 
 ### Changed
 

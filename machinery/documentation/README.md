@@ -25,7 +25,10 @@ node bin/cli.js emit-finding finding.json --store .docs-findings
 ```
 
 Detectors file findings untriaged and numbered from `--first-id`; triage is a human's
-(rule 6). Every finding carries `context_acquired`: the `graphify` call on its scope,
+(rule 6). With `--store`, a run keeps only findings the store does not hold yet (same
+class, module and detector, whatever their status) and numbers them after the store's
+highest ID, so a finding triaged as noise is not filed again. Consumers run it through
+the reusable [`doc-audit`](../../.github/workflows/doc-audit.yml) workflow. Every finding carries `context_acquired`: the `graphify` call on its scope,
 so a reviewer can rebuild the bundle it came from.
 
 ## Policy

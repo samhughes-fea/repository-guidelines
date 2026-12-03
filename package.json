@@ -5,7 +5,8 @@
   "workspaces": [
     "framework",
     "machinery/graph",
-    "machinery/documentation"
+    "machinery/documentation",
+    "generator"
   ],
   "scripts": {
     "test": "npm test --workspaces"

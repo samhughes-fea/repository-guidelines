@@ -4,8 +4,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { checkFinding, emitFindings } from "../index.js";
-import { WORKED_EXAMPLE, HAVE_EXAMPLE, tmp } from "./helpers.js";
+import { checkFinding, emitFindings, newFindings } from "../index.js";
+import { WORKED_EXAMPLE, HAVE_EXAMPLE, tmp, exampleTree } from "./helpers.js";
 
 const CLI = fileURLToPath(new URL("../bin/cli.js", import.meta.url));
 const skip = !HAVE_EXAMPLE && "no worked example";
@@ -87,4 +87,31 @@ test("the CLI exits 1 and writes nothing when it refuses", { skip }, () => {
   assert.equal(existsSync(store), false);
   execFileSync("node", [CLI, "emit-finding", good, "--store", store], { stdio: "pipe" });
   assert.deepEqual(readdirSync(store), ["doc-0003.json"]);
+});
+
+test("detect --store files only what the store does not hold, numbered after it", { skip }, () => {
+  const tree = exampleTree();
+  const store = join(tree, ".docs-findings");
+  const run = () => JSON.parse(execFileSync("node", [CLI, "detect", tree, "--no-history", "--store", store], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
+  const first = run();
+  assert.ok(first.findings.length > 10);
+  assert.equal(readdirSync(store).length, first.findings.length);
+  // A second run finds the same things and files nothing new.
+  assert.deepEqual(run().findings, []);
+  // A new problem is filed after the highest ID already held.
+  writeFileSync(join(tree, "src/ledger/helpers.py"), "def stamp_entry(entry: str) -> str:\n    return entry\n");
+  const third = run().findings;
+  assert.ok(third.length > 0);
+  assert.ok(third.some((f) => f.subclass === "generic_bucket" && f.module === "src/ledger/helpers.py"));
+  assert.equal(third[0].finding_id, `doc-${String(first.findings.length + 1).padStart(4, "0")}`);
+});
+
+test("newFindings keeps a dismissed finding dismissed", { skip }, () => {
+  const store = tmp();
+  const held = { ...example("doc-0003"), finding_id: "doc-0042", disposition: "rejected_as_noise" };
+  writeFileSync(join(store, "doc-0042.json"), JSON.stringify(held));
+  const again = { ...example("doc-0003"), finding_id: "doc-0001", detected_by: "detector:graph/hierarchy-conformance@0.9.0" };
+  assert.deepEqual(newFindings([again], store), []);
+  const other = { ...example("doc-0001") };
+  assert.deepEqual(newFindings([other], store).map((f) => f.finding_id), ["doc-0043"]);
 });
