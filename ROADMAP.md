@@ -27,6 +27,25 @@ Input: the iteration 1 [RETROSPECTIVE.md](RETROSPECTIVE.md). Expected, not commi
 - GitHub API integration in the generator.
 - Whatever reordering the retrospective asks for.
 
+## Converging the sync and the generator
+
+[G-0019](decisions/G-0019-generator-is-the-delivery-path.md): the generator takes
+over from the sync. In order, each its own pull request:
+
+1. The generator renders a profile's thin files (`sync/common`, `sync/<profile>`,
+   the `sync/blocks` regions) from a repository's `repos.yml` values.
+2. A test renders every repository in `repos.yml` with both tools and finds no
+   difference other than the generator's `GENERATED.md`.
+3. The generator opens the pull request itself (GitHub API integration, already in
+   iteration 2).
+4. One tool repository is synced by the generator instead of `sync.yml`, and its
+   pull request merges.
+5. `sync.yml` and `scripts/render.py` are removed, with their tests; `SYNC.md`
+   becomes a page on adopting a profile.
+
+Until step 5 the sync runs unchanged, and nothing is added to it that the
+generator could not later render.
+
 ## Iteration N+1
 
 New domains only under the stop rule in [CHARTER.md](CHARTER.md). Until all four of

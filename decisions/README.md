@@ -27,3 +27,5 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0015](G-0015-owner-is-the-only-author.md) | The owner is the only author | 2026-12-03 |
 | [G-0016](G-0016-four-repository-types.md) | Every repository is one of four types: guideline, tool, database, orchestrator | 2026-12-03 |
 | [G-0017](G-0017-boundaries-between-repository-types.md) | Dependencies between repository types point one way, through fixed contracts | 2026-12-03 |
+| [G-0018](G-0018-standard-chooses-convention-measures.md) | The standard chooses; a convention measures, and owns the rules its detectors check | 2026-12-03 |
+| [G-0019](G-0019-generator-is-the-delivery-path.md) | The generator becomes the one way files reach a repository; the sync retires | 2026-12-03 |

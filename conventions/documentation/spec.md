@@ -1,6 +1,6 @@
 # Documentation convention
 
-Version 0.2.0. Why each rule exists is in [rationale.md](rationale.md); the finding
+Versioned with the `doc-v*` tags ([CHANGELOG.md](CHANGELOG.md)). Why each rule exists is in [rationale.md](rationale.md); the finding
 classes are in [taxonomy.md](taxonomy.md); the naming and layout sub-conventions are in
 [naming.md](naming.md) and [layout.md](layout.md). The [worked example](worked-example/)
 applies all of it to one module.
@@ -10,8 +10,11 @@ iteration 1 that means Python (`machinery/graph`, extractor `python-symbols@0.1.
 
 ## 1. Doc types
 
-A repository's documentation lives under `docs/`, one folder per type. Each page is
-one type; a page that needs two is two pages.
+A repository's documentation lives under its docs root (`docs/`). Each page is one
+type; a page that needs two is two pages. The folder says the type: `docs/<type>/`
+by default. A repository that groups its pages into manuals nests the type folders
+in the manual that holds them (`docs/u/howto/`), and a manual that holds a single
+type needs no type folder.
 
 | Type | Folder | Answers | Names symbols |
 |---|---|---|---|
