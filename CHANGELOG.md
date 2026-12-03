@@ -8,6 +8,10 @@ of the standard it follows.
 
 ### Added
 
+- `repo-types`: the four repository types (guideline, tool, database,
+  orchestrator), what each may hold and depend on, the direction of dependencies
+  and the contract at each boundary; profiles map to types. Decisions G-0016 and
+  G-0017 (#19).
 - The framework rebuild brief, saved as `START_HERE.md`, with `CHARTER.md`,
   `ROADMAP.md`, `BACKLOG.md` and `out-of-scope/platform-infra.md`; the sync
   documentation moves from `README.md` to `SYNC.md` (#5).

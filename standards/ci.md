@@ -16,6 +16,9 @@ result before pushing.
 | `tool-drift.yml` | weekly | lint and type check with the newest ruff and mypy, not blocking | python-package | local |
 | data checks | push, PR | catalogue schema and file checks | data-repo | local |
 
+The profile column follows the [repository type](repo-types.md): tools and
+orchestrators are `python-package`, databases `data-repo`.
+
 Synced workflows are thin callers: each runs the matching
 `reusable-<name>.yml` from the guidelines repository's `.github/workflows/`,
 pinned to a full commit SHA that the sync moves, and passes the repository's
