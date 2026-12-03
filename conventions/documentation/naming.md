@@ -2,7 +2,7 @@
 
 Names are the cheapest documentation an agent gets: a `name_only` node costs its name
 and signature in a bundle and nothing more. These rules keep as many nodes there as
-possible. Findings: `opaque_name`, `generic_bucket`, `name_content_mismatch`,
+possible. Findings: `opaque_name`, `generic_bucket`, `name_content_mismatch`, `test_mirror_missing`,
 `summary_unavailable` ([taxonomy.md](taxonomy.md#naming)).
 
 ## The contract
@@ -48,10 +48,14 @@ becomes a finding when the reason is the name:
 6. **Tests mirror the tree.** `src/ledger/reconcile.py` is tested in
    `tests/ledger/test_reconcile.py`. The extractor finds tests by their imports, but
    a human finds them by path, and a missing mirror is the first sign of an untested
-   module.
+   module. A module with public code and no mirrored test is `test_mirror_missing`.
 
 ## What the rules cannot see
 
-A descriptive name that describes the wrong thing passes every rule above. Only a
-judge, comparing the name with the `derived` summary, can file
-`name_content_mismatch`. The rules make names checkable; they do not make them true.
+A descriptive name that describes the wrong thing passes every rule above. One case
+shows in the imports, and the naming detector files it as `name_content_mismatch`:
+a module in a descriptively named directory that shares nothing with its siblings
+and everything with one other directory. Other cases, a well-named function that does
+something else, show only to a reader; the doc-auditor files them as `doc_stale` or
+`code_bug`, with a measurement. The rules make names checkable; they do not make
+them true.

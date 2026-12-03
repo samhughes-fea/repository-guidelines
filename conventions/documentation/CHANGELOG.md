@@ -1,8 +1,25 @@
 # Changelog: documentation convention
 
-Released under the `doc-v*` tags. Until `machinery/documentation` has a package,
-the newest version heading here is the domain's version, and the release workflow
-tags `doc-vX.Y.Z` when a new one reaches main.
+Released under the `doc-v*` tags, together with `machinery/documentation`. From
+0.2.0 the domain's version is that package's; before it, it was the newest heading
+here. Keep the two in step.
+
+## 0.2.0
+
+- The machinery exists (`machinery/documentation`), and the convention now says
+  which detector files each class (`registry.json`).
+- Two classes added to [taxonomy.md](taxonomy.md): `test_mirror_missing` (naming
+  rule 6 had no class) and `circular_dependency` (with its required
+  `proposed_break_point`). 19 classes, 17 filed by detectors.
+- `name_content_mismatch` is filed by the naming detector (import-vs-path), not a
+  judge. The doc-auditor files only `structural_ambiguity`, `doc_stale` (wrong
+  content), `code_bug` and `context_bloat`.
+- Every finding carries `context_acquired`, not only judge findings; `emit-finding`
+  refuses one without it.
+- When a name is a bucket the class is `generic_bucket`, not `opaque_name`; a bucket
+  directory with unrelated contents is both `generic_bucket` and `flat_namespace`.
+  Under this rule the worked example's doc-0001 (`utils.py`, filed by hand as
+  `opaque_name` in 0.1.0) is a `generic_bucket`, which is what the detector files.
 
 ## 0.1.0
 

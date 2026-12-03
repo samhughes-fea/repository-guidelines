@@ -1,0 +1,24 @@
+{
+  "description": "Which mechanism files each documentation finding class (rule 5). detector:<name> is machinery/documentation/detectors/<name>/; judge:<name> is a judge under judges/. Matches conventions/documentation/taxonomy.md.",
+  "subclasses": {
+    "doc_stale": "detector:coverage",
+    "code_bug": "judge:doc-auditor",
+    "structural_ambiguity": "judge:doc-auditor",
+    "context_bloat": "detector:layout",
+    "context_fragmentation": "detector:layout",
+    "opaque_name": "detector:naming",
+    "generic_bucket": "detector:naming",
+    "name_content_mismatch": "detector:naming",
+    "summary_unavailable": "detector:naming",
+    "test_mirror_missing": "detector:naming",
+    "decorative_hierarchy": "detector:layout",
+    "boundary_leak": "detector:layout",
+    "flat_namespace": "detector:layout",
+    "orphan_directory": "detector:layout",
+    "directory_cohesion": "detector:layout",
+    "imbalanced_fanout": "detector:layout",
+    "over_partitioning": "detector:layout",
+    "deep_nesting": "detector:layout",
+    "circular_dependency": "detector:layout"
+  }
+}

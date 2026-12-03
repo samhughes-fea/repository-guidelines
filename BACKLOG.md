@@ -34,3 +34,10 @@ roadmap decides when, if ever, an item moves.
   - a size above which the depth rule applies;
   - read `budget_used` alongside the share of non-authoritative nodes in a bundle;
   - reconsider the shedding order: inbound edges carry the most for a judge.
+- From the documentation machinery (Phase 5):
+  - policy fields for the three fixed thresholds in `machinery/documentation/policy.js`
+    (co-change cohesion, files per module bundle, public symbols per file), as an
+    additive `policy/v1` change;
+  - a model adapter for the judge harness, supplied by the consumer workflow;
+  - `doc_stale` is filed by two detectors (coverage and xref) but `registry.json`
+    maps a class to one mechanism; let it map to a list.
