@@ -24,3 +24,6 @@ for each rule, is in the [development guidelines](@@guide_url@@). The rules unde
 11. **Example figures are committed** and embedded in the example README; commit a
     regenerated PNG only when the example's subject changed.
 12. **Re-run only what failed** while fixing a failing check.
+13. **Commit as the owner.** Git's author is the repository owner; add no
+    co-author trailer, session link or generated-by line
+    ([authorship](@@guide_url@@/commits.md#authorship)).

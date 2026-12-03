@@ -71,6 +71,10 @@ of the standard it follows.
 
 ### Changed
 
+- The owner is the only author of commits and pull requests (G-0015): the
+  co-author footer and the session link in pull request bodies are gone, the
+  synced `AGENTS.md` block gains rule 13, and the shared `pr-title` workflow
+  gains an `authorship` job (#17).
 - Manifest `2027-q1` is released now that `doc-v0.3.0` exists (#15).
 - Manifest `2026-q4` is released now that `graph-v0.1.0` exists (#10).
 - The synced standards (`data-and-security.md`, `testing.md`) no longer name the
@@ -96,6 +100,14 @@ of the standard it follows.
   pull request's title, body and commit messages, instead of `sync/` and
   `standards/` only; a hit is reported by place, never by word, and a push to
   `main` fails when the `PRIVATE_WORDS` secret is empty (#23).
+- The synced `label-sync.yml` also runs when the sync moves its pinned
+  `guidelines-ref`, so a change to the shared labels reaches each repository;
+  before, it ran only when the repository's own `labels.yml` changed (#20).
+- The shared CodeQL workflow pins `github/codeql-action` v4 by commit SHA, as
+  `ci.md` asks, instead of the `v3` major tag (#20).
+- `ci.md`'s concurrency example no longer cancels runs on `main` (#20).
+- This repository follows its own Dependabot rule: monthly grouped updates for
+  Actions, npm and pip (#20).
 - `sync` skips a repository its token cannot reach (not created yet, or not
   granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#7).
 - This changelog and decision record G-0006 no longer name the private blades
