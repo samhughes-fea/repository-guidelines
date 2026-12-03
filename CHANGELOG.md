@@ -47,6 +47,14 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Fixed
 
+- Private data has generic names: `PRIVATE_DATA_DIR`, a `private_data/` folder
+  and the `private_data` test marker, with a one-release fallback for the older
+  names; `data-and-security.md` says public names are never taken from a private
+  data set or its repository, and G-0006 is reworded to match (#23).
+- The confidential-words scan covers every tracked file and file name, plus each
+  pull request's title, body and commit messages, instead of `sync/` and
+  `standards/` only; a hit is reported by place, never by word, and a push to
+  `main` fails when the `PRIVATE_WORDS` secret is empty (#23).
 - The synced `label-sync.yml` also runs when the sync moves its pinned
   `guidelines-ref`, so a change to the shared labels reaches each repository;
   before, it ran only when the repository's own `labels.yml` changed (#20).
