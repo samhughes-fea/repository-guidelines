@@ -88,6 +88,10 @@ of the standard it follows.
 
 ### Fixed
 
+- `doc-audit` (`@devloop/documentation` 0.5.0) keeps one findings branch and
+  pull request at a time instead of opening a new one on every push, opens it
+  with a `token` secret because `github-settings.md` keeps Actions from opening
+  pull requests, and files findings from the default branch only (#21).
 - `sync` skips a repository its token cannot reach (not created yet, or not
   granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#7).
 - This changelog and decision record G-0006 no longer name the private blades
