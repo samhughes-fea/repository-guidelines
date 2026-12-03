@@ -23,3 +23,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0011](G-0011-agents-md-entry-point.md) | `AGENTS.md` is the one entry point for agents and people | 2026-11-21 |
 | [G-0012](G-0012-link-the-standard-call-shared-workflows.md) | Tool repositories link the standard and call shared workflows (supersedes G-0001) | 2026-12-03 |
 | [G-0013](G-0013-pin-shared-workflows.md) | Tool repositories pin the shared workflows to a commit | 2026-12-03 |
+| [G-0014](G-0014-shared-test-workflow.md) | One shared test workflow, with a pull request fast lane | 2026-12-03 |

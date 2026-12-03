@@ -1,0 +1,242 @@
+name: reusable-tests
+
+# Called by each python-package repository's tests.yml: the standard checks of
+# standards/ci.md, the same in every repository. Only the environment differs
+# (Python versions, system packages, dependencies not on PyPI), passed as inputs
+# from repos.yml. The commands follow the repository conventions:
+#   lint         pip install -r requirements/lint.txt; ruff check .; mypy
+#   pytest       the suite, in the fast lane on pull requests (below)
+#   core-install build, twine check, import every module from the wheel alone
+#   examples     python examples/run_all.py (skipped when it does not exist)
+# Fast lane: a pull request runs the tests not marked slow, in parallel, on the
+# oldest and newest Python. A push to main, the nightly schedule, a manual run
+# and a pull request labelled full-ci run every test on every version.
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: The import name.
+        type: string
+        required: true
+      python:
+        description: JSON list of Python versions, oldest first.
+        type: string
+        required: true
+      system-packages:
+        description: Space-separated apt packages the package needs (gmsh, GEOS, ...).
+        type: string
+        default: ""
+      setup:
+        description: Shell commands that install dependencies not on PyPI, run before every install.
+        type: string
+        default: ""
+      install:
+        description: Installs the package and its test dependencies.
+        type: string
+        default: pip install -e ".[dev]"
+      coverage:
+        description: Measure coverage on the newest Python version.
+        type: boolean
+        default: true
+      core-install-skip:
+        description: Space-separated module prefixes the wheel alone need not import (optional extras).
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      python: ${{ steps.lane.outputs.python }}
+      newest: ${{ steps.lane.outputs.newest }}
+      marker: ${{ steps.lane.outputs.marker }}
+    steps:
+      - id: lane
+        env:
+          PYTHONS: ${{ inputs.python }}
+          FAST: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+        run: |
+          echo "newest=$(jq -r '.[-1]' <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
+          if [ "$FAST" = "true" ]; then
+            echo "python=$(jq -c '[.[0], .[-1]] | unique' <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
+            echo "marker=not slow" >> "$GITHUB_OUTPUT"
+            echo "Fast lane: tests not marked slow, oldest and newest Python. Label the pull request full-ci for the full run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "python=$(jq -c . <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
+            echo "marker=" >> "$GITHUB_OUTPUT"
+            echo "Full run: every test on every Python version." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  lint:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ needs.plan.outputs.newest }}
+          cache: pip
+          cache-dependency-path: requirements/lint.txt
+      - name: Install the pinned linter and type checker
+        run: pip install -r requirements/lint.txt
+      - name: Lint
+        run: ruff check .
+      - name: Typecheck
+        run: mypy
+
+  pytest:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON(needs.plan.outputs.python) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements/*.txt
+      - name: Install system packages
+        if: inputs.system-packages != ''
+        env:
+          PACKAGES: ${{ inputs.system-packages }}
+        run: |
+          sudo apt-get update
+          # shellcheck disable=SC2086 # one word per package
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+      - name: Install dependencies not on PyPI
+        if: inputs.setup != ''
+        env:
+          SETUP: ${{ inputs.setup }}
+        run: bash -euo pipefail -c "$SETUP"
+      - name: Install
+        env:
+          INSTALL: ${{ inputs.install }}
+        run: |
+          bash -euo pipefail -c "$INSTALL"
+          pip install pytest-xdist pytest-cov
+      - name: Tests
+        env:
+          MARKER: ${{ needs.plan.outputs.marker }}
+          COVER: ${{ inputs.coverage && matrix.python-version == needs.plan.outputs.newest && inputs.package || '' }}
+        run: |
+          args=(-q -n auto --durations=15)
+          if [ -n "$MARKER" ]; then args+=(-m "$MARKER"); fi
+          if [ -n "$COVER" ]; then
+            args+=("--cov=$COVER" --cov-report=term "--cov-report=markdown-append:$GITHUB_STEP_SUMMARY")
+          fi
+          python -m pytest "${args[@]}"
+
+  core-install:
+    # The wheel installs and every module imports with only the declared
+    # dependencies: no dev extras, no editable checkout.
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ needs.plan.outputs.newest }}
+      - name: Install system packages
+        if: inputs.system-packages != ''
+        env:
+          PACKAGES: ${{ inputs.system-packages }}
+        run: |
+          sudo apt-get update
+          # shellcheck disable=SC2086 # one word per package
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Install the wheel in a clean environment
+        env:
+          SETUP: ${{ inputs.setup }}
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          source "$RUNNER_TEMP/clean/bin/activate"
+          if [ -n "$SETUP" ]; then bash -euo pipefail -c "$SETUP"; fi
+          pip install dist/*.whl
+      - name: Import every module
+        working-directory: ${{ runner.temp }}
+        env:
+          PACKAGE: ${{ inputs.package }}
+          SKIP: ${{ inputs.core-install-skip }}
+        run: |
+          "$RUNNER_TEMP/clean/bin/python" - <<'PY'
+          import importlib, os, pkgutil
+          pkg = os.environ["PACKAGE"]
+          skip = tuple(os.environ["SKIP"].split())
+          root = importlib.import_module(pkg)
+          names = [m.name for m in pkgutil.walk_packages(root.__path__, pkg + ".")
+                   if not m.name.startswith(skip)]
+          for name in names:
+              importlib.import_module(name)
+          print(len(names) + 1, "modules imported")
+          PY
+
+  examples:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - id: has
+        run: |
+          if [ -f examples/run_all.py ]; then echo "run=true" >> "$GITHUB_OUTPUT"
+          else echo "run=false" >> "$GITHUB_OUTPUT"; echo "No examples/run_all.py: nothing to run." >> "$GITHUB_STEP_SUMMARY"; fi
+      - if: steps.has.outputs.run == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ needs.plan.outputs.newest }}
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements/*.txt
+      - name: Install system packages
+        if: steps.has.outputs.run == 'true' && inputs.system-packages != ''
+        env:
+          PACKAGES: ${{ inputs.system-packages }}
+        run: |
+          sudo apt-get update
+          # shellcheck disable=SC2086 # one word per package
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+      - name: Install dependencies not on PyPI
+        if: steps.has.outputs.run == 'true' && inputs.setup != ''
+        env:
+          SETUP: ${{ inputs.setup }}
+        run: bash -euo pipefail -c "$SETUP"
+      - name: Install
+        if: steps.has.outputs.run == 'true'
+        env:
+          INSTALL: ${{ inputs.install }}
+        run: bash -euo pipefail -c "$INSTALL"
+      - name: Run every example
+        if: steps.has.outputs.run == 'true'
+        run: python examples/run_all.py
+
+  result:
+    # The one required check. The pytest matrix differs between lanes, so
+    # branch protection requires this job rather than each job by name.
+    needs: [lint, pytest, core-install, examples]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          jq -e 'all(. == "success")' <<< "$RESULTS"

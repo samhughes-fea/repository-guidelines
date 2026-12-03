@@ -22,6 +22,7 @@ Labels are defined in files and synced to GitHub by the `label-sync` workflow fr
 | `deprecation` | Retires a public name; adds the warning and the stability table row |
 | `golden-change` | Moves golden numbers on purpose; the changelog says why |
 | `breaking` | Removes or changes a public name (after the deprecation release) |
+| `full-ci` | Run every test on every Python version on this pull request ([fast lane](ci.md#pull-request-fast-lane)) |
 | `release` | The release pull request |
 | `needs-decision` | Waiting on the maintainer; only the maintainer removes it |
 | `good first issue` | Small and self-contained, for a new contributor |
