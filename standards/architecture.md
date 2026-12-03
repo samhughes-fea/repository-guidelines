@@ -22,15 +22,10 @@
 
 The tool repositories are layered too; how tools, databases, orchestrators and
 the guideline repository depend on each other is in
-[repo-types](repo-types.md#dependency-direction). Imports point down only:
-
-```
-implicit-geometry-kernel          geometry
-  -> laminate-constitutive-model  materials and laminates
-    -> shell-fem                  3D shell finite elements
-      -> anisotropic-section-model  section stiffness (shell-fem in tests only)
-        -> 1d-fem                 beam solver
-```
+[repo-types](repo-types.md#dependency-direction). Each tool's layer is its
+`layer` value in `repos.yml` (1 is the bottom), and imports point down only.
+A test checks that every sibling a repository installs in CI sits in a lower
+layer.
 
 - A repository never imports one above it.
 - A lower repository stays generic: it never names or special-cases a consumer.

@@ -76,6 +76,40 @@ def workflows_sha() -> str:
     return out
 
 
+STANDARDS = ROOT / "standards"
+# A relative link to a standard page, as written in standards/*.md.
+STANDARD_LINK_RE = re.compile(r"\]\(([a-z0-9-]+\.md(?:#[^)]*)?)\)")
+
+
+def standard_section(page: str, heading: str, keep: re.Pattern[str]) -> str:
+    """The lines of one section of a standard page that match `keep` (with
+    their continuation lines), links made absolute with @@guide_url@@. The
+    standard is the one home of the shared rules and checklist; the synced
+    blocks are rendered from it."""
+    lines = (STANDARDS / page).read_text().splitlines()
+    try:
+        start = lines.index(heading) + 1
+    except ValueError:
+        raise SystemExit(f"standards/{page} has no '{heading}' section") from None
+    out: list[str] = []
+    for line in lines[start:]:
+        if line.startswith("## "):
+            break
+        if keep.match(line) or (out and line.startswith(" ") and line.strip()):
+            out.append(line)
+    if not out:
+        raise SystemExit(f"standards/{page}: '{heading}' holds nothing to sync")
+    return STANDARD_LINK_RE.sub(lambda m: f"](@@guide_url@@/{m.group(1)})", "\n".join(out))
+
+
+def shared_rules() -> str:
+    return standard_section("agents.md", "## Shared rules for every agent", re.compile(r"\d+\. "))
+
+
+def shared_checklist() -> str:
+    return standard_section("pull-requests.md", "## Checklist (shared part of the template)", re.compile(r"- \[ \] "))
+
+
 def load_repos() -> dict:
     return yaml.safe_load((ROOT / "repos.yml").read_text())
 
@@ -144,7 +178,7 @@ def plan(repo: str, target: Path) -> Plan:
         if cfg.get("docs-site")
         else f"https://github.com/{owner}/{repo}#readme",
         "guide_url": GUIDE_URL.format(owner=owner),
-        "plan_doc_clause": f", then the plan doc `{plan_doc}`" if plan_doc else "",
+        "plan_doc_line": f"\nThis repository's plan doc is `{plan_doc}`.\n" if plan_doc else "",
         "scopes": " ".join(cfg.get("scopes", [])),
         "package": cfg.get("package", ""),
         "version_line": str(cfg.get("version-line", "")),
@@ -159,6 +193,9 @@ def plan(repo: str, target: Path) -> Plan:
         "core_install_skip": " ".join(tests.get("core-install-skip", [])),
     }
     files: dict[Path, str] = {}
+    # Rendered from the standard first, so their links' @@guide_url@@ is filled
+    # in with the other placeholders.
+    blocks = {"shared_rules": shared_rules(), "shared_checklist": shared_checklist()}
 
     for layer in ("common", cfg["profile"]):
         base = SYNC / layer
@@ -172,7 +209,8 @@ def plan(repo: str, target: Path) -> Plan:
         rel = src.relative_to(SYNC / "blocks")
         dest = target / rel
         existing = dest.read_text() if dest.is_file() else None
-        files[rel] = merge_block(existing, substitute(src.read_text(), values), version)
+        text = PLACEHOLDER_RE.sub(lambda m: blocks.get(m.group(1), m.group(0)), src.read_text())
+        files[rel] = merge_block(existing, substitute(text, values), version)
 
     retire = [rel for rel in RETIRED if (target / rel).exists()]
     return Plan(files, retire)
