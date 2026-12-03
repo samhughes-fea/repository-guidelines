@@ -17,6 +17,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `new-repository.md`: the set-up checklist for a new repository, in order and
+  by type (settings, automation permissions and tokens, rulesets, security,
+  sync, documentation domain, first release), linking the page that holds each
+  rule; `README.md` points to it from "Where to start" (#PR).
 - G-0018: where a convention exists, it owns the rules its detectors check and
   the standard holds only the choices on top. `documentation.md` maps the U/R/V/D
   manuals onto the convention's page types, and `architecture.md`'s depth limit

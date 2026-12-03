@@ -42,13 +42,13 @@ convention and the audit report.
 |---|---|
 | Workflow permissions | Read repository contents (read-only `GITHUB_TOKEN`) |
 | Allow Actions to create and approve pull requests | Off |
+| Fork pull request workflows | Require approval for first-time contributors |
 
 Leave "create and approve" off: it is one setting, and an approval by Actions
 could satisfy the review a ruleset requires. A workflow that opens pull requests
 (the documentation audit, for one) gets its own token as a secret instead: a
 GitHub App token, or a fine-grained token with Contents and Pull requests write
 on that repository only ([data-and-security](data-and-security.md#secrets)).
-| Fork pull request workflows | Require approval for first-time contributors |
 
 ## Environments
 
