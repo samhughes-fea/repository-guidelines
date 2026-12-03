@@ -57,11 +57,11 @@ of the standard it follows.
   the detectors and fails on a finding `findings/` does not record; `doc-audit`
   also runs in the merge queue, one run per pull request. `@devloop/documentation`
   0.4.0: `detect` reads the policy's scope, and the store key includes the rule
-  that fired (#PR).
+  that fired (#15).
 
 ### Changed
 
-- Manifest `2027-q1` is released now that `doc-v0.3.0` exists (#PR).
+- Manifest `2027-q1` is released now that `doc-v0.3.0` exists (#15).
 - Manifest `2026-q4` is released now that `graph-v0.1.0` exists (#10).
 - The synced standards (`data-and-security.md`, `testing.md`) no longer name the
   private reference repository; the render test now guards them with the
