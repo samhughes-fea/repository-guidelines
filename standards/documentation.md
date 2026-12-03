@@ -58,7 +58,7 @@ In the derivation:
 
 ## Writing
 
-- Complete sentences, British academic register (aerofoil, centreline, labelled),
+- Complete sentences, British academic register (centre, modelling, labelled),
   units stated, symbols defined at first use. No marketing words.
 - **Transparency.** The manual answers what any reader might ask: install extras,
   defaults, errors, limits, performance, how to cite, stability, internals,

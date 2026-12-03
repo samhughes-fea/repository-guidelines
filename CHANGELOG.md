@@ -36,6 +36,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- The standards read the same in any repository: examples and lists no longer
+  name one suite's subject (blades, aerofoils, CalculiX, wind energy), the scope
+  lines say which repository types each page binds, and `repo-types.md` says
+  tools and orchestrators are Python packages (#27).
 - The shared rules in every repository's `AGENTS.md` block and the shared pull
   request checklist are rendered from `standards/agents.md` and
   `standards/pull-requests.md`, so each has one home; the two lists, which had

@@ -2,14 +2,16 @@
 
 ## Private data
 
-The tool repositories are public. Confidential inputs never enter them.
+Tool repositories and this one are public; an orchestrator or a database may be
+private ([repo-types](repo-types.md)). Confidential inputs never enter a public
+repository.
 
-- **Never commit** non-public inputs: aerofoil coordinates, layups, planforms,
-  material cards, or data extracted from them (section tables, meshes, baselines).
-- **Never name** a private project, client or confidential blade anywhere in a
+- **Never commit** non-public inputs (geometry, material data, load cases, test
+  results) or data extracted from them (tables, meshes, baselines).
+- **Never name** a private project, client or confidential design anywhere in a
   public repository, including commit messages, issues and pull requests.
-- **Allowed:** figures and summary results of our own models for any blade, and
-  headline facts (length, rated power) of published blades.
+- **Allowed:** figures and summary results of our own models for any design, and
+  headline facts of published designs.
 - **Private data** lives in a private database repository
   ([repo-types](repo-types.md#database)), which sets its own data classes and
   rules for consumers. A consumer reads it from a checkout outside version
