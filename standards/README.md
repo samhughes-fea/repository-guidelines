@@ -26,7 +26,7 @@ say why.
 | [api-stability](api-stability.md) | What is public; deprecate before removing |
 | [typing](typing.md) | mypy levels and the typing roadmap |
 | [architecture](architecture.md) | Down-only imports, extras, module size, dependencies |
-| [data-and-security](data-and-security.md) | Private data, reference blades, secrets, vulnerability reports |
+| [data-and-security](data-and-security.md) | Private data, secrets, vulnerability reports |
 | [github-settings](github-settings.md) | Rulesets, merge settings, Actions, Pages, security features |
 | [planning](planning.md) | Projects, milestones, issues, sub-issues |
 
