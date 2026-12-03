@@ -34,6 +34,12 @@ of the standard it follows.
   findings, fixes, recorded bundles, triage log and retrospective. CI re-records the
   bundles and checks success criteria 5 and 6 against them. The doc domain takes
   its version from the convention's changelog until it has a package (#10).
+- `machinery/documentation/` (`@devloop/documentation` 0.2.0, `doc-v0.2.0`) and
+  `machinery/INDEX.md`: the coverage, xref, naming and layout detectors, the
+  doc-auditor and name-proposer judges with their tool surfaces and harness,
+  `emit-finding` (library, CLI and composite action) and `registry.json`. The
+  documentation convention moves to 0.2.0: two new classes, every finding carries
+  `context_acquired`, and the bucket rule is explicit (#PR5).
 
 ### Changed
 

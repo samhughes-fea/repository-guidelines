@@ -1,0 +1,25 @@
+{
+  "name": "@devloop/documentation",
+  "version": "0.2.0",
+  "description": "The documentation domain's detectors, judges and emit-finding.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js"
+  },
+  "bin": {
+    "devloop-doc": "./bin/cli.js"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "@devloop/contracts": "^0.1.0",
+    "@devloop/graph": "^0.1.0",
+    "yaml": "^2.5.0"
+  }
+}

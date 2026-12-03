@@ -7,7 +7,7 @@ checks them lives in `machinery/<domain>/`, and the finding format in
 
 | Domain | Version | Spec | Worked example |
 |---|---|---|---|
-| documentation | 0.1.0 (`doc-v0.1.0`) | [documentation/spec.md](documentation/spec.md) | [documentation/worked-example/](documentation/worked-example/) (Python) |
+| documentation | 0.2.0 (`doc-v0.2.0`) | [documentation/spec.md](documentation/spec.md) | [documentation/worked-example/](documentation/worked-example/) (Python) |
 
 Each convention folder holds `spec.md`, `rationale.md`, `taxonomy.md`, its
 sub-conventions, a `worked-example/` and a `CHANGELOG.md`. A convention is versioned

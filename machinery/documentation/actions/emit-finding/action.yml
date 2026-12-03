@@ -1,0 +1,53 @@
+name: emit-finding
+description: Validate documentation findings against finding/v1.json and write them to a findings store; refuse the whole batch on any failure.
+
+inputs:
+  findings:
+    description: Finding files, space-separated (globs are expanded by the shell).
+    required: true
+  store:
+    description: The findings store directory.
+    default: .docs-findings
+  dry-run:
+    description: "true to validate only."
+    default: "false"
+
+outputs:
+  written:
+    description: How many findings were written.
+    value: ${{ steps.emit.outputs.written }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: "22"
+    - name: Install the documentation package
+      shell: bash
+      working-directory: ${{ github.action_path }}/../../../..
+      run: npm ci --workspace machinery/documentation --include-workspace-root=false --no-audit --no-fund
+    - name: emit-finding
+      id: emit
+      shell: bash
+      env:
+        CLI: ${{ github.action_path }}/../../bin/cli.js
+        FINDINGS: ${{ inputs.findings }}
+        STORE: ${{ inputs.store }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: |
+        shopt -s nullglob
+        # shellcheck disable=SC2206 # word splitting and globbing are intended
+        files=($FINDINGS)
+        if (( ${#files[@]} == 0 )); then
+          echo "No findings to emit."
+          echo "written=0" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        args=(emit-finding "${files[@]}" --store "$STORE")
+        if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
+        node "$CLI" "${args[@]}" 2> emit.log || { cat emit.log >&2; exit 1; }
+        cat emit.log
+        written=$(grep -c '^wrote ' emit.log || true)
+        echo "written=$written" >> "$GITHUB_OUTPUT"
+        echo "emit-finding: $written finding(s) written to $STORE" >> "$GITHUB_STEP_SUMMARY"

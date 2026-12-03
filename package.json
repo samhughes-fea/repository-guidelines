@@ -4,7 +4,8 @@
   "description": "npm workspaces: each package below is released on its own tag (framework/VERSIONING.md).",
   "workspaces": [
     "framework",
-    "machinery/graph"
+    "machinery/graph",
+    "machinery/documentation"
   ],
   "scripts": {
     "test": "npm test --workspaces"

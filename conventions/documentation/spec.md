@@ -1,6 +1,6 @@
 # Documentation convention
 
-Version 0.1.0. Why each rule exists is in [rationale.md](rationale.md); the finding
+Version 0.2.0. Why each rule exists is in [rationale.md](rationale.md); the finding
 classes are in [taxonomy.md](taxonomy.md); the naming and layout sub-conventions are in
 [naming.md](naming.md) and [layout.md](layout.md). The [worked example](worked-example/)
 applies all of it to one module.
@@ -69,9 +69,8 @@ from the bundle it returns (rule 13):
    `tests`, `docs`). A read of any other file is refused by the bundle reader
    (`framework/src/guards/bundle-reader.js`).
 3. It runs the detectors' queries first (rule 5). A judge is called only for what
-   no detector can decide: `structural_ambiguity`, `name_content_mismatch`,
-   `code_bug` without a failing test, and `doc_stale` where the doc names the
-   symbol but says the wrong thing.
+   no detector can decide: `structural_ambiguity`, `code_bug` without a failing
+   test, and `doc_stale` where the doc names the symbol but says the wrong thing.
 
 If the bundle is over budget at its smallest (`budget_used > budget_max`), the
 judge does not read further; it files `context_bloat` or `context_fragmentation`
@@ -84,8 +83,9 @@ name as evidence for anything.
 
 ## 5. Evidence: `context_acquired`
 
-Every finding a judge files carries `context_acquired` (the finding schema requires
-it for `detected_by: judge:*`):
+Every finding carries `context_acquired`, detector or judge. The finding schema
+requires it for `detected_by: judge:*`, and `emit-finding` refuses any finding
+without it:
 
 | Field | Holds |
 |---|---|
@@ -94,7 +94,7 @@ it for `detected_by: judge:*`):
 | `tokens` | the bundle's `budget_used` |
 | `summary_source` | the scope node's class, when the scope is one node |
 
-Detector findings carry it too when a bundle was built, so that a reviewer can
+A detector records the bundle of the finding's scope, so that a reviewer can
 rebuild the same bundle and see what the detector saw. A finding whose hash matches
 no bundle that can be rebuilt from the commit it names is not reproducible and is
 rejected in triage.
