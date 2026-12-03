@@ -47,6 +47,18 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Fixed
 
+- `doc-audit` (`@devloop/documentation` 0.5.0) keeps one findings branch and
+  pull request at a time instead of opening a new one on every push, opens it
+  with a `token` secret because `github-settings.md` keeps Actions from opening
+  pull requests, and files findings from the default branch only (#21).
+- The synced `label-sync.yml` also runs when the sync moves its pinned
+  `guidelines-ref`, so a change to the shared labels reaches each repository;
+  before, it ran only when the repository's own `labels.yml` changed (#20).
+- The shared CodeQL workflow pins `github/codeql-action` v4 by commit SHA, as
+  `ci.md` asks, instead of the `v3` major tag (#20).
+- `ci.md`'s concurrency example no longer cancels runs on `main` (#20).
+- This repository follows its own Dependabot rule: monthly grouped updates for
+  Actions, npm and pip (#20).
 - `sync` skips a repository its token cannot reach (not created yet, or not
   granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#7).
 - This changelog and decision record G-0006 no longer name the private blades
