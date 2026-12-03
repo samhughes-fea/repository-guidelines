@@ -73,7 +73,8 @@ of the standard it follows.
 
 - `README.md` says where to start for each kind of reader and what each folder
   holds, and that `START_HERE.md` is the original brief; `AGENTS.md` lists every
-  check CI runs, with `git fetch --tags` first (#28).
+  check CI runs, with `git fetch --tags` first, and points to the scopes the
+  title check accepts instead of a list that disagreed with it (#28).
 - The owner is the only author of commits and pull requests (G-0015): the
   co-author footer and the session link in pull request bodies are gone, the
   synced `AGENTS.md` block gains rule 13, and the shared `pr-title` workflow

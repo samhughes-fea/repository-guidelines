@@ -32,10 +32,11 @@ repository**; the rules for tool repositories are in [standards/](standards/READ
 ## Working conventions
 
 - Conventional Commits for every commit and pull request title
-  ([commits](standards/commits.md)); scopes here are the standard's file names
-  (`commits`, `releasing`, `ci`, ...) plus `sync`, `decisions` and `deps`; for
-  the framework rebuild, the part or convention changed (`contracts`, `graph`,
-  `manifest`, `naming`, `layout`, ...).
+  ([commits](standards/commits.md)). The allowed scopes are the list in
+  [`pr-title.yml`](.github/workflows/pr-title.yml) plus the shared ones
+  (`release`, `deps`, `ci`, `docs-site`, `examples`); a change to a standard page
+  is `standards`, and a framework change names its part (`contracts`, `graph`,
+  `documentation`, `generator`, ...).
 - Pull requests are squash-merged on their title.
 - The only author is the owner, `@samhughes-fea`: commit as that identity, with
   no co-author trailers, session links or generated-by lines
