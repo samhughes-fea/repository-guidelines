@@ -2,6 +2,7 @@
 // devloop-doc: the documentation domain's machinery.
 //
 //   detect <root> [--policy .docs-policy.yml] [--only coverage,xref,naming,layout]
+//          (sources and docs default to the policy's scope.modules and docs_root)
 //          [--first-id N] [--store dir] [--no-history]
 //          [--src dir]... [--tests dir]... [--docs dir]...
 //       Run the detectors. Prints {findings, signals} as JSON. With --store,
@@ -30,6 +31,14 @@ function takeAll(args, flag) {
 }
 const take = (args, flag) => takeAll(args, flag).pop();
 
+/** Source and doc roots from a policy's scope: "src/**" -> "src". */
+export function scopeRoots(policy) {
+  const root = (g) => g.replace(/\/\*\*.*$/, "").replace(/\/+$/, "");
+  const sources = [...new Set((policy?.scope?.modules ?? []).map(root).filter((r) => r && !/[*?[]/.test(r)))];
+  const docs = policy?.scope?.docs_root ? [root(policy.scope.docs_root)] : [];
+  return { sources, docs };
+}
+
 function report({ written, refused }) {
   for (const r of refused) for (const p of r.problems) console.error(`refused ${r.finding_id}: ${p}`);
   for (const w of written) console.error(`wrote ${w}`);
@@ -54,8 +63,12 @@ export function main(argv) {
     const history = !args.includes("--no-history");
     const [root] = args.filter((a) => !a.startsWith("--"));
     if (!root) return usage();
-    const graph = extractGraph(resolve(root), { ...(sources.length && { sources }), ...(tests.length && { tests }), ...(docs.length && { docs }), history });
     const policy = policyFile ? parse(readFileSync(policyFile, "utf8")) : undefined;
+    // Without --src or --docs, the policy's scope says what to read.
+    const scope = scopeRoots(policy);
+    if (!sources.length) sources.push(...scope.sources);
+    if (!docs.length) docs.push(...scope.docs);
+    const graph = extractGraph(resolve(root), { ...(sources.length && { sources }), ...(tests.length && { tests }), ...(docs.length && { docs }), history });
     const result = runDetectors(graph, { policy, ...(only && { only: only.split(",") }), firstId });
     if (store) result.findings = newFindings(result.findings, store);
     console.log(JSON.stringify(result, null, 2));

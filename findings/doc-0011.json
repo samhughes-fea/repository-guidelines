@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0011",
+  "module": "scripts/targets.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.4.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/test_targets.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=scripts/targets.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0cbaca08af0863f5e996b833ac2c78e5de882145dc40b7169fd6401df12edfa2",
+    "tokens": 191,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "resolved",
+  "severity": "low",
+  "disposition": "accepted",
+  "resolution_window": "post_merge",
+  "resolved_by": "detector:naming@0.4.0"
+}

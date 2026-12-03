@@ -54,18 +54,30 @@ of the standard it follows.
   parallel, oldest and newest Python; everything on `main`, nightly and with the
   new `full-ci` label), `tests` values in `repos.yml`; decision G-0014 (#16).
 
+- Dogfood (Phase 7): this repository's own `.docs-policy.yml` (manifest
+  `2027-q1`), its findings store `findings/` with twelve findings from the
+  documentation detectors and their triage (`findings/TRIAGE.md`; three accepted
+  and resolved, five noise, four deferred), tests for `scripts/check_links.py`
+  and `scripts/targets.py` that resolve them, `.github/agents/doc-auditor.md`,
+  `CODEOWNERS`, a pull request template and `RETROSPECTIVE.md`. `self-check` runs
+  the detectors and fails on a finding `findings/` does not record; `doc-audit`
+  also runs in the merge queue, one run per pull request. `@devloop/documentation`
+  0.4.0: `detect` reads the policy's scope, and the store key includes the rule
+  that fired (#15).
+
 ### Changed
 
+- Manifest `2027-q1` is released now that `doc-v0.3.0` exists (#15).
 - Manifest `2026-q4` is released now that `graph-v0.1.0` exists (#10).
 - The synced standards (`data-and-security.md`, `testing.md`) no longer name the
   private reference repository; the render test now guards them with the
   `PRIVATE_WORDS` secret (#10).
 - Manifest `2026-q1` is released now that `contracts-v0.1.0` exists (#8).
 - The repository is public, so: the render test reads the confidential words
-  it guards against from the `PRIVATE_WORDS` secret instead of the code;
-  reference-blades leaves `repos.yml` (a sensitive repository is not synced
-  from here); and the sync never writes a private target's diff to the run
-  summary (#8).
+  it guards against from the `PRIVATE_WORDS` secret instead of the code; the
+  private blades repository leaves `repos.yml` (a sensitive repository is not
+  synced from here); and the sync never writes a private target's diff to the
+  run summary (#8).
 
 - The repository is public: `AGENTS.md` rule 1 and `SYNC.md` now say every file
   is public text, and the `private/` folder is dropped (#6).
@@ -74,6 +86,8 @@ of the standard it follows.
 
 - `sync` skips a repository its token cannot reach (not created yet, or not
   granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#7).
+- This changelog and decision record G-0006 no longer name the private blades
+  repository (#18).
 
 ## 0.2.1 - 2026-12-03
 
