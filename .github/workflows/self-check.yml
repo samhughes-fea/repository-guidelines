@@ -48,6 +48,7 @@ jobs:
           status=0
           for docs in conventions/documentation machinery/documentation; do
             node machinery/documentation/bin/cli.js detect . --policy .docs-policy.yml --docs "$docs" --no-history --store "$store" > "$RUNNER_TEMP/detect.json"
+            # shellcheck disable=SC2016 # the node -e program is JavaScript; its ${} is not the shell's
             node -e '
               const f = require(process.argv[1]).findings;
               for (const x of f) console.log(`::error::${x.module}: ${x.subclass} (${x.detected_by}) is not recorded in findings/`);
