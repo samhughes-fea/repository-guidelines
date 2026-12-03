@@ -45,10 +45,14 @@ them.
 
 ## Profiles
 
-| Profile | For | Gets |
+Each [repository type](repo-types.md) maps to one profile.
+
+| Profile | Types | Gets |
 |---|---|---|
-| `python-package` | An installable library | the common files, plus `release.yml`, `codeql.yml`, `tests.yml` and Dependabot for Actions and `requirements/` |
-| `data-repo` | A data catalogue | the common files, plus Dependabot for Actions |
+| `python-package` | tool, orchestrator | the common files, plus `release.yml`, `codeql.yml`, `tests.yml` and Dependabot for Actions and `requirements/` |
+| `data-repo` | database | the common files, plus Dependabot for Actions |
+
+The guideline repository has no profile: it is the source of the sync.
 
 ## Rules
 
