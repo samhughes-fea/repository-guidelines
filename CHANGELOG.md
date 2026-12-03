@@ -17,6 +17,12 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- G-0018: where a convention exists, it owns the rules its detectors check and
+  the standard holds only the choices on top. `documentation.md` maps the U/R/V/D
+  manuals onto the convention's page types, and `architecture.md`'s depth limit
+  is a policy value for the layout detector, so the two no longer disagree (#25).
+- G-0019: the generator becomes the one way files reach a repository; the steps
+  for retiring the sync are in `ROADMAP.md` (#25).
 - `repo-types`: the four repository types (guideline, tool, database,
   orchestrator), what each may hold and depend on, the direction of dependencies
   and the contract at each boundary; profiles map to types. Decisions G-0016 and
@@ -34,6 +40,10 @@ changelogs: [framework](framework/CHANGELOG.md),
   holds, and that `START_HERE.md` is the original brief; `AGENTS.md` lists every
   check CI runs, with `git fetch --tags` first, and points to the scopes the
   title check accepts instead of a list that disagreed with it (#28).
+- The standards read the same in any repository: examples and lists no longer
+  name one suite's subject (blades, aerofoils, CalculiX, wind energy), the scope
+  lines say which repository types each page binds, and `repo-types.md` says
+  tools and orchestrators are Python packages (#27).
 - The shared rules in every repository's `AGENTS.md` block and the shared pull
   request checklist are rendered from `standards/agents.md` and
   `standards/pull-requests.md`, so each has one home; the two lists, which had

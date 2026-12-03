@@ -37,6 +37,8 @@ So: **fix or annotate the tree before trusting its summaries.**
 2. **Depth 3 to 5.** A module sits 3 to 5 directories below the repository root
    (`src/ledger/rates/fx.py` is 3). Shallower means a flat namespace; deeper means
    `deep_nesting`. Small packages may be shallower; they are not flagged for it.
+   A repository whose own rules set a tighter limit writes it as `layout.depth_max`
+   in its policy.
 3. **Fanout 3 to 15.** A directory has 3 to 15 children (modules and directories).
    Fewer, and the level adds a step without a boundary (`over_partitioning` when
    chained); more, and the directory is a list, not a grouping

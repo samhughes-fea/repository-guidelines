@@ -24,6 +24,23 @@ than restating it.
 A small repository may start with U and D only, adding R and V when it has
 theory to derive and results to validate.
 
+## Page types
+
+What a page is, which symbols it must name and how coverage is measured belong
+to the [documentation convention](../conventions/documentation/spec.md), which
+the documentation audit checks ([G-0018](../decisions/G-0018-standard-chooses-convention-measures.md)).
+The manuals hold its page types like this:
+
+| Manual | Page types | Folders |
+|---|---|---|
+| U | tutorial, howto, reference | `docs/u/tutorial/`, `docs/u/howto/`, `docs/u/reference/` |
+| R | explanation (theory) | `docs/r/` |
+| V | explanation (evidence) | `docs/v/` |
+| D | explanation and howto, for maintainers | `docs/d/` |
+
+A repository that runs the audit sets `scope.docs_root: docs` in its
+`.docs-policy.yml`.
+
 ## R documents
 
 Every R document has eight parts, in order: problem; definitions and assumptions;
@@ -41,7 +58,7 @@ In the derivation:
 
 ## Writing
 
-- Complete sentences, British academic register (aerofoil, centreline, labelled),
+- Complete sentences, British academic register (centre, modelling, labelled),
   units stated, symbols defined at first use. No marketing words.
 - **Transparency.** The manual answers what any reader might ask: install extras,
   defaults, errors, limits, performance, how to cite, stability, internals,

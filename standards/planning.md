@@ -6,7 +6,7 @@ repositories together; milestones tie issues to releases.
 ## The roadmap project
 
 One project, **Tools roadmap**, owned by the maintainer's account, across every
-tool repository.
+repository in the suite.
 
 | Field | Values |
 |---|---|
@@ -21,7 +21,7 @@ Repository; **Decisions**, filtered to `label:needs-decision`.
 
 Built-in project workflows:
 
-- Auto-add issues and pull requests from every tool repository, Status **Inbox**.
+- Auto-add issues and pull requests from every repository in the suite, Status **Inbox**.
 - Pull request merged or issue closed: Status **Done**.
 - Item reopened: Status **In progress**.
 - Auto-archive items Done for 14 days.

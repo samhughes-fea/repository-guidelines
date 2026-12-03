@@ -35,6 +35,7 @@ The tools are run like a professional software team's: every change is
 
 ## Open by default, private by rule
 
-The tool repositories are public. Confidential inputs (for example non-public
-design data) never enter them; they are read from a private checkout that public
+Tool repositories are public; an orchestrator or a database may be private
+([repo-types](repo-types.md)). Confidential inputs (for example non-public
+design data) never enter a public one; they are read from a private checkout that public
 CI never sees ([data-and-security](data-and-security.md)).

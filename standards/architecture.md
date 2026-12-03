@@ -10,7 +10,10 @@
   module. Core code never imports matplotlib.
 - **Size.** At most three levels: package / subpackage / module. Modules stay
   under about 400 lines and subpackages under about 12 modules; split inside the
-  owning folder.
+  owning folder. The documentation convention's layout detector measures the
+  depth; with the `src/` layout this limit is `layout.depth_max: 3` in the
+  repository's `.docs-policy.yml`
+  ([G-0018](../decisions/G-0018-standard-chooses-convention-measures.md)).
 - **Mirrors.** `docs/`, `tests/` and `examples/` mirror `src/<package>/` where they
   exist.
 - **One way to do a thing.** A computation has one implementation; others call it.
@@ -38,5 +41,5 @@ layer.
 - Runtime dependencies use lower bounds only; CI requirement files pin exact
   versions and Dependabot moves them.
 - Sibling repositories are pinned by release tag ([releasing](releasing.md#pinning)).
-- System libraries (GEOS, gmsh, CalculiX) are documented in the U manual's install
+- System libraries and external programs (for example GEOS, a mesher or a solver) are documented in the U manual's install
   page and listed in the repository's `tests` values in `repos.yml` ([ci](ci.md#the-standard-checks)).
