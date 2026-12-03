@@ -1,10 +1,12 @@
 name: label-sync
 
-# Applies the shared labels and this repository's .github/labels.yml.
+# Applies the shared labels and this repository's .github/labels.yml. It also runs
+# when the sync moves the pinned guidelines-ref below, because that is how a
+# change to the shared labels arrives.
 on:
   push:
     branches: [main]
-    paths: [".github/labels.yml"]
+    paths: [".github/labels.yml", ".github/workflows/label-sync.yml"]
   workflow_dispatch:
 
 permissions:
