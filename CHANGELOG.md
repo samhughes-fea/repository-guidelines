@@ -34,6 +34,14 @@ changelogs: [framework](framework/CHANGELOG.md),
   name one suite's subject (blades, aerofoils, CalculiX, wind energy), the scope
   lines say which repository types each page binds, and `repo-types.md` says
   tools and orchestrators are Python packages (#27).
+- The shared rules in every repository's `AGENTS.md` block and the shared pull
+  request checklist are rendered from `standards/agents.md` and
+  `standards/pull-requests.md`, so each has one home; the two lists, which had
+  drifted (12 rules against 10), are merged into one of 13. The plan doc is named
+  in a line of its own (`@@plan_doc_line@@`) (#26).
+- Each tool's place in the suite is its `layer` in `repos.yml`, checked against
+  the siblings it installs in CI, instead of a chart in `architecture.md` and a
+  table in `SYNC.md` that repeated the list (#26).
 - The owner is the only author of commits and pull requests (G-0015): the
   co-author footer and the session link in pull request bodies are gone, the
   synced `AGENTS.md` block gains rule 13, and the shared `pr-title` workflow
