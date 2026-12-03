@@ -1,0 +1,138 @@
+name: reusable-pytest
+
+# Called by each repository's pytest.yml: the test suite on the Python matrix,
+# with the pull request fast lane from standards/ci.md. A pull request runs the
+# tests not marked slow, in parallel, on the oldest and newest Python version.
+# A push to main, the nightly schedule, a manual run and a pull request labelled
+# full-ci run every test on every version. Lint, examples, builds and consumer
+# jobs stay in the repository's own tests.yml.
+on:
+  workflow_call:
+    inputs:
+      python:
+        description: JSON list of Python versions, oldest first.
+        type: string
+        required: true
+      system-packages:
+        description: Space-separated apt packages the tests need (gmsh, GEOS, ...).
+        type: string
+        default: ""
+      setup:
+        description: Shell commands run before the install (dependencies not on PyPI).
+        type: string
+        default: ""
+      install:
+        description: The command that installs the package and its test dependencies.
+        type: string
+        default: pip install -e ".[dev]"
+      pytest-args:
+        description: Extra pytest arguments, added in both lanes.
+        type: string
+        default: ""
+      coverage:
+        description: Import name to measure coverage of on the newest version; empty for none.
+        type: string
+        default: ""
+      workers:
+        description: pytest-xdist workers ("auto", a number, or "0" to run in one process).
+        type: string
+        default: auto
+      timeout-minutes:
+        description: Timeout of each test job.
+        type: number
+        default: 30
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    # Picks the lane: which Python versions run, and whether slow tests run.
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      python: ${{ steps.lane.outputs.python }}
+      newest: ${{ steps.lane.outputs.newest }}
+      marker: ${{ steps.lane.outputs.marker }}
+    steps:
+      - id: lane
+        env:
+          PYTHONS: ${{ inputs.python }}
+          FAST: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+        run: |
+          newest=$(jq -r '.[-1]' <<< "$PYTHONS")
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
+          if [ "$FAST" = "true" ]; then
+            echo "python=$(jq -c '[.[0], .[-1]] | unique' <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
+            echo "marker=-m 'not slow'" >> "$GITHUB_OUTPUT"
+            echo "Fast lane: tests not marked slow, oldest and newest Python. Label the pull request full-ci for the full run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "python=$(jq -c . <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
+            echo "marker=" >> "$GITHUB_OUTPUT"
+            echo "Full run: every test on every Python version." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  pytest:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON(needs.plan.outputs.python) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements*/*.txt
+            requirements*.txt
+      - name: Install system packages
+        if: inputs.system-packages != ''
+        env:
+          PACKAGES: ${{ inputs.system-packages }}
+        run: |
+          sudo apt-get update
+          # shellcheck disable=SC2086 # one word per package
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+      - name: Set up dependencies
+        if: inputs.setup != ''
+        env:
+          SETUP: ${{ inputs.setup }}
+        run: bash -euo pipefail -c "$SETUP"
+      - name: Install
+        env:
+          INSTALL: ${{ inputs.install }}
+        run: |
+          bash -euo pipefail -c "$INSTALL"
+          python -m pip install pytest-xdist pytest-cov
+      - name: Tests
+        env:
+          MARKER: ${{ needs.plan.outputs.marker }}
+          ARGS: ${{ inputs.pytest-args }}
+          WORKERS: ${{ inputs.workers }}
+          COVERAGE: ${{ matrix.python-version == needs.plan.outputs.newest && inputs.coverage || '' }}
+        run: |
+          cmd="python -m pytest -q --durations=15 -n $WORKERS $MARKER $ARGS"
+          if [ -n "$COVERAGE" ]; then
+            cmd="$cmd --cov=$COVERAGE --cov-report=term --cov-report=markdown-append:$GITHUB_STEP_SUMMARY"
+          fi
+          echo "$cmd"
+          eval "$cmd"
+
+  result:
+    # The one required check: the matrix differs between lanes, so branch
+    # protection requires this job rather than each pytest (x.y).
+    needs: pytest
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULT: ${{ needs.pytest.result }}
+        run: |
+          echo "pytest: $RESULT"
+          [ "$RESULT" = "success" ]

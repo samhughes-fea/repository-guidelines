@@ -29,6 +29,9 @@
 - name: golden-change
   color: "e99695"
   description: Moves golden numbers on purpose; reason in the changelog
+- name: full-ci
+  color: "e99695"
+  description: Run every test on every Python version on this pull request
 - name: release
   color: "0e8a16"
   description: Release pull request

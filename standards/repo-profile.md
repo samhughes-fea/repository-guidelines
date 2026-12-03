@@ -19,6 +19,12 @@ implicit-geometry-kernel:
   docs-site: true                  # build and deploy GitHub Pages
   plan-doc: docs/internal/REFACTOR_PLAN.md  # updated in every PR; omit if none
   scopes: [sdf, section, blade]    # Conventional Commit scopes = area labels
+  tests:                           # inputs of the shared pytest.yml; all optional
+    system-packages: [libgeos-dev] # apt packages the tests need
+    setup: pip install "shapely==2.2.0"  # commands before the install
+    install: pip install -c requirements/ci.txt -e ".[dev]"  # default: pip install -e ".[dev]"
+    pytest-args: tests             # extra pytest arguments
+    coverage: implicit_geometry_kernel  # import name to measure; omit for none
 ```
 
 ## What a repository carries
@@ -26,7 +32,7 @@ implicit-geometry-kernel:
 | File | Why it must be in the repository | Kept in step by |
 |---|---|---|
 | `.github/workflows/pr-title.yml`, `label-sync.yml` | GitHub runs only workflows in the repository; each is a few lines calling the shared `reusable-*.yml` | the sync |
-| `.github/workflows/release.yml`, `codeql.yml` (python-package) | as above, with the repository's values as inputs | the sync |
+| `.github/workflows/release.yml`, `codeql.yml`, `pytest.yml` (python-package) | as above, with the repository's values as inputs | the sync |
 | `.github/ISSUE_TEMPLATE/`, the pull request template | GitHub reads them only from the repository (or a public `.github` repository) | the sync |
 | `.github/dependabot.yml` | GitHub reads it only from the repository | the sync |
 | `CODE_OF_CONDUCT.md`, `SECURITY.md` | community files GitHub shows from the repository | the sync (`SECURITY.md`: its shared block) |
@@ -41,7 +47,7 @@ them.
 
 | Profile | For | Gets |
 |---|---|---|
-| `python-package` | An installable library | the common files, plus `release.yml`, `codeql.yml` and Dependabot for Actions and `requirements/` |
+| `python-package` | An installable library | the common files, plus `release.yml`, `codeql.yml`, `pytest.yml` and Dependabot for Actions and `requirements/` |
 | `data-repo` | A data catalogue | the common files, plus Dependabot for Actions |
 
 ## Rules
@@ -54,5 +60,5 @@ them.
   refuses a version outside it.
 - A value changes in a pull request to `repos.yml`; the sync then opens the
   pull request that updates the repository's files.
-- `python` and `system-packages` document the repository's local `tests.yml`;
-  the shared workflows do not read them.
+- `python` and `tests` are the inputs of the shared `pytest.yml`; the rest of the
+  repository's checks stay in its own `tests.yml`.

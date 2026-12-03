@@ -17,6 +17,10 @@ repos:
     docs-site: true
     plan-doc: docs/internal/REFACTOR_PLAN.md
     scopes: [sdf, section, blade, structure, mesh]
+    tests:
+      setup: pip install "shapely==2.2.0" # libgeos_c from the Shapely wheel
+      install: pip install -c requirements/ci.txt -e ".[dev]"
+      coverage: implicit_geometry_kernel
 
   laminate-constitutive-model:
     profile: python-package
@@ -33,6 +37,11 @@ repos:
     pypi: false
     docs-site: false
     scopes: [pre-processing, processing, post-processing, simulation-runner, verification]
+    tests:
+      system-packages: [calculix-ccx, libglu1-mesa, libgeos-dev]
+      setup: |
+        pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.7"
+        pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.2.0"
 
   anisotropic-section-model:
     profile: python-package
@@ -41,6 +50,12 @@ repos:
     pypi: false
     docs-site: false
     scopes: [solid, thin-walled, benchmarks]
+    tests:
+      system-packages: [libgeos-dev]
+      setup: |
+        pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.3.0"
+        pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.7"
+        pip install --no-deps "shell-fem @ git+https://github.com/samhughes-fea/shell-fem@944dcc188a45529e36c9498b1c6bf1b6dfdea60e"
 
   1d-fem:
     profile: python-package
@@ -49,3 +64,9 @@ repos:
     pypi: false
     docs-site: false
     scopes: [interfaces, pre-processing, processing, post-processing, simulation-runner, orchestrator, sections]
+    tests:
+      system-packages: [libgeos-dev]
+      install: |
+        pip install -r requirements/ci.txt -e .
+        pip install -r requirements/sections.txt -r requirements/geometry.txt
+      pytest-args: tests

@@ -11,7 +11,7 @@
 
 | Marker | Means | CI |
 |---|---|---|
-| `slow` | over about 5 s | full run on `main`; PRs may run `-m "not slow"` |
+| `slow` | over about 5 s | skipped on PRs, run on `main` and nightly ([fast lane](ci.md#pull-request-fast-lane)) |
 | `reference` | needs a checkout of the private reference blades | skipped when absent |
 | `external` | needs a system tool (gmsh, ccx) | skipped when absent |
 

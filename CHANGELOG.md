@@ -47,6 +47,10 @@ of the standard it follows.
   `examples/worked-example-index.md`, and draft manifest `2027-q1`
   (doc v0.3.0). `@devloop/documentation` 0.3.0: `detect --store` skips findings
   the store already holds (#14).
+- The shared `pytest.yml` and `reusable-pytest.yml`: the test suite with a pull
+  request fast lane (tests not marked `slow`, in parallel, oldest and newest
+  Python), the full suite on `main`, nightly and with the new `full-ci` label;
+  `tests` values in `repos.yml`; decision G-0014 (#PR).
 
 ### Changed
 

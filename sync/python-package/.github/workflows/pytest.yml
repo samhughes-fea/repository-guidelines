@@ -1,0 +1,35 @@
+name: pytest
+
+# The test suite on the Python matrix (shared). A pull request takes the fast
+# lane (tests not marked slow, oldest and newest Python); main, the nightly run
+# and a pull request labelled full-ci run everything. The repository's own
+# tests.yml keeps lint, examples, builds and consumers.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A label other than full-ci gets a group of its own, so it cancels nothing.
+  group: pytest-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'full-ci' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  tests:
+    # A label other than full-ci starts no new run.
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-ci'
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-pytest.yml@@@workflows_sha@@ # pinned by the sync
+    with:
+      python: '@@python@@'
+      system-packages: "@@system_packages@@"
+      setup: @@tests_setup@@
+      install: @@tests_install@@
+      pytest-args: "@@pytest_args@@"
+      coverage: "@@coverage@@"
