@@ -71,6 +71,10 @@ of the standard it follows.
 
 ### Changed
 
+- The owner is the only author of commits and pull requests (G-0015): the
+  co-author footer and the session link in pull request bodies are gone, the
+  synced `AGENTS.md` block gains rule 13, and the shared `pr-title` workflow
+  gains an `authorship` job (#17).
 - Manifest `2027-q1` is released now that `doc-v0.3.0` exists (#15).
 - Manifest `2026-q4` is released now that `graph-v0.1.0` exists (#10).
 - The synced standards (`data-and-security.md`, `testing.md`) no longer name the
