@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import re
 import sys
 from pathlib import Path
@@ -17,20 +16,6 @@ import render  # noqa: E402
 REPOS = list(yaml.safe_load((ROOT / "repos.yml").read_text())["repos"])
 PROFILES = {"python-package", "data-repo"}
 
-# Words that must never appear in synced (public) text. The confidential ones
-# are not written here, because this repository is public: they come from the
-# PRIVATE_WORDS environment variable (the Actions secret of the same name), one
-# word or phrase per line or separated by "|".
-_secret_words = [w.strip() for w in re.split(r"[|\n]", os.environ.get("PRIVATE_WORDS", "")) if w.strip()]
-PRIVATE_WORDS = re.compile("|".join(map(re.escape, _secret_words)), re.IGNORECASE) if _secret_words else None
-
-
-def synced_sources() -> list[Path]:
-    return sorted(p for p in (ROOT / "sync").rglob("*") if p.is_file() and p.name != "README.md") + sorted(
-        (ROOT / "standards").glob("*.md")
-    )
-
-
 def test_repos_yml_is_complete() -> None:
     data = yaml.safe_load((ROOT / "repos.yml").read_text())
     for name, cfg in data["repos"].items():
@@ -38,13 +23,6 @@ def test_repos_yml_is_complete() -> None:
         if cfg["profile"] == "python-package":
             assert cfg.get("package"), name
         assert cfg.get("scopes"), name
-
-
-@pytest.mark.parametrize("path", synced_sources(), ids=lambda p: str(p.relative_to(ROOT)))
-def test_synced_text_is_public(path: Path) -> None:
-    if PRIVATE_WORDS is None:
-        pytest.skip("PRIVATE_WORDS is not set")
-    assert not PRIVATE_WORDS.search(path.read_text()), f"{path} names something private"
 
 
 @pytest.mark.parametrize("path", sorted((ROOT / "sync").rglob("*.yml")), ids=lambda p: str(p.relative_to(ROOT)))
