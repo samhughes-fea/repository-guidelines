@@ -1,0 +1,263 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "src/ledger/reconcile.py",
+  "kind": "module",
+  "depth": 1,
+  "symbols": [
+    {
+      "id": "ledger.reconcile",
+      "name": "reconcile",
+      "kind": "module",
+      "file": "src/ledger/reconcile.py",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile._round_totals",
+      "name": "_round_totals",
+      "kind": "function",
+      "file": "src/ledger/reconcile.py",
+      "public": false,
+      "signature": "(total_minor: int) -> int",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile._to_currency",
+      "name": "_to_currency",
+      "kind": "function",
+      "file": "src/ledger/reconcile.py",
+      "public": false,
+      "signature": "(line: StatementLine, currency: str) -> StatementLine",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile._amount_in",
+      "name": "_amount_in",
+      "kind": "function",
+      "file": "src/ledger/reconcile.py",
+      "public": false,
+      "signature": "(line: StatementLine, currency: str) -> int",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile._best_line",
+      "name": "_best_line",
+      "kind": "function",
+      "file": "src/ledger/reconcile.py",
+      "public": false,
+      "signature": "(entry: Entry, lines: list[StatementLine], window_days: int, currency: str) -> StatementLine | None",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile.reconcile",
+      "name": "reconcile",
+      "kind": "function",
+      "file": "src/ledger/reconcile.py",
+      "signature": "(account: Account, lines: list[StatementLine], window_days: int = 3, for_export: bool = False) -> Match",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile.Match",
+      "name": "Match",
+      "kind": "class",
+      "file": "src/ledger/reconcile.py",
+      "signature": "(pairs: list[tuple[Entry, StatementLine]], unmatched_entries: list[Entry], unmatched_lines: list[StatementLine], total_minor: int)",
+      "summary_source": "name_only"
+    },
+    {
+      "id": "ledger.reconcile.Match.is_clean",
+      "name": "is_clean",
+      "kind": "method",
+      "file": "src/ledger/reconcile.py",
+      "signature": "(self) -> bool",
+      "summary_source": "name_only"
+    }
+  ],
+  "inbound": [
+    {
+      "from": "ledger.export.to_json",
+      "to": "ledger.reconcile._round_totals",
+      "type": "call",
+      "file": "src/ledger/export.py"
+    },
+    {
+      "from": "ledger.export",
+      "to": "ledger.reconcile",
+      "type": "import",
+      "file": "src/ledger/export.py"
+    },
+    {
+      "from": "ledger",
+      "to": "ledger.reconcile",
+      "type": "import",
+      "file": "src/ledger/__init__.py"
+    },
+    {
+      "from": "ledger.export.to_csv",
+      "to": "ledger.reconcile.Match",
+      "type": "reference",
+      "file": "src/ledger/export.py"
+    },
+    {
+      "from": "ledger.export.to_json",
+      "to": "ledger.reconcile.Match",
+      "type": "reference",
+      "file": "src/ledger/export.py"
+    },
+    {
+      "from": "ledger.export",
+      "to": "ledger.reconcile._round_totals",
+      "type": "reference",
+      "file": "src/ledger/export.py"
+    },
+    {
+      "from": "ledger.export",
+      "to": "ledger.reconcile.Match",
+      "type": "reference",
+      "file": "src/ledger/export.py"
+    },
+    {
+      "from": "ledger",
+      "to": "ledger.reconcile.reconcile",
+      "type": "reference",
+      "file": "src/ledger/__init__.py"
+    }
+  ],
+  "outbound": [
+    {
+      "from": "ledger.reconcile._amount_in",
+      "to": "ledger.misc.fx.convert_minor",
+      "type": "call",
+      "file": "src/ledger/misc/fx.py"
+    },
+    {
+      "from": "ledger.reconcile._to_currency",
+      "to": "ledger.misc.csvio.StatementLine",
+      "type": "call",
+      "file": "src/ledger/misc/csvio.py"
+    },
+    {
+      "from": "ledger.reconcile",
+      "to": "ledger.accounts",
+      "type": "import",
+      "file": "src/ledger/accounts.py"
+    },
+    {
+      "from": "ledger.reconcile",
+      "to": "ledger.misc.csvio",
+      "type": "import",
+      "file": "src/ledger/misc/csvio.py"
+    },
+    {
+      "from": "ledger.reconcile",
+      "to": "ledger.misc.fx",
+      "type": "import",
+      "file": "src/ledger/misc/fx.py"
+    },
+    {
+      "from": "ledger.reconcile._amount_in",
+      "to": "ledger.misc.csvio.StatementLine",
+      "type": "reference",
+      "file": "src/ledger/misc/csvio.py"
+    },
+    {
+      "from": "ledger.reconcile._best_line",
+      "to": "ledger.accounts.Entry",
+      "type": "reference",
+      "file": "src/ledger/accounts.py"
+    },
+    {
+      "from": "ledger.reconcile._best_line",
+      "to": "ledger.misc.csvio.StatementLine",
+      "type": "reference",
+      "file": "src/ledger/misc/csvio.py"
+    },
+    {
+      "from": "ledger.reconcile.Match",
+      "to": "ledger.accounts.Entry",
+      "type": "reference",
+      "file": "src/ledger/accounts.py"
+    },
+    {
+      "from": "ledger.reconcile.Match",
+      "to": "ledger.misc.csvio.StatementLine",
+      "type": "reference",
+      "file": "src/ledger/misc/csvio.py"
+    },
+    {
+      "from": "ledger.reconcile.reconcile",
+      "to": "ledger.accounts.Account",
+      "type": "reference",
+      "file": "src/ledger/accounts.py"
+    },
+    {
+      "from": "ledger.reconcile.reconcile",
+      "to": "ledger.accounts.Entry",
+      "type": "reference",
+      "file": "src/ledger/accounts.py"
+    },
+    {
+      "from": "ledger.reconcile.reconcile",
+      "to": "ledger.misc.csvio.StatementLine",
+      "type": "reference",
+      "file": "src/ledger/misc/csvio.py"
+    },
+    {
+      "from": "ledger.reconcile",
+      "to": "ledger.accounts.Account",
+      "type": "reference",
+      "file": "src/ledger/accounts.py"
+    },
+    {
+      "from": "ledger.reconcile",
+      "to": "ledger.accounts.Entry",
+      "type": "reference",
+      "file": "src/ledger/accounts.py"
+    },
+    {
+      "from": "ledger.reconcile",
+      "to": "ledger.misc.csvio.StatementLine",
+      "type": "reference",
+      "file": "src/ledger/misc/csvio.py"
+    },
+    {
+      "from": "ledger.reconcile",
+      "to": "ledger.misc.fx.convert_minor",
+      "type": "reference",
+      "file": "src/ledger/misc/fx.py"
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/ledger/test_reconcile.py",
+      "covers": [
+        "ledger.reconcile.reconcile"
+      ]
+    }
+  ],
+  "docs": [
+    {
+      "file": "docs/reference/reconcile.md",
+      "symbols": [
+        "ledger.reconcile",
+        "ledger.reconcile.Match",
+        "ledger.reconcile.Match.is_clean",
+        "ledger.reconcile.reconcile"
+      ]
+    }
+  ],
+  "recent": [],
+  "hot_path": [
+    "ledger.reconcile._amount_in",
+    "ledger.reconcile._round_totals",
+    "ledger.reconcile._best_line"
+  ],
+  "layout": {
+    "depth": 2,
+    "children": [],
+    "cohesion": null,
+    "external_fan_in": 2,
+    "external_fan_out": 3
+  },
+  "budget_used": 1292,
+  "budget_max": 4000
+}

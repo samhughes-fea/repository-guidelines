@@ -1,7 +1,8 @@
 name: ci
 
 # Every package's tests: the framework (schemas, validators, compatibility, the
-# guard, one test per non-negotiable rule) and the graph substrate.
+# guard, one test per non-negotiable rule) and the graph substrate, then the
+# worked examples' recorded bundles and the iteration 1 go/no-go.
 on:
   push:
     branches: [main]
@@ -34,3 +35,15 @@ jobs:
         run: npm ci
       - name: Tests
         run: npm test --workspaces
+      - name: Recorded bundles are current and pass the go/no-go
+        # Success criteria 5 and 6: re-record every worked example's bundles,
+        # fail if they differ from the committed ones, then check the rename
+        # and the move did what the criteria say.
+        run: |
+          shopt -s nullglob
+          python3 -m pip install --quiet pytest
+          for rec in conventions/*/worked-example/bundles/record.sh; do
+            "$rec"
+            git diff --exit-code -- "$(dirname "$rec")"
+          done
+          for check in conventions/*/worked-example/bundles/go-no-go.mjs; do node "$check"; done

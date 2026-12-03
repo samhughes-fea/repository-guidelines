@@ -90,3 +90,19 @@ test("pending-tags lists each component version that has no tag yet", async () =
   writeFiles(root, { "framework/package.json": contractsPkg("0.2.0") });
   assert.deepEqual(pendingTags(root).map((t) => [t.tag, t.previous]), [["contracts-v0.2.0", "contracts-v0.1.0"], ["graph-v0.1.0", null]]);
 });
+
+test("without a package, the doc domain releases from its convention CHANGELOG", async () => {
+  const { pendingTags } = await import("../src/validators/manifest.js");
+  const root = makeRepo({ "conventions/documentation/CHANGELOG.md": "# Changelog\n\n## 0.1.0\n\n- The convention.\n" }, { git: true });
+  assert.deepEqual(pendingTags(root).map((t) => [t.tag, t.dir]), [["doc-v0.1.0", "conventions/documentation"]]);
+  sh(root, "tag", "doc-v0.1.0");
+  assert.deepEqual(pendingTags(root), []);
+  writeFiles(root, { "machinery/documentation/package.json": JSON.stringify({ name: "@devloop/documentation", version: "0.2.0" }) });
+  assert.deepEqual(pendingTags(root).map((t) => [t.tag, t.previous, t.dir]), [["doc-v0.2.0", "doc-v0.1.0", "machinery/documentation"]]);
+});
+
+test("a changelog with only an Unreleased heading gives no doc version", async () => {
+  const { pendingTags } = await import("../src/validators/manifest.js");
+  const root = makeRepo({ "conventions/documentation/CHANGELOG.md": "# Changelog\n\n## Unreleased\n" }, { git: true });
+  assert.deepEqual(pendingTags(root), []);
+});

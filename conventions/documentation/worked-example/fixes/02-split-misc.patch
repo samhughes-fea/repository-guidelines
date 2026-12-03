@@ -1,0 +1,61 @@
+diff --git a/src/ledger/misc/audit.py b/src/ledger/audit_trail.py
+similarity index 100%
+rename from src/ledger/misc/audit.py
+rename to src/ledger/audit_trail.py
+diff --git a/src/ledger/misc/calendar.py b/src/ledger/business_calendar.py
+similarity index 100%
+rename from src/ledger/misc/calendar.py
+rename to src/ledger/business_calendar.py
+diff --git a/src/ledger/misc/__init__.py b/src/ledger/misc/__init__.py
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/src/ledger/rates/__init__.py b/src/ledger/rates/__init__.py
+new file mode 100644
+index 0000000..311e438
+--- /dev/null
++++ b/src/ledger/rates/__init__.py
+@@ -0,0 +1 @@
++"""Exchange rates between ledger currencies."""
+diff --git a/src/ledger/misc/fx.py b/src/ledger/rates/fx.py
+similarity index 100%
+rename from src/ledger/misc/fx.py
+rename to src/ledger/rates/fx.py
+diff --git a/src/ledger/reconcile.py b/src/ledger/reconcile.py
+index e4a1a46..84d853b 100644
+--- a/src/ledger/reconcile.py
++++ b/src/ledger/reconcile.py
+@@ -6,8 +6,8 @@ from dataclasses import dataclass
+ from datetime import timedelta
+ 
+ from .accounts import Account, Entry
+-from .misc.csvio import StatementLine
+-from .misc.fx import convert_minor
++from .statements.csvio import StatementLine
++from .rates.fx import convert_minor
+ 
+ 
+ @dataclass
+diff --git a/src/ledger/statements/__init__.py b/src/ledger/statements/__init__.py
+new file mode 100644
+index 0000000..b93dfb3
+--- /dev/null
++++ b/src/ledger/statements/__init__.py
+@@ -0,0 +1 @@
++"""Bank statement lines and how to read them."""
+diff --git a/src/ledger/misc/csvio.py b/src/ledger/statements/csvio.py
+similarity index 100%
+rename from src/ledger/misc/csvio.py
+rename to src/ledger/statements/csvio.py
+diff --git a/tests/ledger/test_reconcile.py b/tests/ledger/test_reconcile.py
+index 503fbb8..4cb39b8 100644
+--- a/tests/ledger/test_reconcile.py
++++ b/tests/ledger/test_reconcile.py
+@@ -1,7 +1,7 @@
+ from datetime import date
+ 
+ from ledger.accounts import Account
+-from ledger.misc.csvio import read_statement
++from ledger.statements.csvio import read_statement
+ from ledger.reconcile import reconcile
+ 
+ STATEMENT = "date,amount,type,description\n2026-01-06,12.50,CR,INV1 payment\n2026-01-09,9.99,DR,bank fee\n"

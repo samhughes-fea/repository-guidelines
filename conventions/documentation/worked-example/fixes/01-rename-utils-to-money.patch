@@ -1,0 +1,43 @@
+diff --git a/src/ledger/accounts.py b/src/ledger/accounts.py
+index 2655618..8d0d637 100644
+--- a/src/ledger/accounts.py
++++ b/src/ledger/accounts.py
+@@ -5,7 +5,7 @@ from __future__ import annotations
+ from dataclasses import dataclass, field
+ from datetime import date
+ 
+-from .utils import round_half_even, to_minor_units
++from .money import round_half_even, to_minor_units
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/src/ledger/export.py b/src/ledger/export.py
+index 58db9f0..76d407b 100644
+--- a/src/ledger/export.py
++++ b/src/ledger/export.py
+@@ -7,7 +7,7 @@ import io
+ import json
+ 
+ from .reconcile import Match, _round_totals
+-from .utils import format_money
++from .money import format_money
+ 
+ 
+ def to_csv(match: Match) -> str:
+diff --git a/src/ledger/misc/csvio.py b/src/ledger/misc/csvio.py
+index 03a2fc5..37b4592 100644
+--- a/src/ledger/misc/csvio.py
++++ b/src/ledger/misc/csvio.py
+@@ -4,7 +4,7 @@ import csv
+ from dataclasses import dataclass
+ from datetime import date
+ 
+-from ..utils import parse_signed
++from ..money import parse_signed
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/src/ledger/utils.py b/src/ledger/money.py
+similarity index 100%
+rename from src/ledger/utils.py
+rename to src/ledger/money.py

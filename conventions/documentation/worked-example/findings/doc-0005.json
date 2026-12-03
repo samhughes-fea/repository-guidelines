@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0005",
+  "module": "src/ledger/export.py",
+  "domain": "documentation",
+  "subclass": "code_bug",
+  "detected_by": "judge:doc-auditor@0.1.0-draft",
+  "agent": {
+    "role": "auditor",
+    "prompt_version": "doc-auditor@0.1.0-draft",
+    "run_id": "worked-example-1"
+  },
+  "disposition": "accepted",
+  "resolution_window": "pre_merge",
+  "evidence": {
+    "measurement": {
+      "metric": "to_json total for one matched 12.50 GBP entry, in minor units",
+      "value": 1200,
+      "unit": "pence",
+      "baseline": 1250
+    },
+    "artifact_ref": "conventions/documentation/worked-example/triage-log.md#doc-0005"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/ledger/export.py, max_tokens=4000)",
+    "bundle_hash": "sha256:de604ded989ab74b6d4d7124895cbdc52f9f502514d2c633708b0b6e95083eee",
+    "tokens": 453
+  },
+  "proposed_resolution": "code_fix",
+  "cross_refs": [
+    "doc-0003",
+    "doc-0004"
+  ],
+  "status": "open",
+  "severity": "high"
+}

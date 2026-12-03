@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0001",
+  "module": "src/ledger/utils.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:graph/summary-source@0.1.0",
+  "disposition": "accepted",
+  "resolution_window": "post_merge",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/ledger, depth=2, max_tokens=4000) -> symbols[ledger.utils].summary_source",
+      "result": {
+        "summary_source": "derived",
+        "summary": "members to_minor_units, from_minor_units, round_half_even, format_money, parse_signed",
+        "banned_segment": "utils"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "conventions/documentation/worked-example/bundles/before.src-ledger.json"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/ledger, depth=2, max_tokens=4000)",
+    "bundle_hash": "sha256:ea725a1232b8fd69b43669fd225544efc33f25a9b2eb9a854ff3f0e9cb109349",
+    "tokens": 1474,
+    "summary_source": "derived"
+  },
+  "proposed_resolution": "code_fix",
+  "cross_refs": [],
+  "status": "open",
+  "severity": "low"
+}

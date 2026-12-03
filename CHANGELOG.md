@@ -29,9 +29,15 @@ of the standard it follows.
   (`conventions/documentation/worked-example/src/`) it is tested against. A root
   `package.json` makes the packages npm workspaces. Draft manifest `2026-q4` adds
   the graph (#8).
+- `conventions/` (`doc-v0.1.0`): `INDEX.md` and the documentation convention
+  (spec, rationale, taxonomy, naming, layout, changelog), and the worked example's
+  findings, fixes, recorded bundles, triage log and retrospective. CI re-records the
+  bundles and checks success criteria 5 and 6 against them. The doc domain takes
+  its version from the convention's changelog until it has a package (#10).
 
 ### Changed
 
+- Manifest `2026-q4` is released now that `graph-v0.1.0` exists (#10).
 - Manifest `2026-q1` is released now that `contracts-v0.1.0` exists (#8).
 - The repository is public, so the sync never writes a private target's diff
   to the run summary (#8).

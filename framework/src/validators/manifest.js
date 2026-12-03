@@ -12,14 +12,34 @@
 // - releases are in order and at most one is a draft.
 
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { listFiles, readJson, exists } from "../rules/files.js";
 
 /** Component name -> where its package lives and the tag prefix it releases under. */
 export const COMPONENTS = Object.freeze({
   contracts: { dir: "framework", tag: "contracts", pkg: "@devloop/contracts" },
   graph: { dir: "machinery/graph", tag: "graph", pkg: "@devloop/graph" },
-  doc: { dir: "machinery/documentation", tag: "doc", pkg: "@devloop/documentation" },
+  // Until machinery/documentation has a package, the doc domain is the
+  // convention alone and its version is the newest heading of its CHANGELOG.
+  doc: { dir: "machinery/documentation", tag: "doc", pkg: "@devloop/documentation", changelog: "conventions/documentation/CHANGELOG.md" },
 });
+
+const CHANGELOG_VERSION = /^## \[?v?(\d+\.\d+\.\d+)\]?/m;
+
+/**
+ * The version a component is at in a checkout: its package.json version, or,
+ * without one, the newest "## X.Y.Z" heading of its changelog. Null if neither.
+ * @returns {{version: string, dir: string} | null}
+ */
+export function componentVersion(root, spec) {
+  if (exists(root, `${spec.dir}/package.json`)) return { version: readJson(root, `${spec.dir}/package.json`).version, dir: spec.dir };
+  if (spec.changelog && exists(root, spec.changelog)) {
+    const m = CHANGELOG_VERSION.exec(readFileSync(join(root, spec.changelog), "utf8"));
+    if (m) return { version: m[1], dir: dirname(spec.changelog) };
+  }
+  return null;
+}
 
 const NAME = /^[0-9]{4}-q[1-4]$/;
 const SEMVER = /^v(\d+)\.(\d+)\.(\d+)$/;
@@ -147,15 +167,16 @@ export function checkManifest(root) {
 }
 
 /**
- * Tags a release should create: for each component whose package.json exists,
- * <tag prefix>-v<version>, when that tag does not exist yet.
+ * Tags a release should create: for each component with a version (see
+ * componentVersion), <tag prefix>-v<version>, when that tag does not exist yet.
  * @returns {{component: string, tag: string, dir: string, previous: string|null}[]}
  */
 export function pendingTags(root) {
   const out = [];
   for (const [component, spec] of Object.entries(COMPONENTS)) {
-    if (!exists(root, `${spec.dir}/package.json`)) continue;
-    const { version } = readJson(root, `${spec.dir}/package.json`);
+    const at = componentVersion(root, spec);
+    if (!at) continue;
+    const { version, dir } = at;
     const tag = `${spec.tag}-v${version}`;
     if (tagExists(root, tag)) continue;
     let previous = null;
@@ -164,7 +185,7 @@ export function pendingTags(root) {
     } catch {
       previous = null;
     }
-    out.push({ component, tag, dir: spec.dir, previous });
+    out.push({ component, tag, dir, previous });
   }
   return out;
 }
