@@ -83,9 +83,10 @@ between lanes), and the docs `build` where there is a docs site. A repository ad
   level (`contents: read`); a job asks for more only where it writes.
 - **No secrets in pull request workflows** from forks; never use
   `pull_request_target` to run PR code.
-- **Concurrency.** Cancel superseded runs on a PR branch
-  (`concurrency: ${{ github.workflow }}-${{ github.ref }}`,
-  `cancel-in-progress: true`); never on `main` release runs.
+- **Concurrency.** Cancel superseded runs on a pull request branch, never on
+  `main`, where every push must finish (a release run among them):
+  `group: ${{ github.workflow }}-${{ github.ref }}` with
+  `cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`.
 - **Timeouts.** Every job sets `timeout-minutes`.
 - **Caching.** `actions/setup-python` with `cache: pip`.
 - **Parallel tests.** `pytest -n auto` (`pytest-xdist`) wherever tests run.

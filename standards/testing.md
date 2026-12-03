@@ -12,7 +12,7 @@
 | Marker | Means | CI |
 |---|---|---|
 | `slow` | over about 5 s | skipped on PRs, run on `main` and nightly ([fast lane](ci.md#pull-request-fast-lane)) |
-| `reference` | needs a checkout of the private reference blades | skipped when absent |
+| `private_data` | needs a checkout of a private database repository | skipped when absent |
 | `external` | needs a system tool (gmsh, ccx) | skipped when absent |
 
 Markers are registered in `pyproject.toml` (`--strict-markers`).
@@ -45,10 +45,14 @@ that needs private data or a system tool skips with a message.
 
 ## Private data
 
-Tests that read reference blades find the checkout through
-`REFERENCE_BLADES_DIR` or a git-ignored `reference_blades/` at the repository
-root, and skip cleanly when it is absent. Public CI never has it
-([data-and-security](data-and-security.md)).
+Tests that read private data find the checkout through `PRIVATE_DATA_DIR` or a
+git-ignored `private_data/` at the repository root, and skip cleanly when it is
+absent. Public CI never has it ([data-and-security](data-and-security.md)).
+
+A repository that still uses an older, data-set-specific variable, marker or
+folder name renames it to these in its next minor release, reading the old
+variable as a fallback with a `DeprecationWarning` for one release
+([api-stability](api-stability.md)).
 
 ## Consumers
 

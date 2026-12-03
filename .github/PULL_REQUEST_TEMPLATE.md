@@ -10,7 +10,7 @@
 - [ ] `node framework/src/cli.js check-repo . --require-own-finding`
 - [ ] `node framework/src/cli.js check-manifest`
 - [ ] `python -m pytest -q` and `python scripts/check_links.py`
-- [ ] A line in [CHANGELOG.md](../CHANGELOG.md) ending with this PR's number
+- [ ] A line ending with this PR's number in the changelog of each part it changes ([CHANGELOG.md](../CHANGELOG.md) for the standard, the package's own for a framework part)
 
 ## Findings
 
