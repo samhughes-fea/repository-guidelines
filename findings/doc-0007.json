@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0007",
+  "module": "scripts/check_links.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.4.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path_lint(segment count)",
+      "result": {
+        "segments": [
+          "scripts",
+          "check_links"
+        ],
+        "minimum": 3
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=scripts/check_links.py, max_tokens=8000)",
+    "bundle_hash": "sha256:068afc8a8b9c2bc981331ed0da621e9f345b36d4d58819c9ffece636aa5a2aa4",
+    "tokens": 246,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low",
+  "disposition": "deferred"
+}

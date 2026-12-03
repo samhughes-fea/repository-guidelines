@@ -12,8 +12,8 @@ The order of work. A phase starts only when the one before it is merged; the bri
 | 3. Graph substrate | `machinery/graph/`: extractors, `graphify`, queries, action | `graph-v0.1.0` | Done (#8) |
 | 4. Documentation convention | `conventions/INDEX.md`, `conventions/documentation/` with the worked example | `doc-v0.1.0` | Done (#10) |
 | 5. Documentation machinery | `machinery/INDEX.md`, `machinery/documentation/`: detectors, judges, emit-finding | `doc-v0.2.0` | Done (#13) |
-| 6. Generator and adopters | `generator/`, `adopters/`, `examples/worked-example-index.md` | none | In review |
-| 7. Dogfood and success | the remaining workflows (`release.yml` shipped early, in Phase 2), `.docs-policy.yml`, `findings/`, agents, CODEOWNERS, PR template, `RETROSPECTIVE.md` | `v0.1.0` | Not started |
+| 6. Generator and adopters | `generator/`, `adopters/`, `examples/worked-example-index.md` | none | Done (#14) |
+| 7. Dogfood and success | the remaining workflows (`release.yml` shipped early, in Phase 2), `.docs-policy.yml`, `findings/`, agents, CODEOWNERS, PR template, `RETROSPECTIVE.md` | `v0.1.0` | In review |
 
 Go/no-go: success criteria 5 and 6 (a rename shrinks `budget_used`; a directory move
 upgrades `summary_source` from `inferred` to `name_only`). If either fails, iteration 1
@@ -21,7 +21,7 @@ stops and the graph substrate is reworked before anything else.
 
 ## Iteration 2
 
-Input: the iteration 1 `RETROSPECTIVE.md`. Expected, not committed:
+Input: the iteration 1 [RETROSPECTIVE.md](RETROSPECTIVE.md). Expected, not committed:
 
 - The next domain from the deferred list, chosen by the retrospective, not by appetite.
 - GitHub API integration in the generator.

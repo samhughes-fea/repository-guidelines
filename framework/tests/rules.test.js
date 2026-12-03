@@ -3,6 +3,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { checkRepo, RULES } from "../src/rules/index.js";
 import { makeRepo, writeFiles, sh, fixture, realSchema, clone, REPO_ROOT } from "./helpers.js";
 
@@ -147,6 +149,12 @@ test("this repository keeps every rule", () => {
   assert.deepEqual(broken, []);
 });
 
-test("this repository has filed at least one real finding about itself", { todo: "Phase 7: self-check runs the doc-auditor and files a finding" }, () => {
+test("this repository has filed at least one real finding about itself", () => {
   assert.deepEqual(checkRepo(REPO_ROOT, { only: [14], requireOwnFinding: true })[0].problems, []);
+  // Real: at least one was accepted, not only filed.
+  const accepted = readdirSync(join(REPO_ROOT, "findings"))
+    .filter((n) => n.endsWith(".json"))
+    .map((n) => JSON.parse(readFileSync(join(REPO_ROOT, "findings", n), "utf8")))
+    .filter((f) => f.disposition === "accepted");
+  assert.ok(accepted.length > 0, "no finding about this repository was accepted");
 });

@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0002",
+  "module": "conventions/documentation/worked-example/triage-log.md",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.4.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(conventions/documentation/worked-example/triage-log.md)",
+      "result": {
+        "doc": "conventions/documentation/worked-example/triage-log.md",
+        "broken": [
+          {
+            "ref": "orphans()",
+            "line": 39
+          },
+          {
+            "ref": "hierarchy_conformance()",
+            "line": 60
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "conventions/documentation/worked-example/triage-log.md#L39"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=scripts, max_tokens=8000)",
+    "bundle_hash": "sha256:73f422483da5dd13fc4cc95449ac9327aa8a480f9e70a0fb253cadffa4baec3d",
+    "tokens": 1308
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "closed",
+  "severity": "low",
+  "disposition": "rejected_as_noise"
+}

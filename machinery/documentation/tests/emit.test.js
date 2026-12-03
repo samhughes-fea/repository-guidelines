@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkFinding, emitFindings, newFindings } from "../index.js";
-import { WORKED_EXAMPLE, HAVE_EXAMPLE, tmp, exampleTree } from "./helpers.js";
+import { WORKED_EXAMPLE, HAVE_EXAMPLE, tmp, exampleTree, move } from "./helpers.js";
 
 const CLI = fileURLToPath(new URL("../bin/cli.js", import.meta.url));
 const skip = !HAVE_EXAMPLE && "no worked example";
@@ -114,4 +114,14 @@ test("newFindings keeps a dismissed finding dismissed", { skip }, () => {
   assert.deepEqual(newFindings([again], store), []);
   const other = { ...example("doc-0001") };
   assert.deepEqual(newFindings([other], store).map((f) => f.finding_id), ["doc-0043"]);
+});
+
+test("detect reads its sources and docs from the policy's scope", { skip }, () => {
+  const tree = exampleTree();
+  move(tree, "src", "lib");
+  writeFileSync(join(tree, "policy.yml"), 'schema_version: "1.0.0"\nmanifest: "2027-q1"\nscope:\n  modules: ["lib/**"]\n  docs_root: docs\n');
+  const out = JSON.parse(execFileSync("node", [CLI, "detect", tree, "--no-history", "--policy", join(tree, "policy.yml")], { encoding: "utf8" }));
+  assert.ok(out.findings.some((f) => f.subclass === "boundary_leak" && f.module === "lib/ledger/export.py"));
+  const none = JSON.parse(execFileSync("node", [CLI, "detect", tree, "--no-history"], { encoding: "utf8" }));
+  assert.deepEqual(none.findings, []);
 });
