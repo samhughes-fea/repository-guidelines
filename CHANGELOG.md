@@ -47,6 +47,14 @@ of the standard it follows.
 - `sync` skips a repository its token cannot reach (not created yet, or not
   granted to `SYNC_TOKEN`) with a warning, instead of failing the run (#7).
 
+## 0.2.1 - 2026-12-03
+
+### Changed
+
+- The synced callers pin the shared workflows, and the label sync its base
+  labels, to the last commit that changed a shared workflow or `shared/`, not to
+  `main`; decision record G-0013 (#12).
+
 ## 0.2.0 - 2026-12-03
 
 The tool repositories link the standard and call shared workflows instead of

@@ -101,7 +101,7 @@ def test_callers_use_the_shared_workflows(tmp_path: Path) -> None:
     render.main(["--repo", "implicit-geometry-kernel", "--target", str(tmp_path)])
     release = yaml.safe_load((tmp_path / ".github/workflows/release.yml").read_text())
     job = release["jobs"]["release"]
-    assert job["uses"].endswith("/.github/workflows/reusable-release.yml@main")
+    assert job["uses"] == f"samhughes-fea/repository-guidelines/.github/workflows/reusable-release.yml@{render.workflows_sha()}"
     assert job["with"]["package"] == "implicit_geometry_kernel"
     assert job["with"]["version-line"] == "0.9"
     assert job["with"]["stable"] is False
@@ -110,8 +110,11 @@ def test_callers_use_the_shared_workflows(tmp_path: Path) -> None:
     for name in ("pr-title", "label-sync", "codeql", "release"):
         uses = yaml.safe_load((tmp_path / f".github/workflows/{name}.yml").read_text())
         (job,) = uses["jobs"].values()
-        called = ROOT / job["uses"].split("/", 2)[2].split("@")[0]
-        assert called.is_file(), called
+        path, ref = job["uses"].split("/", 2)[2].split("@")
+        assert (ROOT / path).is_file(), path
+        assert re.fullmatch(r"[0-9a-f]{40}", ref), ref
+    sync = yaml.safe_load((tmp_path / ".github/workflows/label-sync.yml").read_text())
+    assert sync["jobs"]["sync"]["with"]["guidelines-ref"] == render.workflows_sha()
     agents = (tmp_path / "AGENTS.md").read_text()
     assert "docs/internal/REFACTOR_PLAN.md" in agents
     assert "https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/commits.md" in agents

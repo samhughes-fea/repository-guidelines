@@ -91,6 +91,7 @@ jobs:
         with:
           path: standard
           persist-credentials: false
+          fetch-depth: 0 # the render pins the last commit that changed a shared workflow
       # A repository the token cannot see (not created yet, or not granted to
       # SYNC_TOKEN) is skipped with a warning instead of failing the run.
       - name: Check the repository is reachable
