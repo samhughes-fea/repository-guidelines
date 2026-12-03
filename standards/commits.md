@@ -18,7 +18,20 @@ form.
 - **Summary:** imperative, lower case after the colon, no full stop, under 72
   characters. Example: `fix(parser): reject a negative tolerance`.
 - **Body:** optional for small changes; say why, not how.
-- **Footers:** `Closes #N` / `Refs #N`, `BREAKING CHANGE: ...`, co-author lines.
+- **Footers:** `Closes #N` / `Refs #N`, `BREAKING CHANGE: ...`. Nothing else
+  (see [Authorship](#authorship)).
+
+## Authorship
+
+The repository owner is the only author of every commit and pull request. An
+agent that writes the change commits as the owner's git identity, and adds no
+co-author trailer, session or tool trailer (`Claude-Session:`, `Assisted-by:`,
+`Generated-by:`), badge, session link or attribution header to a commit message
+or pull request body.
+
+Why: the owner reviews and answers for every change, so the history names one
+author. The `authorship` job of the `pr-title` workflow checks the pull request
+body and every commit on the branch.
 
 ## Types
 

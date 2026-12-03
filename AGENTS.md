@@ -37,8 +37,12 @@ repository**; the rules for tool repositories are in [standards/](standards/READ
   the framework rebuild, the part or convention changed (`contracts`, `graph`,
   `manifest`, `naming`, `layout`, ...).
 - Pull requests are squash-merged on their title.
-- Every change adds a line to [CHANGELOG.md](CHANGELOG.md) ending with the PR
-  number.
+- The only author is the owner, `@samhughes-fea`: commit as that identity, with
+  no co-author trailers, session links or generated-by lines
+  ([authorship](standards/commits.md#authorship)).
+- Every change adds a line, ending with the PR number, to the changelog of the
+  part it changes: [CHANGELOG.md](CHANGELOG.md) for the standard, the package's
+  own `CHANGELOG.md` for a framework part ([VERSIONING](framework/VERSIONING.md)).
 - Write plainly: short sentences, British spelling, no marketing words. A rule
   says what to do, then why in one line.
 - Before changing a rule that the tool repositories already follow, check how

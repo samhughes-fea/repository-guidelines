@@ -14,7 +14,7 @@ What a consumer gets:
 | File | Does |
 |---|---|
 | `.docs-policy.yml` | The documentation policy (`policy/v1.json`), pinned to a manifest release. |
-| `.github/workflows/doc-audit.yml` | A `uses:` stub that calls this repository's `doc-audit` workflow at a `doc-v*` tag. It opens a pull request with new findings; nothing merges by itself. |
+| `.github/workflows/doc-audit.yml` | A `uses:` stub that calls this repository's `doc-audit` workflow at a `doc-v*` tag. It puts new findings on the `devloop/doc-audit` branch and, from `doc-v0.5.0` with a `token` secret, opens a pull request from it; nothing merges by itself. |
 | `.github/agents/doc-auditor.md` | A thin adapter that points at `machinery/documentation/judges/doc-auditor/v1.md` at the same tag. |
 | `.docs-findings/` | The findings store, written only through `emit-finding`. |
 | `GENERATED.md`, `.copier-answers.yml` | What was generated, from which template and generator versions, with which answers. |

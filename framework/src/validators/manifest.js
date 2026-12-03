@@ -23,7 +23,18 @@ export const COMPONENTS = Object.freeze({
   // Until machinery/documentation has a package, the doc domain is the
   // convention alone and its version is the newest heading of its CHANGELOG.
   doc: { dir: "machinery/documentation", tag: "doc", pkg: "@devloop/documentation", changelog: "conventions/documentation/CHANGELOG.md" },
+  generator: { dir: "generator", tag: "generator", pkg: "@devloop/generator" },
 });
+
+/**
+ * The prose standard (standards/, sync/, the shared workflows) is not a
+ * package and not a manifest component: tool repositories link it and pin its
+ * workflows by commit. It releases under standard-vX.Y.Z from the dated
+ * headings of the root CHANGELOG.md, each tag on the commit that dated it.
+ */
+export const STANDARD = Object.freeze({ tag: "standard", changelog: "CHANGELOG.md" });
+
+const DATED_HEADING = /^## \[?(\d+\.\d+\.\d+)\]? - \d{4}-\d{2}-\d{2}/gm;
 
 const CHANGELOG_VERSION = /^## \[?v?(\d+\.\d+\.\d+)\]?/m;
 
@@ -167,9 +178,45 @@ export function checkManifest(root) {
 }
 
 /**
+ * Standard versions with no tag yet: every dated heading of the root changelog,
+ * oldest first, with the commit that added the heading (the release commit).
+ * @returns {{component: string, tag: string, dir: string, previous: string|null, sha: string}[]}
+ */
+export function pendingStandardTags(root) {
+  if (!exists(root, STANDARD.changelog)) return [];
+  const text = readFileSync(join(root, STANDARD.changelog), "utf8");
+  const versions = [...text.matchAll(DATED_HEADING)].map((m) => m[1]).reverse();
+  const out = [];
+  let previous = null;
+  for (const version of versions) {
+    const tag = `${STANDARD.tag}-v${version}`;
+    if (!tagExists(root, tag)) {
+      let sha = "";
+      try {
+        sha = git(root, ["log", "--format=%H", "-S", `## ${version} - `, "--", STANDARD.changelog]).trim().split("\n").pop() ?? "";
+      } catch {
+        sha = "";
+      }
+      if (!sha) {
+        try {
+          sha = git(root, ["log", "--format=%H", "-S", `## [${version}] - `, "--", STANDARD.changelog]).trim().split("\n").pop() ?? "";
+        } catch {
+          sha = "";
+        }
+      }
+      if (sha) out.push({ component: "standard", tag, dir: ".", previous, sha });
+    }
+    previous = tag;
+  }
+  return out;
+}
+
+/**
  * Tags a release should create: for each component with a version (see
- * componentVersion), <tag prefix>-v<version>, when that tag does not exist yet.
- * @returns {{component: string, tag: string, dir: string, previous: string|null}[]}
+ * componentVersion), <tag prefix>-v<version>, when that tag does not exist yet;
+ * then the standard's (pendingStandardTags). A component tag goes on the commit
+ * being released (sha null); a standard tag names its own commit.
+ * @returns {{component: string, tag: string, dir: string, previous: string|null, sha: string|null}[]}
  */
 export function pendingTags(root) {
   const out = [];
@@ -185,7 +232,7 @@ export function pendingTags(root) {
     } catch {
       previous = null;
     }
-    out.push({ component, tag, dir, previous });
+    out.push({ component, tag, dir, previous, sha: null });
   }
-  return out;
+  return [...out, ...pendingStandardTags(root)];
 }
