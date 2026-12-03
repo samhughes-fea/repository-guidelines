@@ -83,8 +83,10 @@ repository at all.
 3. Add a line to [CHANGELOG.md](CHANGELOG.md) under the next version.
 4. After merge, the sync workflow opens one pull request in each repository whose
    synced files changed; each runs that repository's CI and is merged there. A
-   change to a standard page or a shared workflow needs no sync: repositories
-   link to the page and call the workflow at `@main`.
+   change to a standard page needs no sync, because repositories link to it. A
+   change to a shared workflow or `shared/` moves the commit the callers pin
+   ([G-0013](decisions/G-0013-pin-shared-workflows.md)), so it reaches each
+   repository as a sync pull request.
 
 A rule that only one repository needs does not belong here: it goes in that
 repository's `AGENTS.md`, `SCOPE.md` or its own `docs/decisions/`.

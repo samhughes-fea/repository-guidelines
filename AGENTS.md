@@ -14,8 +14,10 @@ repository**; the rules for tool repositories are in [standards/](standards/READ
 2. **Thin tool repositories.** A tool repository carries only what GitHub must
    find in it ([repo-profile](standards/repo-profile.md)); everything else is
    linked or called from here ([G-0012](decisions/G-0012-link-the-standard-call-shared-workflows.md)).
-   A change to a `reusable-*.yml` workflow reaches every repository on merge, so
-   review it as a change to all of them.
+   A change to a `reusable-*.yml` workflow reaches every repository through the
+   sync's pull requests, which pin its commit
+   ([G-0013](decisions/G-0013-pin-shared-workflows.md)); review it as a change to
+   all of them.
 3. **Generic, not tailored.** A standard reads the same in every tool repository.
    Repository-specific values (scopes, version line, plan doc) are parameters in
    `repos.yml`, never hard-coded in a standard or a shared workflow.

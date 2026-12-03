@@ -17,8 +17,9 @@ result before pushing.
 | data checks | push, PR | catalogue schema and file checks | data-repo | local |
 
 Synced workflows are thin callers: each runs the matching
-`reusable-<name>.yml` from the guidelines repository's `.github/workflows/`
-and passes the repository's values ([repo-profile](repo-profile.md)) as inputs.
+`reusable-<name>.yml` from the guidelines repository's `.github/workflows/`,
+pinned to a full commit SHA that the sync moves, and passes the repository's
+values ([repo-profile](repo-profile.md)) as inputs.
 They carry a header naming the standard's version; do not edit them in place. Local workflows depend on each
 repository's system libraries, so they stay local, but they keep the job names
 below and follow the hygiene rules.
