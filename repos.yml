@@ -1,5 +1,7 @@
 # The tool repositories the standard is synced into, with each one's values
-# (standards/repo-profile.md). The values are rendered into the repository's
+# (standards/repo-profile.md). `layer` is the repository's place in the suite:
+# a repository imports only repositories in lower layers
+# (standards/architecture.md#across-the-suite); tests check it. The values are rendered into the repository's
 # thin workflows and AGENTS.md block; a repository changes them here.
 #
 # This repository is public. A repository whose content is sensitive is not
@@ -10,6 +12,7 @@ owner: samhughes-fea
 repos:
   implicit-geometry-kernel:
     profile: python-package
+    layer: 1
     package: implicit_geometry_kernel
     version-line: "0.9"
     python: ["3.11", "3.12", "3.13"]
@@ -24,6 +27,7 @@ repos:
 
   laminate-constitutive-model:
     profile: python-package
+    layer: 2
     package: laminate_constitutive_model
     python: ["3.11", "3.12", "3.13"]
     pypi: false
@@ -32,6 +36,7 @@ repos:
 
   shell-fem:
     profile: python-package
+    layer: 3
     package: shell_fem
     python: ["3.11", "3.12"]
     pypi: false
@@ -45,6 +50,7 @@ repos:
 
   anisotropic-section-model:
     profile: python-package
+    layer: 4
     package: anisotropic_section_model
     python: ["3.11", "3.12"]
     pypi: false
@@ -59,6 +65,7 @@ repos:
 
   1d-fem:
     profile: python-package
+    layer: 5
     package: onedfem
     python: ["3.11", "3.12"]
     pypi: false

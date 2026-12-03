@@ -43,8 +43,10 @@ Mechanisms decide, not the auditor:
 
 ## Output contract
 
-- A pull request (never a merge) with the doc changes, and provenance tags
-  (`generated-by: <drafter>@<version>`).
+- A pull request (never a merge) with the doc changes, and a provenance record
+  valid against `provenance/v2.json` naming the drafter's prompt version. The
+  pull request and its commits name no agent as author
+  ([authorship](../../standards/commits.md#authorship)).
 - Zero or more findings valid against `finding/v1.json`, each with
   `context_acquired`, stored in the policy's `conventions.findings_store`.
 

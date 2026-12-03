@@ -4,6 +4,19 @@ Released under the `doc-v*` tags, together with `machinery/documentation`. From
 0.2.0 the domain's version is that package's; before it, it was the newest heading
 here. Keep the two in step.
 
+## Unreleased
+
+- Page types sit in a folder per type by default; a repository that groups its
+  pages into manuals nests the type folders in them (G-0018).
+- A repository's own tighter depth limit is a policy value (`layout.depth_max`).
+- `spec.md` and `INDEX.md` point to this changelog instead of naming a version.
+
+## 0.5.1
+
+Machinery only; the convention's text is unchanged.
+
+- Depends on `@devloop/contracts` ^0.2.0 (provenance v2); no behaviour change (#22).
+
 ## 0.5.0
 
 Machinery only; the convention's text is unchanged.

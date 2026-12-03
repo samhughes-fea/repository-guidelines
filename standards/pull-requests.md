@@ -20,9 +20,12 @@
 
 ## Checklist (shared part of the template)
 
+The sync copies this list, word for word, into every repository's pull request
+template; change it here.
+
 - [ ] Title is a Conventional Commit; labels and milestone set
 - [ ] Checks in `CONTRIBUTING.md` pass locally
-- [ ] `CHANGELOG.md` updated, line ending with this PR number
+- [ ] `CHANGELOG.md` updated under the next version, line ending with this PR number
 - [ ] Plan doc status updated (when the repository has one)
 - [ ] No public name removed or changed without a release of `DeprecationWarning`
 - [ ] No private data and no downstream project names in `src/` or `tests/`

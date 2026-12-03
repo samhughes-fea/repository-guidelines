@@ -2,16 +2,12 @@
 
 How the shared standard in `standards/` and `sync/` reaches the tool repositories.
 This was the repository README before the framework rebuild described in
-[START_HERE.md](START_HERE.md); the sync keeps running alongside the framework until
-the generator (Phase 6) can take over its job.
+[START_HERE.md](START_HERE.md). The sync keeps running until the generator takes
+over its job ([G-0019](decisions/G-0019-generator-is-the-delivery-path.md)); the
+steps are in [ROADMAP.md](ROADMAP.md#converging-the-sync-and-the-generator).
 
-| Repository | Profile |
-|---|---|
-| implicit-geometry-kernel | python-package |
-| laminate-constitutive-model | python-package |
-| shell-fem | python-package |
-| anisotropic-section-model | python-package |
-| 1d-fem | python-package |
+The repositories it reaches, their profiles and their values are listed once,
+in [`repos.yml`](repos.yml).
 
 ## What is here
 

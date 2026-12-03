@@ -1,56 +1,32 @@
 # Changelog
 
-Every change to the standard, newest first. Each line ends with its pull request.
-The version is in synced file headers, so a tool repository shows which version
-of the standard it follows.
+Every change to the standard (`standards/`, `decisions/`, `sync/`, `shared/`,
+the shared `reusable-*.yml` workflows and the sync scripts), newest first. Each
+line ends with its pull request. The version is in synced file headers, so a tool
+repository shows which version of the standard it follows.
+
+A release dates the `Unreleased` heading in a pull request titled
+`chore(release): prepare standard X.Y.Z`; on merge, `release.yml` tags
+`standard-vX.Y.Z` on that commit. The framework's packages keep their own
+changelogs: [framework](framework/CHANGELOG.md),
+[graph](machinery/graph/CHANGELOG.md),
+[documentation](conventions/documentation/CHANGELOG.md) and
+[generator](generator/CHANGELOG.md).
 
 ## Unreleased
 
 ### Added
 
+- G-0018: where a convention exists, it owns the rules its detectors check and
+  the standard holds only the choices on top. `documentation.md` maps the U/R/V/D
+  manuals onto the convention's page types, and `architecture.md`'s depth limit
+  is a policy value for the layout detector, so the two no longer disagree (#25).
+- G-0019: the generator becomes the one way files reach a repository; the steps
+  for retiring the sync are in `ROADMAP.md` (#25).
 - `repo-types`: the four repository types (guideline, tool, database,
   orchestrator), what each may hold and depend on, the direction of dependencies
   and the contract at each boundary; profiles map to types. Decisions G-0016 and
   G-0017 (#19).
-- The framework rebuild brief, saved as `START_HERE.md`, with `CHARTER.md`,
-  `ROADMAP.md`, `BACKLOG.md` and `out-of-scope/platform-infra.md`; the sync
-  documentation moves from `README.md` to `SYNC.md` (#5).
-- `framework/` (`@devloop/contracts` 0.1.0): the five v1 schemas, the six loop
-  shapes, `COMPATIBILITY.md`, `VERSIONING.md`, the validators and CLI
-  (`validate`, `check-compat`, `assert-disposition`, `check-repo`), checks for the
-  fourteen non-negotiable rules, and the `ci` and `self-check` workflows (#5).
-- `manifest/`: the first release, `2026-q1` (contracts v0.1.0, a draft until the
-  tag exists), the release format and the upgrade story; `check-manifest` and the
-  `manifest-compat` workflow for pull requests that touch more than one top-level
-  directory (#6).
-- The `release` workflow: on each push to `main` it tags every component version
-  that has no tag yet, after re-running the tests, rule checks, manifest check and
-  (for contracts) the compatibility check (#6).
-- `machinery/graph/` (`@devloop/graph` 0.1.0): Python extractors (symbols,
-  typed dependency edges, directories, git history, doc index), `graphify` with
-  depth, token budgets and `summary_source`, the deterministic queries, the
-  `graphify` composite action, and its tests. The worked example's Python module
-  (`conventions/documentation/worked-example/src/`) it is tested against. A root
-  `package.json` makes the packages npm workspaces. Draft manifest `2026-q4` adds
-  the graph (#8).
-- `conventions/` (`doc-v0.1.0`): `INDEX.md` and the documentation convention
-  (spec, rationale, taxonomy, naming, layout, changelog), and the worked example's
-  findings, fixes, recorded bundles, triage log and retrospective. CI re-records the
-  bundles and checks success criteria 5 and 6 against them. The doc domain takes
-  its version from the convention's changelog until it has a package (#10).
-- `machinery/documentation/` (`@devloop/documentation` 0.2.0, `doc-v0.2.0`) and
-  `machinery/INDEX.md`: the coverage, xref, naming and layout detectors, the
-  doc-auditor and name-proposer judges with their tool surfaces and harness,
-  `emit-finding` (library, CLI and composite action) and `registry.json`. The
-  documentation convention moves to 0.2.0: two new classes, every finding carries
-  `context_acquired`, and the bucket rule is explicit (#13).
-- `generator/` (`@devloop/generator` 0.1.0: `init`, `sync-manifest`, `validate`,
-  `check-compat`; dry run by default, generated regions, commits on a new branch,
-  never pushes), `adopters/copier` and `adopters/templates` (policy, `doc-audit`
-  stub, auditor adapter, findings store), the reusable `doc-audit` workflow,
-  `examples/worked-example-index.md`, and draft manifest `2027-q1`
-  (doc v0.3.0). `@devloop/documentation` 0.3.0: `detect --store` skips findings
-  the store already holds (#14).
 - One shared test workflow for every python-package repository: the synced
   `tests.yml` and `reusable-tests.yml` (lint and type check, tests, build and core
   install, examples, with the same commands everywhere), the repository
@@ -58,38 +34,39 @@ of the standard it follows.
   parallel, oldest and newest Python; everything on `main`, nightly and with the
   new `full-ci` label), `tests` values in `repos.yml`; decision G-0014 (#16).
 
-- Dogfood (Phase 7): this repository's own `.docs-policy.yml` (manifest
-  `2027-q1`), its findings store `findings/` with twelve findings from the
-  documentation detectors and their triage (`findings/TRIAGE.md`; three accepted
-  and resolved, five noise, four deferred), tests for `scripts/check_links.py`
-  and `scripts/targets.py` that resolve them, `.github/agents/doc-auditor.md`,
-  `CODEOWNERS`, a pull request template and `RETROSPECTIVE.md`. `self-check` runs
-  the detectors and fails on a finding `findings/` does not record; `doc-audit`
-  also runs in the merge queue, one run per pull request. `@devloop/documentation`
-  0.4.0: `detect` reads the policy's scope, and the store key includes the rule
-  that fired (#15).
-
 ### Changed
 
 - `repos.yml`: laminate-constitutive-model has a docs site (`docs-site: true`), so
   the sync links its issue chooser to the Pages site and the audit checks Pages
   (laminate-constitutive-model#18) (#31).
+- `README.md` says where to start for each kind of reader and what each folder
+  holds, and that `START_HERE.md` is the original brief; `AGENTS.md` lists every
+  check CI runs, with `git fetch --tags` first, and points to the scopes the
+  title check accepts instead of a list that disagreed with it (#28).
+- The standards read the same in any repository: examples and lists no longer
+  name one suite's subject (blades, aerofoils, CalculiX, wind energy), the scope
+  lines say which repository types each page binds, and `repo-types.md` says
+  tools and orchestrators are Python packages (#27).
+- The shared rules in every repository's `AGENTS.md` block and the shared pull
+  request checklist are rendered from `standards/agents.md` and
+  `standards/pull-requests.md`, so each has one home; the two lists, which had
+  drifted (12 rules against 10), are merged into one of 13. The plan doc is named
+  in a line of its own (`@@plan_doc_line@@`) (#26).
+- Each tool's place in the suite is its `layer` in `repos.yml`, checked against
+  the siblings it installs in CI, instead of a chart in `architecture.md` and a
+  table in `SYNC.md` that repeated the list (#26).
 - The owner is the only author of commits and pull requests (G-0015): the
   co-author footer and the session link in pull request bodies are gone, the
   synced `AGENTS.md` block gains rule 13, and the shared `pr-title` workflow
   gains an `authorship` job (#17).
-- Manifest `2027-q1` is released now that `doc-v0.3.0` exists (#15).
-- Manifest `2026-q4` is released now that `graph-v0.1.0` exists (#10).
 - The synced standards (`data-and-security.md`, `testing.md`) no longer name the
   private reference repository; the render test now guards them with the
   `PRIVATE_WORDS` secret (#10).
-- Manifest `2026-q1` is released now that `contracts-v0.1.0` exists (#8).
 - The repository is public, so: the render test reads the confidential words
   it guards against from the `PRIVATE_WORDS` secret instead of the code; the
   private blades repository leaves `repos.yml` (a sensitive repository is not
   synced from here); and the sync never writes a private target's diff to the
   run summary (#8).
-
 - The repository is public: `AGENTS.md` rule 1 and `SYNC.md` now say every file
   is public text, and the `private/` folder is dropped (#6).
 
@@ -103,10 +80,6 @@ of the standard it follows.
   pull request's title, body and commit messages, instead of `sync/` and
   `standards/` only; a hit is reported by place, never by word, and a push to
   `main` fails when the `PRIVATE_WORDS` secret is empty (#23).
-- `doc-audit` (`@devloop/documentation` 0.5.0) keeps one findings branch and
-  pull request at a time instead of opening a new one on every push, opens it
-  with a `token` secret because `github-settings.md` keeps Actions from opening
-  pull requests, and files findings from the default branch only (#21).
 - The synced `label-sync.yml` also runs when the sync moves its pinned
   `guidelines-ref`, so a change to the shared labels reaches each repository;
   before, it ran only when the repository's own `labels.yml` changed (#20).
