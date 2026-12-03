@@ -32,6 +32,11 @@ jobs:
           PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }} # confidential names synced text must not contain
         run: python -m pytest -q
       - name: Lint workflows
-        run: actionlint .github/workflows/*.yml sync/*/.github/workflows/*.yml
+        # The synced callers hold placeholders, so lint them as rendered.
+        run: |
+          for repo in $(python scripts/targets.py | python -c "import json, sys; print(' '.join(json.load(sys.stdin)))"); do
+            python scripts/render.py --repo "$repo" --target "$RUNNER_TEMP/render/$repo" > /dev/null
+          done
+          actionlint .github/workflows/*.yml "$RUNNER_TEMP"/render/*/.github/workflows/*.yml
       - name: Links
         run: python scripts/check_links.py

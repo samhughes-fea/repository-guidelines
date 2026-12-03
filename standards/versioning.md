@@ -9,8 +9,8 @@
 - **Pre-1.0.** While a repository's public API is still being worked out, it stays
   below 1.0.0. Going to 1.0.0 is a maintainer decision recorded in the
   repository's `docs/decisions/`, never an agent's step.
-- **Version line.** A repository may fix a line in `.github/repo.yml`
-  (`version-line: "0.9"`): every release then starts with that prefix and
+- **Version line.** A repository may fix a line in its profile
+  (`version-line: "0.9"`, [repo-profile](repo-profile.md)): every release then starts with that prefix and
   `release.yml` refuses anything else. Changing the line is a maintainer decision.
 - Within pre-1.0: a deprecation or removal is allowed in any minor or patch
   release, but only after the deprecation rules in

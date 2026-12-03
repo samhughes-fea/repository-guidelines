@@ -17,10 +17,16 @@ the generator (Phase 6) can take over its job.
 
 | Path | Holds | Synced into repos |
 |---|---|---|
-| [`standards/`](standards/README.md) | The rulebook, one topic per file | Yes, to `docs/conventions/standard/` |
+| [`standards/`](standards/README.md) | The rulebook, one topic per file | No; tool repositories link here |
 | [`decisions/`](decisions/README.md) | Cross-repository decision records (G-0001, ...) | No; the standards carry the rules |
-| `sync/` | Workflows, issue forms, PR template, base labels, community files | Yes, file by file |
-| `repos.yml` | Each repository's profile and its own values | No |
+| `.github/workflows/reusable-*.yml` | The shared workflows: PR title, label sync, CodeQL, release | No; each repository calls them |
+| `shared/` | Files the shared workflows read at run time (base labels) | No |
+| [`sync/`](sync/README.md) | Thin workflow callers, issue forms, PR template, Dependabot, community files, the `AGENTS.md` and `SECURITY.md` blocks | Yes, file by file |
+| `repos.yml` | Each repository's profile and its own values | Rendered into the synced files |
+
+A tool repository carries only what GitHub must find in it; see
+[repo-profile](standards/repo-profile.md) and
+[G-0012](decisions/G-0012-link-the-standard-call-shared-workflows.md).
 
 ## Sync and audit
 
@@ -62,12 +68,12 @@ variable `SYNC_APPLY` to `true`; otherwise apply a sync by hand from
 
 ## Everything here is public
 
-This repository is public, and everything under `standards/` and `sync/` is also
-copied into the tool repositories. Write every file as public text: no
-confidential project names, no private data, no credentials. Synced text links
-to other synced files, not into this repository, because a relative link resolves
-against the tool repository it lands in. Notes that must stay private do not
-belong in this repository at all.
+This repository is public, and everything under `sync/` is also copied into the
+tool repositories. Write every file as public text: no confidential project
+names, no private data, no credentials. Synced text links into this repository
+by full URL (`@@guide_url@@`), because a relative link would resolve against the
+tool repository it lands in. Notes that must stay private do not belong in this
+repository at all.
 
 ## How a rule changes
 
@@ -75,8 +81,10 @@ belong in this repository at all.
 2. Change the standard (and the synced file, if any) in one pull request with a
    Conventional Commit title. A lasting choice gets a decision record.
 3. Add a line to [CHANGELOG.md](CHANGELOG.md) under the next version.
-4. After merge, the sync workflow opens one pull request in each repository; each
-   runs that repository's CI and is merged there.
+4. After merge, the sync workflow opens one pull request in each repository whose
+   synced files changed; each runs that repository's CI and is merged there. A
+   change to a standard page or a shared workflow needs no sync: repositories
+   link to the page and call the workflow at `@main`.
 
 A rule that only one repository needs does not belong here: it goes in that
 repository's `AGENTS.md`, `SCOPE.md` or its own `docs/decisions/`.

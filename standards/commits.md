@@ -38,7 +38,7 @@ form.
 ## Scopes
 
 Optional. A repository's scopes are its areas, listed under `scopes` in
-`.github/repo.yml` ([repo-profile](repo-profile.md)), each matching an
+the repository's profile ([repo-profile](repo-profile.md)), each matching an
 `area: <scope>` label. Every repository also accepts:
 
 | Scope | For |

@@ -49,13 +49,16 @@ section, `## [Unreleased]`, collects the changes for it.
      and changes nothing; on another commit, the run fails);
    - the changelog has the dated heading (a release candidate needs only
      `## [X.Y.Z]`);
-   - the version is below 1.0.0, unless `.github/repo.yml` has `stable: true`.
+   - the version is below 1.0.0, unless the repository's `release.yml` passes `stable: true`.
 4. It builds the sdist and wheel, creates the annotated tag on the release commit
    and pushes it with `GITHUB_TOKEN`.
 5. It makes the GitHub release with the changelog section as its notes and the
    sdist and wheel attached (a release candidate is a pre-release), attests their
-   build provenance, and uploads to PyPI when `pypi: true` in `.github/repo.yml`
-   (trusted publishing, `pypi` environment).
+   build provenance. PyPI trusted publishing does not accept a shared (reusable)
+   workflow, so a repository that publishes adds its own `publish` job to its
+   `release.yml`: it needs the shared job, runs when its `release` output is
+   `true`, downloads the `dist` artifact and uploads it from the `pypi`
+   environment.
 6. The next pull request on `main` opens a new `## [Unreleased]` section and
    bumps `__version__`.
 7. Consumers move their pins to the new tag in their own pull requests.

@@ -18,7 +18,8 @@ body:
   - type: checkboxes
     id: steps
     attributes:
-      label: Steps (docs/conventions/standard/releasing.md)
+      label: Steps
+      description: "Rules: @@guide_url@@/releasing.md"
       options:
         - label: Milestone issues closed or moved
         - label: Lower packages this one pins are released first

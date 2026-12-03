@@ -1,0 +1,52 @@
+name: reusable-pr-title
+
+# Called by each repository's pr-title.yml. The PR title becomes the squash
+# commit on main, so it must be a Conventional Commit (standards/commits.md).
+# Allowed scopes are the caller's `scopes` plus the shared ones.
+on:
+  workflow_call:
+    inputs:
+      scopes:
+        description: "The repository's own commit scopes, separated by spaces"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  conventional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List the scopes
+        id: scopes
+        env:
+          OWN: ${{ inputs.scopes }}
+        run: |
+          {
+            echo "list<<EOF"
+            for s in $OWN release deps ci docs-site examples; do echo "$s"; done
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - uses: amannn/action-semantic-pull-request@2252a14e810aa9b85c2d560bd7070c802206ecf6 # v6.1.2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            docs
+            test
+            build
+            ci
+            chore
+            revert
+          scopes: ${{ steps.scopes.outputs.list }}
+          requireScope: false
+          subjectPattern: ^(?![A-Z]).+$
+          subjectPatternError: "Start the summary with a lower-case letter (the subject was \"{subject}\")."

@@ -16,15 +16,17 @@ result before pushing.
 | `tool-drift.yml` | weekly | lint and type check with the newest ruff and mypy, not blocking | python-package | local |
 | data checks | push, PR | catalogue schema and file checks | data-repo | local |
 
-Synced workflows carry a header naming the standard's version; do not edit them
-in place. They read the repository's values from `.github/repo.yml` with `yq`
-(preinstalled on GitHub's Ubuntu runners). Local workflows depend on each
+Synced workflows are thin callers: each runs the matching
+`reusable-<name>.yml` from the guidelines repository's `.github/workflows/`
+and passes the repository's values ([repo-profile](repo-profile.md)) as inputs.
+They carry a header naming the standard's version; do not edit them in place. Local workflows depend on each
 repository's system libraries, so they stay local, but they keep the job names
 below and follow the hygiene rules.
 
 ## Required checks
 
-`main`'s ruleset requires these checks, by job name: `conventional` (PR title),
+`main`'s ruleset requires these checks, by name: `conventional / conventional`
+(PR title; a called workflow's checks are named caller job / called job),
 the `pytest` matrix, `core-install` and `examples` from `tests.yml`, and the docs
 `build` where there is a docs site. A repository adds its own (for example
 `consumers`) in its ruleset.

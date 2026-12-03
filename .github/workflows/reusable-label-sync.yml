@@ -1,0 +1,40 @@
+name: reusable-label-sync
+
+# Called by each repository's label-sync.yml. Applies the shared labels
+# (shared/labels.base.yml in the guidelines repository) and the caller's own
+# .github/labels.yml. Labels in neither file are deleted (standards/labels.md).
+on:
+  workflow_call:
+    inputs:
+      guidelines-ref:
+        description: "Ref of the guidelines repository to read the shared labels from"
+        required: false
+        type: string
+        default: main
+
+permissions:
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/labels.yml
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v7
+        with:
+          repository: samhughes-fea/repository-guidelines
+          ref: ${{ inputs.guidelines-ref }}
+          path: .guidelines
+          sparse-checkout: shared/labels.base.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: EndBug/label-sync@52074158190acb45f3077f9099fea818aa43f97a # v2.3.3
+        with:
+          config-file: |
+            .guidelines/shared/labels.base.yml
+            .github/labels.yml
+          delete-other-labels: true
