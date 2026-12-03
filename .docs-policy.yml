@@ -1,0 +1,47 @@
+# This repository's own documentation policy (policy/v1.json): what self-check
+# and the doc-audit workflow audit when they run on this repository.
+schema_version: "1.0.0"
+manifest: "2027-q1"
+scope:
+  # The graph reads Python only (iteration 1). The Python in this repository is
+  # the sync platform's scripts/; the machinery itself is JavaScript and is not
+  # yet auditable by its own detectors (see RETROSPECTIVE.md).
+  modules: ["scripts/**"]
+  # The convention's own pages: the xref detector checks every symbol they name.
+  docs_root: conventions/documentation
+  excluded: []
+agents:
+  auditor:
+    enabled: false # no model adapter yet (BACKLOG.md)
+coverage:
+  # The scripts are documented in SYNC.md and their --help, not under
+  # conventions/documentation, so coverage against this docs root says nothing.
+  gate: "off"
+  threshold: 1
+naming:
+  path_segments: 3
+  allow_qualified: true
+  test_mirror: true
+  findings:
+    auto_triage: none
+layout:
+  depth_min: 3
+  depth_max: 5
+  fanout:
+    min: 3
+    max: 15
+  mirror_required: true
+graph:
+  summary_source:
+    minimum: derived
+    max_inferred_share: 0.1
+  depth: 2
+context:
+  budget_tokens: 8000
+  graphify_required: true
+conventions:
+  findings_store: findings
+  design_note_required_for: [structural_ambiguity, decorative_hierarchy]
+iteration:
+  module_done_when: [no_open_pre_merge_findings, coverage_at_threshold]
+  review_cadence: per_pr

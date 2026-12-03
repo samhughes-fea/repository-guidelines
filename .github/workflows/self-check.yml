@@ -1,8 +1,16 @@
 name: self-check
 
-# Dogfood (rule 14): run the framework on this repository. Today that is the
-# fourteen rule checks and validation of this repository's own findings/;
-# Phase 7 adds the doc-auditor, whose findings land in findings/.
+# Dogfood (rule 14): run the framework on this repository. The fourteen rule
+# checks, the documentation detectors under this repository's .docs-policy.yml,
+# and validation of findings/, where every finding the detectors file about
+# this repository is recorded and triaged (findings/TRIAGE.md).
+#
+# The audit fails when the detectors find something findings/ does not record:
+# file it (detect --store findings) and triage it in the same pull request.
+# Two passes: the policy's scope (scripts/ against conventions/documentation/),
+# then machinery/documentation/ as the docs root. machinery/documentation is
+# JavaScript and the graph extracts Python only, so its code is not audited,
+# only its documents (RETROSPECTIVE.md).
 on:
   push:
     branches: [main]
@@ -28,16 +36,29 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: package-lock.json
+      - uses: actions/setup-python@v7 # the graph's Python extractor
+        with:
+          python-version: "3.12"
       - name: Install
         run: npm ci
-      - name: Rule checks
-        run: node framework/src/cli.js check-repo .
+      - name: Doc audit (no unrecorded findings)
+        run: |
+          store="$RUNNER_TEMP/findings"
+          cp -r findings "$store"
+          status=0
+          for docs in conventions/documentation machinery/documentation; do
+            node machinery/documentation/bin/cli.js detect . --policy .docs-policy.yml --docs "$docs" --no-history --store "$store" > "$RUNNER_TEMP/detect.json"
+            node -e '
+              const f = require(process.argv[1]).findings;
+              for (const x of f) console.log(`::error::${x.module}: ${x.subclass} (${x.detected_by}) is not recorded in findings/`);
+              console.log(`docs root ${process.argv[2]}: ${f.length} unrecorded finding(s)`);
+              process.exitCode = f.length ? 1 : 0;
+            ' "$RUNNER_TEMP/detect.json" "$docs" || status=1
+          done
+          exit "$status"
       - name: Validate findings/
         run: |
-          shopt -s nullglob
-          files=(findings/*.json)
-          if (( ${#files[@]} )); then
-            node framework/src/cli.js validate --kind finding "${files[@]}"
-          else
-            echo "findings/ is empty: the first real finding is a Phase 7 deliverable"
-          fi
+          node framework/src/cli.js validate --kind finding findings/*.json
+          node framework/src/cli.js assert-disposition findings/*.json
+      - name: Rule checks
+        run: node framework/src/cli.js check-repo . --require-own-finding

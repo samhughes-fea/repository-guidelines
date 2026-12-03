@@ -7,6 +7,11 @@ name: doc-audit
 # with them. It never merges and never pushes to the default branch (rule 8):
 # the findings land on their own branch for a human to triage.
 #
+# It also runs in this repository's merge queue (merge_group), on this
+# repository's own .docs-policy.yml and findings/, as a report: nothing is
+# opened from a merge group, and the inputs fall back to this repository's
+# defaults because merge_group passes none.
+#
 # Iteration 1 runs the deterministic detectors only. The doc-auditor judge needs
 # a model adapter, which is deferred (BACKLOG.md).
 on:
@@ -36,9 +41,15 @@ on:
       new-findings:
         description: How many findings this run filed.
         value: ${{ jobs.audit.outputs.new }}
+  merge_group:
 
 permissions:
   contents: read
+
+# One audit per pull request (or ref): a newer push cancels the older run.
+concurrency:
+  group: doc-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   audit:
@@ -56,7 +67,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: samhughes-fea/repository-guidelines
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || github.sha }}
           path: .devloop
       - uses: actions/setup-node@v6
         with:
@@ -70,16 +81,16 @@ jobs:
       - name: Detect
         id: detect
         env:
-          ROOT: ${{ inputs.root }}
-          POLICY: ${{ inputs.policy }}
-          STORE: ${{ inputs.store }}
+          ROOT: ${{ inputs.root || '.' }}
+          POLICY: ${{ inputs.policy || '.docs-policy.yml' }}
+          STORE: ${{ inputs.store || 'findings' }}
         run: |
           node .devloop/machinery/documentation/bin/cli.js detect "$ROOT" --policy "$POLICY" --store "$STORE" > detect.json
           new=$(node -e 'console.log(require(process.argv[1]).findings.length)' "$(realpath detect.json)")
           echo "new=$new" >> "$GITHUB_OUTPUT"
           echo "doc-audit: $new new finding(s) in $STORE" >> "$GITHUB_STEP_SUMMARY"
       - name: Open a pull request with the new findings
-        if: inputs.open-pr && steps.detect.outputs.new != '0'
+        if: github.event_name != 'merge_group' && inputs.open-pr && steps.detect.outputs.new != '0'
         env:
           GH_TOKEN: ${{ github.token }}
           STORE: ${{ inputs.store }}

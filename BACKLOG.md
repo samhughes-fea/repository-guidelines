@@ -42,8 +42,23 @@ roadmap decides when, if ever, an item moves.
   - `doc_stale` is filed by two detectors (coverage and xref) but `registry.json`
     maps a class to one mechanism; let it map to a list.
 - From the generator and adopters (Phase 6):
-  - flip `manifest/releases/2027-q1.json` to released once `doc-v0.3.0` is tagged;
   - GitHub API integration in the generator (open the pull request itself);
   - run the doc-auditor judge in the `doc-audit` workflow once a model adapter exists;
   - the brief's success test names `doc-v0.2.0`, but the reusable workflow first
     exists at `doc-v0.3.0`, so consumers adopt that.
+- From dogfooding (Phase 7):
+  - a JavaScript extractor for the graph, so the framework can audit its own
+    machinery; today only `scripts/` (Python) and the docs are audited;
+  - a language-aware xref: it reads `name()` in any doc as a Python symbol, so prose
+    about the graph's JavaScript queries is filed as `doc_stale` (doc-0001, doc-0002);
+  - let the naming detector exempt entry points (`main`) from `opaque_name`
+    (doc-0003, doc-0005, doc-0012);
+  - honour `scope.excluded` in `detect`, and globs other than `dir/**` in
+    `scope.modules`;
+  - a `disposition_reason` (and who triaged) in `finding/v1`, as an additive change;
+    today the reason lives in `findings/TRIAGE.md`;
+  - regroup `scripts/` (two path segments where the policy asks for three:
+    doc-0006 to doc-0009) once the sync platform is retired or moved;
+  - a manifest release pinning `doc-v0.4.0`, and this repository's policy moved to it;
+  - say in `release.yml` how the repository-wide `v*` tag is made; it tags
+    components only.
