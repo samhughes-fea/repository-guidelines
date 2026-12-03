@@ -4,6 +4,16 @@ Released under the `doc-v*` tags, together with `machinery/documentation`. From
 0.2.0 the domain's version is that package's; before it, it was the newest heading
 here. Keep the two in step.
 
+## 0.3.0
+
+Machinery only; the convention's text is unchanged.
+
+- `detect --store` files only findings the store does not hold yet (same class,
+  module and detector, whatever their status), numbered after its highest ID, so
+  a dismissed finding stays dismissed.
+- The reusable `doc-audit` workflow (`.github/workflows/doc-audit.yml`) that
+  consumers call at a `doc-v*` tag.
+
 ## 0.2.0
 
 - The machinery exists (`machinery/documentation`), and the convention now says

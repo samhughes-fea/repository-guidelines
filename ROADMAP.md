@@ -11,8 +11,8 @@ The order of work. A phase starts only when the one before it is merged; the bri
 | 2. Manifest and compat CI | `manifest/`, `manifest-compat.yml` | none | Done (#6) |
 | 3. Graph substrate | `machinery/graph/`: extractors, `graphify`, queries, action | `graph-v0.1.0` | Done (#8) |
 | 4. Documentation convention | `conventions/INDEX.md`, `conventions/documentation/` with the worked example | `doc-v0.1.0` | Done (#10) |
-| 5. Documentation machinery | `machinery/INDEX.md`, `machinery/documentation/`: detectors, judges, emit-finding | `doc-v0.2.0` | In review |
-| 6. Generator and adopters | `generator/`, `adopters/`, `examples/worked-example-index.md` | none | Not started |
+| 5. Documentation machinery | `machinery/INDEX.md`, `machinery/documentation/`: detectors, judges, emit-finding | `doc-v0.2.0` | Done (#13) |
+| 6. Generator and adopters | `generator/`, `adopters/`, `examples/worked-example-index.md` | none | In review |
 | 7. Dogfood and success | the remaining workflows (`release.yml` shipped early, in Phase 2), `.docs-policy.yml`, `findings/`, agents, CODEOWNERS, PR template, `RETROSPECTIVE.md` | `v0.1.0` | Not started |
 
 Go/no-go: success criteria 5 and 6 (a rename shrinks `budget_used`; a directory move

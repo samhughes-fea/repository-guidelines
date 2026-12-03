@@ -41,3 +41,9 @@ roadmap decides when, if ever, an item moves.
   - a model adapter for the judge harness, supplied by the consumer workflow;
   - `doc_stale` is filed by two detectors (coverage and xref) but `registry.json`
     maps a class to one mechanism; let it map to a list.
+- From the generator and adopters (Phase 6):
+  - flip `manifest/releases/2027-q1.json` to released once `doc-v0.3.0` is tagged;
+  - GitHub API integration in the generator (open the pull request itself);
+  - run the doc-auditor judge in the `doc-audit` workflow once a model adapter exists;
+  - the brief's success test names `doc-v0.2.0`, but the reusable workflow first
+    exists at `doc-v0.3.0`, so consumers adopt that.

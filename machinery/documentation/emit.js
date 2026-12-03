@@ -8,7 +8,7 @@
 //   - circular_dependency without proposed_break_point;
 //   - a finding ID already in the store with different content.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SchemaSet } from "@devloop/contracts";
 
@@ -58,3 +58,36 @@ export function emitFindings(findings, store, { dryRun = false } = {}) {
 }
 
 export const serialise = (f) => `${JSON.stringify(f, null, 2)}\n`;
+
+/** What makes two findings the same finding across runs: class, module and mechanism. */
+export const findingKey = (f) => `${f.subclass}|${f.module}|${String(f.detected_by).replace(/@.*$/, "")}`;
+
+/** The findings already in a store (unreadable files are skipped). */
+export function readStore(store) {
+  if (!existsSync(store)) return [];
+  return readdirSync(store)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .flatMap((f) => {
+      try {
+        return [JSON.parse(readFileSync(join(store, f), "utf8"))];
+      } catch {
+        return [];
+      }
+    });
+}
+
+/**
+ * The findings of a new run that the store does not already hold, numbered
+ * after the store's highest ID. A finding is already held when one with the
+ * same class, module and mechanism is in the store, whatever its status: a
+ * finding triaged as noise stays dismissed, and a resolved one is re-filed only
+ * under a new mechanism.
+ */
+export function newFindings(findings, store, prefix = "doc") {
+  const held = readStore(store);
+  const known = new Set(held.map(findingKey));
+  const max = held.reduce((m, f) => Math.max(m, Number(/-(\d+)$/.exec(f.finding_id ?? "")?.[1] ?? 0)), 0);
+  const fresh = findings.filter((f) => !known.has(findingKey(f)));
+  return fresh.map((f, i) => ({ ...f, finding_id: `${prefix}-${String(max + 1 + i).padStart(4, "0")}` }));
+}

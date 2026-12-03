@@ -1,6 +1,6 @@
 {
   "name": "@devloop/documentation",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The documentation domain's detectors, judges and emit-finding.",
   "type": "module",
   "license": "UNLICENSED",

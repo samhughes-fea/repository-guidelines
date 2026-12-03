@@ -1,0 +1,10 @@
+{
+  "release": "2027-q1",
+  "status": "draft",
+  "components": {
+    "contracts": "v0.1.0",
+    "graph": "v0.1.0",
+    "doc": "v0.3.0"
+  },
+  "notes": "The first release a consumer can adopt: the documentation domain with its reusable doc-audit workflow (doc-v0.3.0). Draft until doc-v0.3.0 is tagged; named for the quarter it is expected to be adopted in."
+}
