@@ -9,6 +9,11 @@ request. The prose standard has its own changelog, the root
 
 ## Unreleased
 
+- `provenance/v2.json` (`@devloop/contracts` 0.2.0): a provenance record names
+  no author; the `tags` block (`co-authored-by`, `assisted-by`, `generated-by`,
+  `reviewed-by`) is gone. v1 is unchanged and still validates as N-1. Migration:
+  drop `tags` and set `schema_version` to `2.0.0`. Draft manifest `2027-q2` pins
+  contracts 0.2.0, graph 0.1.1, doc 0.5.1 and generator 0.1.1 (#22).
 - `release.yml` tags the generator (`generator-v*`) and the standard
   (`standard-v*`, from the dated headings of the root `CHANGELOG.md`, each on the
   commit that dated it); rule 12 accepts both prefixes, and each part keeps its

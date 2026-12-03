@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -36,9 +36,15 @@ function sourceWithRelease() {
   cpSync(join(DEFAULT_SOURCE, "adopters"), join(src, "adopters"), { recursive: true });
   cpSync(join(DEFAULT_SOURCE, "manifest"), join(src, "manifest"), { recursive: true });
   for (const d of ["framework", "machinery/graph", "machinery/documentation"]) cpSync(join(DEFAULT_SOURCE, d, "package.json"), join(src, d, "package.json"));
-  // The tag holds the package at the version the release pins, whatever main has moved on to.
-  const pkg = join(src, "machinery", "documentation", "package.json");
-  writeFileSync(pkg, JSON.stringify({ ...JSON.parse(readFileSync(pkg, "utf8")), version: "0.3.0" }));
+  // The tags hold each package at the version 2027-q1 pins, whatever main has moved on to.
+  for (const [d, version] of [["framework", "0.1.0"], ["machinery/graph", "0.1.0"], ["machinery/documentation", "0.3.0"]]) {
+    const pkg = join(src, d, "package.json");
+    const doc = { ...JSON.parse(readFileSync(pkg, "utf8")), version };
+    if (doc.dependencies?.["@devloop/contracts"]) doc.dependencies["@devloop/contracts"] = "^0.1.0";
+    writeFileSync(pkg, JSON.stringify(doc));
+  }
+  // Releases after 2027-q1 did not exist at that tag.
+  for (const f of readdirSync(join(src, "manifest", "releases"))) if (f > "2027-q1.json") rmSync(join(src, "manifest", "releases", f));
   const p = join(src, "manifest", "releases", "2027-q1.json");
   writeFileSync(p, JSON.stringify({ ...JSON.parse(readFileSync(p, "utf8")), status: "released" }));
   git(src, "init", "-q", "-b", "main");

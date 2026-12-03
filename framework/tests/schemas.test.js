@@ -7,9 +7,20 @@ const set = new SchemaSet();
 
 test("every kind has a v1 schema that compiles", () => {
   for (const kind of KINDS) {
-    assert.equal(set.latest(kind), 1, kind);
+    assert.ok(set.latest(kind) >= 1, kind);
     assert.ok(set.compile(kind, 1));
   }
+});
+
+test("provenance v2 names no author and still accepts v1 as N-1", () => {
+  assert.equal(set.latest("provenance"), 2);
+  const doc = fixture("provenance", "commit-v2.json");
+  assert.deepEqual(set.validate("provenance", doc).errors, []);
+  const tagged = { ...doc, tags: { "co-authored-by": ["agent@1.0.0"] } };
+  const r = set.validate("provenance", tagged);
+  assert.equal(r.ok, false);
+  assert.match(r.errors.join("\n"), /tags/);
+  assert.deepEqual(set.validate("provenance", fixture("provenance", "commit.json")).errors, []);
 });
 
 for (const kind of KINDS) {
