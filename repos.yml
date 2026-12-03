@@ -27,7 +27,7 @@ repos:
     package: laminate_constitutive_model
     python: ["3.11", "3.12", "3.13"]
     pypi: false
-    docs-site: false
+    docs-site: true
     scopes: [laminate, materials, failure]
 
   shell-fem:

@@ -71,6 +71,9 @@ of the standard it follows.
 
 ### Changed
 
+- `repos.yml`: laminate-constitutive-model has a docs site (`docs-site: true`), so
+  the sync links its issue chooser to the Pages site and the audit checks Pages
+  (laminate-constitutive-model#18) (#PR).
 - The owner is the only author of commits and pull requests (G-0015): the
   co-author footer and the session link in pull request bodies are gone, the
   synced `AGENTS.md` block gains rule 13, and the shared `pr-title` workflow
