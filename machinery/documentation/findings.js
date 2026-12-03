@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { graphify } from "@devloop/graph";
 
 export const DOMAIN = "documentation";
-export const VERSION = "0.4.0";
+export const VERSION = "0.5.0";
 
 const SEVERITY = Object.freeze({
   doc_stale: "low",
