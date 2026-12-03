@@ -17,6 +17,12 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- G-0018: where a convention exists, it owns the rules its detectors check and
+  the standard holds only the choices on top. `documentation.md` maps the U/R/V/D
+  manuals onto the convention's page types, and `architecture.md`'s depth limit
+  is a policy value for the layout detector, so the two no longer disagree (#25).
+- G-0019: the generator becomes the one way files reach a repository; the steps
+  for retiring the sync are in `ROADMAP.md` (#25).
 - `repo-types`: the four repository types (guideline, tool, database,
   orchestrator), what each may hold and depend on, the direction of dependencies
   and the contract at each boundary; profiles map to types. Decisions G-0016 and
