@@ -39,9 +39,9 @@ snapshot.
 
 ## Examples
 
-Numbered examples are executable documentation. CI runs every example script on
-each pull request (`examples` job). An example that needs private data or a
-system tool skips with a message.
+Numbered examples are executable documentation. `examples/run_all.py` runs every
+example script, and CI runs it on each pull request (`examples` job). An example
+that needs private data or a system tool skips with a message.
 
 ## Private data
 

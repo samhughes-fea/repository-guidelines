@@ -20,7 +20,7 @@ repos:
     tests:
       setup: pip install "shapely==2.2.0" # libgeos_c from the Shapely wheel
       install: pip install -c requirements/ci.txt -e ".[dev]"
-      coverage: implicit_geometry_kernel
+      core-install-skip: [implicit_geometry_kernel.plotting, implicit_geometry_kernel.catalogue.system_layout]
 
   laminate-constitutive-model:
     profile: python-package
@@ -69,4 +69,3 @@ repos:
       install: |
         pip install -r requirements/ci.txt -e .
         pip install -r requirements/sections.txt -r requirements/geometry.txt
-      pytest-args: tests

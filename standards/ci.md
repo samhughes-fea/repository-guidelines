@@ -11,8 +11,7 @@ result before pushing.
 | `label-sync.yml` | label files change on `main` | apply label files, delete strays | all | synced |
 | `release.yml` | push to `main`, manual | tag and release on a release commit ([releasing](releasing.md)) | python-package | synced |
 | `codeql.yml` | push, PR, weekly | code scanning | python-package | synced |
-| `pytest.yml` | push to `main`, every PR, nightly | the test suite on the Python matrix, in the fast lane on PRs (below) | python-package | synced |
-| `tests.yml` | push to `main`, every PR | lint, type check, build sdist and wheel, core install, examples, consumers | python-package | local |
+| `tests.yml` | push to `main`, every PR, nightly | lint, type check, tests on the Python matrix (fast lane on PRs, below), build and core install, examples | python-package | synced |
 | `docs.yml` | push to `main`, PRs | `sphinx-build -W`, link check, deploy to Pages from `main` | python-package with a docs site | local |
 | `tool-drift.yml` | weekly | lint and type check with the newest ruff and mypy, not blocking | python-package | local |
 | data checks | push, PR | catalogue schema and file checks | data-repo | local |
@@ -21,10 +20,25 @@ Synced workflows are thin callers: each runs the matching
 `reusable-<name>.yml` from the guidelines repository's `.github/workflows/`,
 pinned to a full commit SHA that the sync moves, and passes the repository's
 values ([repo-profile](repo-profile.md)) as inputs.
-They carry a header naming the standard's version; do not edit them in place. Local workflows hold the
-checks that differ by repository (examples, builds, consumers); they keep the job
-names below and follow the hygiene rules. The test suite's system packages and
-install commands are `tests` values in `repos.yml`, so the suite itself is shared.
+They carry a header naming the standard's version; do not edit them in place. Local workflows hold only
+checks one repository needs (`docs.yml`, `consumers`, `tool-drift.yml`) and follow
+the hygiene rules.
+
+## The standard checks
+
+`tests.yml` runs the same commands in every repository; only the environment
+differs, and that is the `tests` values in `repos.yml` ([repo-profile](repo-profile.md)).
+A repository meets these conventions so the commands work unchanged:
+
+| Job | Runs | The repository provides |
+|---|---|---|
+| `lint` | `pip install -r requirements/lint.txt`, `ruff check .`, `mypy` | `requirements/lint.txt` with ruff, mypy and whatever mypy needs to import; ruff and mypy settings in `pyproject.toml` |
+| `pytest` | `pytest -n auto`, in the lane below; coverage on the newest Python | a `dev` extra with the test dependencies; `testpaths` in `pyproject.toml` |
+| `core-install` | build sdist and wheel, `twine check`, install the wheel alone, import every module | runtime dependencies complete in `pyproject.toml` |
+| `examples` | `python examples/run_all.py` | that script, if the repository has examples ([testing](testing.md#examples)) |
+
+Every job installs the `system-packages` and runs `setup` first, so a dependency
+not on PyPI is installed the same way everywhere.
 
 ## Pull request fast lane
 
@@ -45,7 +59,6 @@ before a release can be cut.
   red `main`. Label a risky pull request `full-ci` to run everything before merge.
 - A `consumers` job runs each consumer's fast lane on pull requests and its full
   suite on `main`.
-- Coverage is measured on the newest Python version, in whichever lane runs.
 
 Why: in late 2026 a pull request waited 10 to 35 minutes, almost all of it in a
 few dozen long numerical tests; installs took under a minute.
@@ -54,9 +67,8 @@ few dozen long numerical tests; installs took under a minute.
 
 `main`'s ruleset requires these checks, by name: `conventional / conventional`
 (PR title; a called workflow's checks are named caller job / called job),
-`tests / result` from `pytest.yml` (one check, because the matrix differs between
-lanes), `core-install` and `examples` from `tests.yml`, and the docs
-`build` where there is a docs site. A repository adds its own (for example
+`tests / result` (every standard check; one name, because the matrix differs
+between lanes), and the docs `build` where there is a docs site. A repository adds its own (for example
 `consumers`) in its ruleset.
 
 ## Workflow hygiene

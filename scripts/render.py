@@ -150,13 +150,13 @@ def plan(repo: str, target: Path) -> Plan:
         "version_line": str(cfg.get("version-line", "")),
         "stable": "true" if cfg.get("stable") else "false",
         "workflows_sha": workflows_sha(),
-        # The shared test workflow's inputs (reusable-pytest.yml).
+        # The shared test workflow's inputs (reusable-tests.yml).
         "python": json.dumps(cfg.get("python", [])),
         "system_packages": " ".join(tests.get("system-packages", [])),
         "tests_setup": json.dumps(tests.get("setup", "")),
         "tests_install": json.dumps(tests.get("install", 'pip install -e ".[dev]"')),
-        "pytest_args": tests.get("pytest-args", ""),
-        "coverage": tests.get("coverage", ""),
+        "coverage": "false" if tests.get("coverage") is False else "true",
+        "core_install_skip": " ".join(tests.get("core-install-skip", [])),
     }
     files: dict[Path, str] = {}
 
