@@ -1,0 +1,130 @@
+# Repository types
+
+Every repository is one of four types. The type says what the repository is
+for, what it may hold, and what it may depend on. The profile in `repos.yml`
+([repo-profile](repo-profile.md)) says which synced files it gets; a type maps to
+one profile.
+
+| Type | Purpose | Profile | Examples |
+|---|---|---|---|
+| **guideline** | Holds a standard and the machinery that applies it | none (it is the source) | this repository |
+| **tool** | An installable library that does one job well | `python-package` | the repositories in [architecture](architecture.md#across-the-suite) |
+| **database** | Curated input data, with its schema | `data-repo` | a private data catalogue |
+| **orchestrator** | Runs an end-to-end pipeline for one application, built on tools and data | `python-package` | a private design pipeline |
+
+Write a repository's type at the top of its `SCOPE.md`, so a reader knows the
+rules below apply.
+
+## guideline
+
+**For:** the standards, decision records, shared workflows, synced templates and
+the sync that delivers them.
+
+- **May hold:** prose standards, `decisions/`, `reusable-*.yml` workflows, the
+  `sync/` templates, `repos.yml`, and tooling that checks or applies the standard.
+- **Must not hold:** any other repository's code, data or results; a private
+  name; anything one repository needs and no other does.
+- **Depends on:** nothing in the suite. It knows its consumers only through the
+  values in `repos.yml`.
+- A guideline repository that holds private guidance (writing style, for
+  example) is private and is not synced; it is linked from the repositories that
+  use it.
+
+## tool
+
+**For:** one subject (geometry, materials, a solver), as a library others import.
+
+- **May hold:** `src/<package>/`, its tests, examples, docs and benchmarks built
+  from public or synthetic inputs.
+- **Must not hold:** confidential data or anything derived from it; a study or
+  campaign script; code that names or special-cases a consumer
+  ([architecture](architecture.md#across-the-suite)).
+- **Depends on:** tools below it, by release tag; the guideline repository's
+  shared workflows and standard. Never on an orchestrator. `src/` never depends
+  on a database; tests and examples may read a database checkout and skip when
+  it is absent ([data-and-security](data-and-security.md#private-data)).
+
+## database
+
+**For:** input data that several consumers read, kept once, with its provenance.
+
+- **May hold:** data files, a versioned schema for them, a changelog, provenance
+  and data class for each entry, and checks that validate files against the
+  schema.
+- **Must not hold:** analysis or model code; results computed by a tool or
+  orchestrator; code a consumer must import to read it.
+- **Depends on:** nothing in the suite at run time. Its checks may use the
+  guideline repository's shared workflows.
+- Usually private; a private database is not listed in the public `repos.yml`
+  and writes its thin files by hand ([repo-profile](repo-profile.md)).
+
+## orchestrator
+
+**For:** an end-to-end pipeline for one application: from a parameter file to
+meshes, solver decks, loads, results and reports. It is an installable package
+with a command line, so it gets the same checks as a tool.
+
+- **May hold:** the pipeline and its command line, the input schema for its
+  parameter files, drivers for external programs (meshers, solvers), models
+  specific to its application (site conditions, design load cases), the glue
+  that maps database records onto tool inputs, and scripts that regenerate its
+  figures and reports.
+- **Must not hold:** a generic model or algorithm another repository could use
+  (geometry, laminate theory, a general solver): that belongs in a tool, and the
+  orchestrator imports it. A copy of a tool's code or of database files. A gap
+  found here is logged as an issue in the tool or database, not patched locally.
+- **Depends on:** tools, by release tag; databases, by tag or commit; external
+  programs, found by an environment variable and their version recorded; the
+  guideline repository. Nothing depends on an orchestrator.
+- Often private; then it follows the same rule as a private database for
+  `repos.yml`.
+
+## Dependency direction
+
+```
+          guideline           standard, shared workflows, templates
+              ^
+              |  (every repository: links, synced files, pinned workflows)
+              |
+  orchestrator --> tool --> tool below      code: by release tag
+        |            :
+        |            : tests and examples only, optional
+        v            v
+          database                          data: by tag or commit
+```
+
+- Arrows point from the repository that depends to the one depended on. No
+  arrow points into an orchestrator, and no arrow leaves a database or the
+  guideline repository.
+- Cycles are not allowed between types or within the tool layers
+  ([G-0010](../decisions/G-0010-suite-layering.md)).
+
+## Contracts at each boundary
+
+What crosses a boundary is fixed and versioned; nothing else does.
+
+| Boundary | What crosses | Pinned by | Who changes it |
+|---|---|---|---|
+| guideline -> any | links to the standard by full URL; synced thin files with the standard's version in a header; the shared `AGENTS.md` block | the sync's pull request in the consumer | the guideline repository; the consumer merges the sync PR |
+| guideline -> any | `reusable-*.yml` workflows, called with the consumer's `repos.yml` values as inputs | full commit SHA ([G-0013](../decisions/G-0013-pin-shared-workflows.md)) | the guideline repository, reviewed as a change to every consumer |
+| tool -> tool below | the lower tool's public API ([api-stability](api-stability.md)) | release tag ([releasing](releasing.md#pinning)) | the lower tool, deprecating before removing |
+| orchestrator -> tool | the tool's public API only; no private names (`_x`), no monkey-patching | release tag | the tool; the orchestrator moves its pin |
+| orchestrator -> external program | input decks and output files in the program's own format | the program's version, recorded with every result | the orchestrator |
+| orchestrator or tool tests -> database | data files in the database's documented format, validated by its schema | the database's tag or commit, recorded with every result | the database, bumping the schema version on a breaking change |
+
+Rules that follow:
+
+- **The database owns its format; the tool owns its API.** A tool takes plain
+  values or its own types and never reads a database layout. Mapping database
+  records onto tool inputs is the orchestrator's job (or a test fixture's).
+- **Results record their inputs.** An orchestrator writes, next to each result,
+  the tags of the tools, the tag or commit of each database and the version of
+  each external program it used.
+- **Private stays behind the boundary.** Data flows from a private database into
+  a private orchestrator, never into a public tool or guideline repository, its
+  CI or its logs ([data-and-security](data-and-security.md)).
+- **One release order.** Tools release bottom up; an orchestrator moves its pins
+  after the tools it uses are released.
+- **Generic code moves down.** When an orchestrator's model would serve another
+  repository, it moves into a tool (new or existing) and the orchestrator
+  imports it; until then it is logged as an issue in the orchestrator.

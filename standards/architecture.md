@@ -17,7 +17,9 @@
 
 ## Across the suite
 
-The repositories are layered too. Imports point down only:
+The tool repositories are layered too; how tools, databases, orchestrators and
+the guideline repository depend on each other is in
+[repo-types](repo-types.md#dependency-direction). Imports point down only:
 
 ```
 implicit-geometry-kernel          geometry
