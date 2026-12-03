@@ -11,6 +11,19 @@ here. Keep the two in step.
 - A repository's own tighter depth limit is a policy value (`layout.depth_max`).
 - `spec.md` and `INDEX.md` point to this changelog instead of naming a version.
 
+## 0.5.0
+
+Machinery only; the convention's text is unchanged.
+
+- The reusable `doc-audit` workflow files findings on one branch,
+  `devloop/doc-audit`. While a pull request from it is open, a run reports its
+  new findings and changes nothing, so a push to `main` no longer opens a second
+  pull request with the same findings or overwrites triage in progress.
+- It opens the pull request with an optional `token` secret instead of
+  `GITHUB_TOKEN`, which cannot open one under `standards/github-settings.md`.
+  Without the secret it pushes the branch and links it in the run summary.
+- It files findings from the default branch only; on any other ref it reports.
+
 ## 0.4.0
 
 Machinery only; the convention's text is unchanged.

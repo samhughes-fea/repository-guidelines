@@ -10,12 +10,15 @@ The tool repositories are public. Confidential inputs never enter them.
   public repository, including commit messages, issues and pull requests.
 - **Allowed:** figures and summary results of our own models for any blade, and
   headline facts (length, rated power) of published blades.
-- **Reference blades** live in their own private repository, which sets
-  the data classes (`open`, `restricted`, `nda`) and the rules for consumers.
-  A consumer reads them from a checkout outside version control:
-  `REFERENCE_BLADES_DIR`, or a `reference_blades/` folder listed in
+- **Private data** lives in a private database repository
+  ([repo-types](repo-types.md#database)), which sets its own data classes and
+  rules for consumers. A consumer reads it from a checkout outside version
+  control: `PRIVATE_DATA_DIR`, or a `private_data/` folder listed in
   `.gitignore`. `src/` never depends on it; tests and examples skip when it is
-  absent.
+  absent ([testing](testing.md#private-data)).
+- **Names are generic.** A public variable, marker, folder or fixture is named
+  for what it is (private data), never after the private data set or its
+  repository, because the name alone tells a reader what exists.
 - **Public CI never gets access** to the private data: no token, no deploy key.
   Tests that need it run locally or in private CI.
 - If private data is committed by mistake: stop, tell the maintainer, and do not

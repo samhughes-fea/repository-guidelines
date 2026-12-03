@@ -3,7 +3,9 @@ name: release
 # Tags each component version that is new on main, once its checks pass, so a
 # release needs no one at a terminal. A component releases when the version in
 # its package.json has no tag yet (contracts: framework/package.json ->
-# contracts-vX.Y.Z; see framework/VERSIONING.md). The doc domain released doc-v0.1.0
+# contracts-vX.Y.Z; see framework/VERSIONING.md). The standard releases when the
+# root CHANGELOG.md gains a dated heading: standard-vX.Y.Z goes on the commit
+# that dated it. The doc domain released doc-v0.1.0
 # from the heading of conventions/documentation/CHANGELOG.md, before it had a package. Before tagging it re-runs the
 # gates: the framework tests, the fourteen rule checks, the manifest check, and
 # for contracts, no breaking schema change since the previous contracts tag.
@@ -62,11 +64,18 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          while read -r tag previous dir; do
+          while read -r tag previous dir commit; do
             if [[ "$tag" == contracts-v* && "$previous" != "-" ]]; then
               node framework/src/cli.js check-compat --base "$previous"
             fi
-            git tag -a "$tag" "$SHA" -m "$tag ($dir)"
+            # A component tags this push; a standard version tags the commit
+            # that dated its changelog heading (the release commit).
+            target="$SHA"
+            if [[ "$commit" != "-" ]]; then
+              git merge-base --is-ancestor "$commit" "$SHA" || { echo "::error::$tag: $commit is not on main"; exit 1; }
+              target="$commit"
+            fi
+            git tag -a "$tag" "$target" -m "$tag ($dir)"
             git push origin "refs/tags/$tag"
-            echo "Tagged $tag at $SHA" >> "$GITHUB_STEP_SUMMARY"
+            echo "Tagged $tag at $target" >> "$GITHUB_STEP_SUMMARY"
           done < pending.txt
