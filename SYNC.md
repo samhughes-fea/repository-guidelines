@@ -5,13 +5,8 @@ This was the repository README before the framework rebuild described in
 [START_HERE.md](START_HERE.md); the sync keeps running alongside the framework until
 the generator (Phase 6) can take over its job.
 
-| Repository | Profile |
-|---|---|
-| implicit-geometry-kernel | python-package |
-| laminate-constitutive-model | python-package |
-| shell-fem | python-package |
-| anisotropic-section-model | python-package |
-| 1d-fem | python-package |
+The repositories it reaches, their profiles and their values are listed once,
+in [`repos.yml`](repos.yml).
 
 ## What is here
 

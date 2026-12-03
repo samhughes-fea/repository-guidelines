@@ -11,6 +11,7 @@ example) writes the same files by hand with its values filled in.
 # repos.yml (guidelines repository)
 implicit-geometry-kernel:
   profile: python-package          # python-package | data-repo
+  layer: 1                         # place in the suite; imports only lower layers
   package: implicit_geometry_kernel # import name; omit for data-repo
   version-line: "0.9"              # releases must match this prefix; omit for none
   stable: false                    # true only after the maintainer decides on 1.0.0

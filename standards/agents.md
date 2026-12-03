@@ -19,10 +19,14 @@ below it and are numbered on from the shared ones.
 
 ## Shared rules for every agent
 
+This list is copied, word for word, into the shared block of every repository's
+`AGENTS.md` by the sync; change it here.
+
 1. **Read before changing.** `AGENTS.md`, `SCOPE.md`, then the plan doc, if the
    repository has one (its `AGENTS.md` names it).
 2. **Work through pull requests.** `main` is protected. One concern per pull
-   request; a Conventional Commit title ([commits](commits.md)).
+   request; the title is a Conventional Commit ([commits](commits.md)) and
+   becomes the squash commit.
 3. **Keep the plan doc current.** Update its status in the same pull request as
    the work, so anyone can resume from the repository alone.
 4. **No private data.** Never commit confidential inputs; never name a private
@@ -30,15 +34,19 @@ below it and are numbered on from the shared ones.
 5. **Generic source.** `src/` and `tests/` never name or special-case a downstream
    project.
 6. **Deprecate before removing** ([api-stability](api-stability.md)).
-7. **Golden numbers move only on purpose**, with the reason in the changelog
-   ([testing](testing.md#golden-numbers)).
+7. **Golden numbers move only on purpose**, with the `golden-change` label and the
+   reason in the changelog ([testing](testing.md#golden-numbers)).
 8. **Never remove `needs-decision`.** Only the maintainer settles a decision.
    Record a lasting one in `docs/decisions/`.
 9. **Releases follow the workflow.** Agents prepare release pull requests; merging
    one is the release ([releasing](releasing.md)). Never push or move a tag.
-10. **Re-run only what failed.** After a failing check, re-run that check while
+10. **Label everything**: one type, its areas, any flag ([labels](labels.md)).
+11. **Example figures are committed** and embedded in the example README; commit a
+    regenerated PNG only when the example's subject changed
+    ([documentation](documentation.md#figures)).
+12. **Re-run only what failed.** After a failing check, re-run that check while
     fixing it; run everything again before asking for review.
-11. **Commit as the owner.** Set git's author to the repository owner and add no
+13. **Commit as the owner.** Set git's author to the repository owner and add no
     co-author trailer, session link or generated-by line
     ([commits](commits.md#authorship)).
 
