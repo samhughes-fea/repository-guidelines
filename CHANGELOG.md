@@ -17,6 +17,9 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `documentation`: the standard set of README badges, their order, sources and
+  when each applies; no vanity badges and no private sources. This repository's
+  README shows its own (#PR).
 - G-0018: where a convention exists, it owns the rules its detectors check and
   the standard holds only the choices on top. `documentation.md` maps the U/R/V/D
   manuals onto the convention's page types, and `architecture.md`'s depth limit

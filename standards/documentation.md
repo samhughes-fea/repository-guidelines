@@ -142,3 +142,35 @@ symptom gets a new one. An intended design change is not a bug.
 | `SECURITY.md`, `CODE_OF_CONDUCT.md` | Synced community files |
 | `docs/README.md` | Map of the docs tree |
 | `src/**/README.md` | Ten to thirty lines: purpose, key imports, links |
+
+### README badges
+
+One line of badges sits directly under the README's title, in this order. A
+badge shows a fact a reader would otherwise have to look up; it is not
+decoration. Each one links to the thing it reports.
+
+| Badge | Source | Links to | When |
+|---|---|---|---|
+| tests | `tests.yml` workflow badge on `main` | the workflow's runs | always |
+| coverage | the coverage service's badge for `main` | the coverage report | once the repository uploads coverage |
+| CodeQL | `codeql.yml` workflow badge on `main` | the workflow's runs | always |
+| docs | `docs.yml` workflow badge on `main` | the Pages site | with a docs site |
+| docs audit | `doc-audit.yml` workflow badge on `main` | the workflow's runs | once the docs audit is adopted |
+| release | shields.io `github/v/tag`, `sort=semver` | the releases page | always |
+| Python | shields.io `python/required-version-toml` on `pyproject.toml` | `pyproject.toml` | with a `pyproject.toml` |
+| licence | shields.io `github/license` | `LICENSE` | always |
+| Ruff | Ruff's own endpoint badge | Ruff | when Ruff lints the code |
+| DOI | the archive's DOI badge | the DOI | once a release is archived (Zenodo) |
+| PyPI | shields.io `pypi/v` | the PyPI page | only if the package publishes to PyPI |
+
+- Use dynamic badges, never a hand-written version, Python range or licence
+  name: they go stale.
+- A repository that tags more than one package filters the release badge to
+  its own tag prefix (`filter=standard-v*`).
+- A badge whose source does not exist yet (no coverage upload, no archive) is
+  left out until it does, not shown broken.
+- No vanity badges: stars, forks, downloads, last commit, "made with".
+- A badge never names, links to or reads from a private repository; a public
+  README shows only public sources.
+- A private repository uses the same set, minus badges its services cannot
+  read (shields.io and Pages cannot see a private repository).

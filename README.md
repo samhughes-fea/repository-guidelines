@@ -1,5 +1,10 @@
 # repository-guidelines
 
+[![ci](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/ci.yml)
+[![checks](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/checks.yml)
+[![self-check](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/self-check.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/self-check.yml)
+[![standard](https://img.shields.io/github/v/tag/samhughes-fea/repository-guidelines?filter=standard-v*&label=standard&sort=semver)](CHANGELOG.md)
+
 This repository makes engineering judgement executable, versioned and measurable: it
 defines convention domains (each an instrument for one dimension of code health), the
 contracts every finding and policy must satisfy, the machinery that detects and audits
