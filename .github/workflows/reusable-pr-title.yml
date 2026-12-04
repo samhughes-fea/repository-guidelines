@@ -4,7 +4,9 @@ name: reusable-pr-title
 # commit on main, so it must be a Conventional Commit (standards/commits.md).
 # Allowed scopes are the caller's `scopes` plus the shared ones. The
 # `authorship` job refuses attribution to anyone but the owner in the PR body
-# and the branch's commits (standards/commits.md#authorship).
+# and the branch's commits (standards/commits.md#authorship). The `labels` job
+# asks for exactly one type label (standards/labels.md); the caller runs on
+# `labeled` and `unlabeled` too, so adding the label clears it.
 on:
   workflow_call:
     inputs:
@@ -86,3 +88,20 @@ jobs:
             page=$((page + 1))
           done
           exit "$status"
+
+  labels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check for one type label
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          # The type labels of shared/labels.base.yml; tests keep the two lists equal.
+          types='["bug", "enhancement", "documentation", "maintenance", "dependencies"]'
+          found=$(jq -c --argjson t "$types" '[.[] | select(. as $l | $t | index($l))]' <<<"$LABELS")
+          if [ "$(jq length <<<"$found")" -ne 1 ]; then
+            echo "::error::A pull request carries exactly one type label: bug, enhancement, documentation, maintenance or dependencies (it has $found). Add it, then this check re-runs (standards/labels.md)."
+            exit 1
+          fi
+          echo "Type label: $(jq -r '.[0]' <<<"$found")"

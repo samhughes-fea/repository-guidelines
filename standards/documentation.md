@@ -41,6 +41,61 @@ The manuals hold its page types like this:
 A repository that runs the audit sets `scope.docs_root: docs` in its
 `.docs-policy.yml`.
 
+## Navigation
+
+A reader arrives with a task, not a manual key. Every site gives them a way in:
+
+- **Start here.** The landing page offers two to four reading paths for the
+  package's main tasks (for example, a first model, a full workflow, choosing a
+  method, checking a result), each a short ordered list of U, R and V pages. The
+  cards for the four manuals follow.
+- **Choosers.** Where the package offers alternatives for one job (element types,
+  solvers, theories, criteria), one U page compares them in a table: what each is,
+  when to use it, its known weaknesses, and links to its R and V pages and its API
+  entry. Choosing should not need the derivations.
+- **Links both ways.** Each R document links to the V document that checks it and
+  to the API entries that implement it; each V document links back to its R
+  document; a docstring may cite its R document by key, [R3]. A reader can move
+  from theory to evidence to code in one click each way.
+- **Example gallery.** The examples index is a grid of cards, grouped by topic,
+  each with the example's committed figure, a one-line finding and a link. The
+  example READMEs stay the source; the gallery links to them.
+- **Notation and glossary.** R0 lists every symbol and also expands every
+  abbreviation the manuals use, so a reader can look up a term without searching.
+- **Kinds in the API reference.** Each object in the API reference carries a
+  coloured label naming its kind, in its signature and in the page's contents list,
+  so a long page can be scanned by kind:
+
+  | Label | Object |
+  |---|---|
+  | `mod` | a module (its heading) |
+  | `class` | a class |
+  | `abc` | an abstract base class or interface, to subclass rather than call |
+  | `dataclass` | a plain record of values, such as a result container |
+  | `enum` | an enumeration |
+  | `exc` | an exception class |
+  | `alias` | the same object under a second public name |
+  | `meth` | a method |
+  | `cmeth`, `smeth` | a class method (often an alternate constructor) or a static method |
+  | `func` | a module-level function |
+  | `prop` | a computed property |
+  | `attr` | a stored attribute |
+  | `data`, `const` | a module-level value; `const` for an upper-case constant |
+  | `deprecated` | a deprecated name, whatever its kind, with the version it goes ([api-stability](api-stability.md)) |
+
+  The kind is read from the object itself when the site is built (its type, its
+  base classes, whether it is abstract, a dataclass, an enum, a classmethod, or
+  marked deprecated), never written by hand, so a label cannot go stale. The labels
+  are styling: the reference reads the same without them.
+
+- **Sequence.** Pages within a manual are ordered by key, so the theme's
+  previous and next links read the manual in order, and each page links to its
+  source for editing.
+
+Why: a reader who cannot find the page leaves with the wrong answer or none, and
+the same layout in every repository lets them carry what they learnt from one site
+to the next.
+
 ## R documents
 
 Every R document has eight parts, in order: problem; definitions and assumptions;
@@ -137,6 +192,7 @@ symptom gets a new one. An intended design change is not a bug.
 | File | Role |
 |---|---|
 | `README.md` | What the package is, install, a minimal example, a figure, links to the manual |
+| `LICENSE` | MIT, `Copyright (c) <year> Sam Hughes`; every repository, public or private, of every type |
 | `CHANGELOG.md` | [versioning](versioning.md#changelog) |
 | `CITATION.cff` | How to cite; version and date updated at each release |
 | `SECURITY.md`, `CODE_OF_CONDUCT.md` | Synced community files |

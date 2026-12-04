@@ -1,8 +1,11 @@
 name: reusable-label-sync
 
 # Called by each repository's label-sync.yml. Applies the shared labels
-# (shared/labels.base.yml in the guidelines repository) and the caller's own
-# .github/labels.yml. Labels in neither file are deleted (standards/labels.md).
+# (shared/labels.base.yml in the guidelines repository), one `area: <scope>`
+# label per scope in `areas`, and the repository's own labels in `labels`.
+# Labels in none of them are deleted (standards/labels.md). The repository's
+# values come from repos.yml, rendered into the caller by the sync; a repository
+# not listed there writes them into its caller by hand.
 on:
   workflow_call:
     inputs:
@@ -11,6 +14,15 @@ on:
         required: false
         type: string
         default: main
+      areas:
+        description: 'The repository''s scopes as a JSON object, scope to description: {"sdf": "Signed distance fields (sdf/)"}'
+        required: true
+        type: string
+      labels:
+        description: 'The repository''s own labels as a JSON list of {name, color, description}; never a shared label'
+        required: false
+        type: string
+        default: "[]"
 
 permissions:
   issues: write
@@ -22,19 +34,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: .github/labels.yml
-          sparse-checkout-cone-mode: false
-      - uses: actions/checkout@v7
-        with:
           repository: samhughes-fea/repository-guidelines
           ref: ${{ inputs.guidelines-ref }}
           path: .guidelines
-          sparse-checkout: shared/labels.base.yml
+          sparse-checkout: |
+            shared/labels.base.yml
+            shared/repo_labels.py
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - name: Write the repository's labels
+        env:
+          AREAS: ${{ inputs.areas }}
+          LABELS: ${{ inputs.labels }}
+        run: python3 .guidelines/shared/repo_labels.py .guidelines/shared/labels.base.yml > .repo-labels.yml
       - uses: EndBug/label-sync@52074158190acb45f3077f9099fea818aa43f97a # v2.3.3
         with:
           config-file: |
             .guidelines/shared/labels.base.yml
-            .github/labels.yml
+            .repo-labels.yml
           delete-other-labels: true

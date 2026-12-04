@@ -4,6 +4,10 @@
 
 <!-- One paragraph: what this changes and why. Link the phase or decision. -->
 
+## Labels
+
+One type (a check asks for it) and the areas it touches ([labels](../standards/labels.md)).
+
 ## Checks
 
 - [ ] `npm ci && npm test --workspaces`
