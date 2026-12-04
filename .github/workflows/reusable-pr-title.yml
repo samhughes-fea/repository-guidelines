@@ -3,8 +3,11 @@ name: reusable-pr-title
 # Called by each repository's pr-title.yml. The PR title becomes the squash
 # commit on main, so it must be a Conventional Commit (standards/commits.md).
 # Allowed scopes are the caller's `scopes` plus the shared ones. The
-# `authorship` job refuses attribution to anyone but the owner in the PR body
-# and the branch's commits (standards/commits.md#authorship). The `labels` job
+# `strip-attribution` job first removes the lines that agent tooling adds to a PR
+# body on its own (G-0023); then the `authorship` job, which reads the body
+# afresh, refuses attribution to anyone but the owner in the PR body and the
+# branch's commits (standards/commits.md#authorship). The caller grants
+# `pull-requests: write` for the strip; every other job reads only. The `labels` job
 # asks for exactly one type label (standards/labels.md); the caller runs on
 # `labeled` and `unlabeled` too, so adding the label clears it.
 on:
@@ -55,7 +58,74 @@ jobs:
           subjectPattern: ^(?![A-Z]).+$
           subjectPatternError: "Start the summary with a lower-case letter (the subject was \"{subject}\")."
 
+  strip-attribution:
+    # Removes only whole lines that agent tooling adds by itself: the
+    # attribution comment and "Requested by" line at the top, the "Generated
+    # by/with Claude Code" footer with its rule and session link at the end. Any
+    # other attribution is left for the authorship job to fail on. An edit made
+    # with GITHUB_TOKEN starts no new run, so the strip cannot loop; the tooling
+    # re-adds its lines when it edits a PR, and that `edited` event strips them
+    # again. A token that cannot write (a fork's PR) only warns.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Read the body
+        run: gh api "repos/$REPO/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/body.md"
+      - name: Remove the added lines
+        shell: python3 {0}
+        run: |
+          import os, re
+          FIXED = [
+              r"<!-- claude-projects-attribution: .* -->",
+              r"_Requested by .+ · \[project thread\]\(https://claude\.ai/code/project/\S+\)_",
+              r"(?:🤖 )?_?Generated (?:by|with) \[Claude Code\]\(https://claude\.(?:ai|com)/[^)\s]*\)_?",
+              r"https://claude\.ai/code/session_\w+",
+          ]
+          added = re.compile("|".join(f"(?:{p})" for p in FIXED))
+          tmp = os.environ["RUNNER_TEMP"]
+          with open(f"{tmp}/body.md", encoding="utf-8", newline="") as f:
+              body = f.read()
+          if body.endswith("\n"):
+              body = body[:-1]  # gh --jq ends its output with a newline
+          eol = "\r\n" if "\r\n" in body else "\n"
+          lines = body.split(eol)
+          gone = [i for i, line in enumerate(lines) if added.fullmatch(line.strip())]
+          kept = [line for i, line in enumerate(lines) if i not in gone]
+          if gone:
+              # The blank lines around what went, and the footer's rule when a
+              # removed line followed it.
+              while kept and not kept[-1].strip():
+                  kept.pop()
+              if kept and kept[-1].strip() == "---":
+                  rule = len(lines) - 1 - lines[::-1].index(kept[-1])
+                  if any(i > rule for i in gone):
+                      kept.pop()
+                      while kept and not kept[-1].strip():
+                          kept.pop()
+              while kept and not kept[0].strip():
+                  kept.pop(0)
+          clean = eol.join(kept)
+          with open(f"{tmp}/clean.md", "w", encoding="utf-8", newline="") as f:
+              f.write(clean)
+          print(f"Removed {len(gone)} added line(s).")
+      - name: Save the body
+        run: |
+          if [ "$(cat "$RUNNER_TEMP/body.md")" = "$(cat "$RUNNER_TEMP/clean.md")" ]; then
+            echo "Nothing to remove."
+          elif ! gh api -X PATCH "repos/$REPO/pulls/$PR" -F "body=@$RUNNER_TEMP/clean.md" --silent; then
+            echo "::warning::Could not edit the pull request body; remove the added lines by hand."
+          fi
+
   authorship:
+    # Runs after the strip, whatever its result, and reads the body it left.
+    needs: strip-attribution
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -64,8 +134,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-          BODY: ${{ github.event.pull_request.body }}
         run: |
+          BODY=$(gh api "repos/$REPO/pulls/$PR" --jq '.body // ""')
           # Trailers, badges, session links and agent identities that name an
           # author other than the owner. Matched case-insensitively.
           pattern='^(co-authored-by|claude-session|assisted-by|generated-by):|generated (with|by) \[?claude|claude\.(ai|com)/code|noreply@anthropic\.com|claude-projects-attribution'
