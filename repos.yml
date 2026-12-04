@@ -19,7 +19,12 @@ repos:
     pypi: false
     docs-site: true
     plan-doc: docs/internal/REFACTOR_PLAN.md
-    scopes: [sdf, section, blade, structure, mesh]
+    scopes: # commit scopes and area labels
+      sdf: Signed distance fields and CSG (sdf/)
+      section: One cross-section (section/, catalogue/)
+      blade: Lofted blade, cuts, shell graph, windIO (blade/)
+      structure: Spanwise members and schemes (structure/)
+      mesh: Shell mesh, tables and health (mesh/)
     tests:
       setup: pip install "shapely==2.2.0" # libgeos_c from the Shapely wheel
       install: pip install -c requirements/ci.txt -e ".[dev]"
@@ -32,7 +37,10 @@ repos:
     python: ["3.11", "3.12", "3.13"]
     pypi: false
     docs-site: true
-    scopes: [laminate, materials, failure]
+    scopes:
+      laminate: Plies, laminates, ABD and the kinematic theories
+      materials: Material cards, library, temperature and hygrothermal properties
+      failure: Failure criteria, registry and array exposures
 
   shell-fem:
     profile: python-package
@@ -40,8 +48,13 @@ repos:
     package: shell_fem
     python: ["3.11", "3.12"]
     pypi: false
-    docs-site: false
-    scopes: [pre-processing, processing, post-processing, simulation-runner, verification]
+    docs-site: true
+    scopes:
+      pre-processing: Model building, meshing, blade builder (pre_processing/)
+      processing: Elements, assembly and solvers (processing/)
+      post-processing: Stress recovery, failure and results (post_processing/)
+      simulation-runner: Analysis drivers and stage log (simulation_runner/)
+      verification: Benchmarks and verification cases (verification/)
     tests:
       system-packages: [calculix-ccx, libglu1-mesa, libgeos-dev]
       setup: |
@@ -54,8 +67,11 @@ repos:
     package: anisotropic_section_model
     python: ["3.11", "3.12"]
     pypi: false
-    docs-site: false
-    scopes: [solid, thin-walled, benchmarks]
+    docs-site: true
+    scopes:
+      solid: 2D finite-element section analysis (solid/)
+      thin-walled: Thin-walled and closed-form section models (thin_walled/)
+      benchmarks: Published and cross-code section benchmarks (benchmarks/)
     tests:
       system-packages: [libgeos-dev]
       setup: |
@@ -69,8 +85,15 @@ repos:
     package: onedfem
     python: ["3.11", "3.12"]
     pypi: false
-    docs-site: false
-    scopes: [interfaces, pre-processing, processing, post-processing, simulation-runner, orchestrator, sections]
+    docs-site: true
+    scopes:
+      interfaces: Public interfaces and protocols (interfaces/)
+      pre-processing: Job input parsing and model building (pre_processing/)
+      processing: Elements, assembly and solvers (processing/)
+      post-processing: Results, stress recovery and ply checks (post_processing/)
+      simulation-runner: Analysis runners (simulation_runner/)
+      orchestrator: Workflow orchestration of jobs (workflow_orchestrator/)
+      sections: The section provider protocol (sections.py)
     tests:
       system-packages: [libgeos-dev]
       install: |

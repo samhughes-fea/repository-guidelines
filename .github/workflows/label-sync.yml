@@ -1,0 +1,39 @@
+name: label-sync
+
+# This repository keeps the labels it sets for every repository
+# (standards/labels.md): the shared ones, an `area:` label per scope of its own
+# pr-title.yml (tests check the two lists match), and no others. It runs when
+# the shared labels or this file change, and weekly to remove labels made by hand.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/label-sync.yml", "shared/labels.base.yml", "shared/repo_labels.py"]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  sync:
+    uses: ./.github/workflows/reusable-label-sync.yml
+    with:
+      guidelines-ref: ${{ github.sha }}
+      areas: |
+        {
+          "standards": "The rule pages (standards/)",
+          "sync": "Files synced into the repositories and their values (sync/, repos.yml)",
+          "decisions": "Decision records (decisions/)",
+          "scripts": "The sync, audit and check scripts (scripts/)",
+          "audit": "The weekly repository settings audit",
+          "charter": "The charter, roadmap and backlog",
+          "contracts": "The framework's contracts and rule checks (framework/)",
+          "manifest": "Release manifests of the framework's parts (manifest/)",
+          "graph": "The code graph (machinery/graph/)",
+          "documentation": "The documentation convention and its detectors",
+          "naming": "Naming rules and their checks",
+          "layout": "Layout rules and their checks",
+          "generator": "The generator that delivers files to repositories (generator/)",
+          "adopters": "Templates and notes for adopting repositories (adopters/)"
+        }

@@ -19,7 +19,10 @@ implicit-geometry-kernel:
   pypi: false                      # the repository's release.yml adds a publish job
   docs-site: true                  # build and deploy GitHub Pages
   plan-doc: docs/internal/REFACTOR_PLAN.md  # updated in every PR; omit if none
-  scopes: [sdf, section, blade]    # Conventional Commit scopes = area labels
+  scopes:                          # Conventional Commit scopes = area labels
+    sdf: Signed distance fields and CSG (sdf/)   # the area label's description
+    section: One cross-section (section/)
+  labels: []                       # the repository's own labels, rare; never a shared one
   tests:                           # environment of the shared tests.yml; all optional
     system-packages: [libgeos-dev] # apt packages
     setup: pip install "shapely==2.2.0"  # dependencies not on PyPI, before every install
@@ -38,11 +41,11 @@ implicit-geometry-kernel:
 | `.github/dependabot.yml` | GitHub reads it only from the repository | the sync |
 | `CODE_OF_CONDUCT.md`, `SECURITY.md` | community files GitHub shows from the repository | the sync (`SECURITY.md`: its shared block) |
 | `AGENTS.md` | the entry point for agents ([agents](agents.md)); a short shared block linking these standards, then the repository's own rules | the sync (shared block only) |
-| `.github/labels.yml`, `SCOPE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/decisions/`, workflows for checks only it needs | the repository's own | the repository |
+| `SCOPE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/decisions/`, workflows for checks only it needs | the repository's own | the repository |
 
 A repository does not carry copies of these standards, a `.github/repo.yml` or
-the shared labels file; the sync deletes them where an earlier version wrote
-them.
+a label file; the sync deletes them where an earlier version had them. Its
+labels are its values here ([labels](labels.md)).
 
 ## Profiles
 
@@ -57,10 +60,11 @@ The guideline repository has no profile: it is the source of the sync.
 
 ## Rules
 
-- `scopes` lists the areas a change can touch. Each scope has an `area: <scope>`
-  label in the repository's `.github/labels.yml`, and the PR title check accepts
-  only these scopes plus the shared ones (`release`, `deps`, `ci`, `docs-site`,
-  `examples`).
+- `scopes` lists the areas a change can touch, each with a one-line description.
+  Each scope becomes an `area: <scope>` label with that description, and the PR
+  title check accepts only these scopes plus the shared ones (`release`, `deps`,
+  `ci`, `docs-site`, `examples`); a new area is one new line here
+  ([labels](labels.md)).
 - `version-line` is the rule from [versioning](versioning.md); `release.yml`
   refuses a version outside it.
 - A value changes in a pull request to `repos.yml`; the sync then opens the
