@@ -10,7 +10,7 @@ templates in `adopters/` it renders. Each line ends with its pull request.
   reusable workflow's `token`, so the audit opens its findings pull request while
   "Allow GitHub Actions to create and approve pull requests" stays off
   (standards/github-settings.md). Without the secret, doc-v0.5.0 and later push the
-  `devloop/doc-audit` branch and link it, and the run passes (#PR).
+  `devloop/doc-audit` branch and link it, and the run passes (#41).
 
 ## 0.1.1
 
