@@ -11,7 +11,7 @@ templates in `adopters/` it renders. Each line ends with its pull request.
   tag can move (CodeQL's "unpinned tag" alert). The generator resolves the commit
   from the tag (new answer `doc_sha`; Copier users set it by hand), and
   `check-compat` accepts the commit when it is the tag's, or the tag itself as
-  0.1.2 and earlier wrote it (#PR).
+  0.1.2 and earlier wrote it (#43).
 
 ## 0.1.2
 
