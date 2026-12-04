@@ -1,6 +1,6 @@
 name: Gap in a lower package
 description: Something a consumer has to compute, convert or refuse on top of this package
-labels: [enhancement]
+labels: [enhancement, consumer-gap]
 body:
   - type: textarea
     id: gap

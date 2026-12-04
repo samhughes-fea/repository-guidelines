@@ -6,7 +6,7 @@ Closes #
 
 ## Labels
 
-One type, one or more areas, and any flag that applies (`deprecation`, `breaking`, `golden-change`, `full-ci`, `release`).
+One type (a check asks for it), the areas the change touches, and any flag that applies ([labels](@@guide_url@@/labels.md)).
 
 ## Checks
 
