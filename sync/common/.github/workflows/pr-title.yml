@@ -1,9 +1,10 @@
 name: pr-title
 
-# The PR title must be a Conventional Commit; the check itself is shared.
+# The PR title must be a Conventional Commit, the owner the only author, and the
+# PR carries one type label; the checks themselves are shared.
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read

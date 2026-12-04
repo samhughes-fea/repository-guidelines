@@ -38,6 +38,9 @@ repository**; the rules for tool repositories are in [standards/](standards/READ
   is `standards`, and a framework change names its part (`contracts`, `graph`,
   `documentation`, `generator`, ...).
 - Pull requests are squash-merged on their title.
+- Label every pull request with one type and its areas, as in the tool
+  repositories ([labels](standards/labels.md)); this repository's areas are its
+  scopes, listed with descriptions in [`label-sync.yml`](.github/workflows/label-sync.yml).
 - The only author is the owner, `@samhughes-fea`: commit as that identity, with
   no co-author trailers, session links or generated-by lines
   ([authorship](standards/commits.md#authorship)).

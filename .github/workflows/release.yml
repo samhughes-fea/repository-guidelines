@@ -64,6 +64,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          failed=0
           while read -r tag previous dir commit; do
             if [[ "$tag" == contracts-v* && "$previous" != "-" ]]; then
               node framework/src/cli.js check-compat --base "$previous"
@@ -72,10 +73,26 @@ jobs:
             # that dated its changelog heading (the release commit).
             target="$SHA"
             if [[ "$commit" != "-" ]]; then
-              git merge-base --is-ancestor "$commit" "$SHA" || { echo "::error::$tag: $commit is not on main"; exit 1; }
+              git merge-base --is-ancestor "$commit" "$SHA" || { echo "::error::$tag: $commit is not on main"; failed=1; continue; }
               target="$commit"
+              # GitHub refuses a GITHUB_TOKEN push of a ref whose workflow files
+              # differ from main's (it needs the `workflows` permission, which
+              # GITHUB_TOKEN cannot have). A standard version dated in an earlier
+              # push whose workflows have changed since is tagged by the
+              # maintainer instead; the run says how and does not fail.
+              if ! git diff --quiet "$commit" "$SHA" -- .github/workflows; then
+                echo "::warning::$tag: .github/workflows changed since $commit, so this token cannot push the tag. Tag it by hand: git tag -a $tag $commit -m '$tag ($dir)' && git push origin $tag"
+                echo "Not tagged: $tag at $commit (workflows changed since; tag it by hand)" >> "$GITHUB_STEP_SUMMARY"
+                continue
+              fi
             fi
             git tag -a "$tag" "$target" -m "$tag ($dir)"
-            git push origin "refs/tags/$tag"
-            echo "Tagged $tag at $target" >> "$GITHUB_STEP_SUMMARY"
+            if git push origin "refs/tags/$tag"; then
+              echo "Tagged $tag at $target" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::$tag: the push was refused"
+              failed=1
+            fi
           done < pending.txt
+          # One refused tag does not stop the others; the run still fails.
+          exit "$failed"

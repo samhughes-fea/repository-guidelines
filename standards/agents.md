@@ -40,7 +40,8 @@ This list is copied, word for word, into the shared block of every repository's
    Record a lasting one in `docs/decisions/`.
 9. **Releases follow the workflow.** Agents prepare release pull requests; merging
    one is the release ([releasing](releasing.md)). Never push or move a tag.
-10. **Label everything**: one type, its areas, any flag ([labels](labels.md)).
+10. **Label everything**: one type, its areas, any flag, using only labels
+    that exist; never create one ([labels](labels.md)).
 11. **Example figures are committed** and embedded in the example README; commit a
     regenerated PNG only when the example's subject changed
     ([documentation](documentation.md#figures)).

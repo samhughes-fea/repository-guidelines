@@ -20,7 +20,7 @@ say why.
 | [workflow](workflow.md) | Issue, branch, pull request, squash commit, release |
 | [commits](commits.md) | Conventional Commits, types, scopes, breaking changes |
 | [pull-requests](pull-requests.md) | Title, body, checks, review, merging |
-| [labels](labels.md) | Type, area and flag labels; label sync |
+| [labels](labels.md) | Type, area and flag labels, from one source; label sync and the type-label check |
 | [releasing](releasing.md) | Release pull request, tags, GitHub releases, PyPI, pinning |
 | [versioning](versioning.md) | Version lines, pre-1.0, the changelog |
 | [ci](ci.md) | Required checks, workflow hygiene, Dependabot, security scanning |
