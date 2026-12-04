@@ -52,7 +52,7 @@ function sourceWithRelease() {
   git(src, "config", "user.name", "test");
   git(src, "add", "-A");
   git(src, "commit", "-q", "-m", "release");
-  for (const t of ["contracts-v0.1.0", "graph-v0.1.0", "doc-v0.3.0"]) git(src, "tag", t);
+  for (const t of ["contracts-v0.1.0", "graph-v0.1.0", "doc-v0.2.0", "doc-v0.3.0"]) git(src, "tag", t);
   return src;
 }
 
@@ -135,8 +135,13 @@ test("sync-manifest pins a released release and the workflow follows its doc tag
   const policy = parse(readFileSync(join(dir, ".docs-policy.yml"), "utf8"));
   assert.equal(policy.manifest, "2027-q1");
   const wf = readFileSync(join(dir, ".github/workflows/doc-audit.yml"), "utf8");
-  assert.match(wf, /doc-audit\.yml@doc-v0\.3\.0/);
-  assert.match(wf, /ref: doc-v0\.3\.0/);
+  // Pinned to the tag's commit, with the tag beside it.
+  const sha = git(src, "rev-parse", "doc-v0.3.0^{commit}");
+  assert.match(wf, new RegExp(`doc-audit\\.yml@${sha} # doc-v0\\.3\\.0`));
+  assert.match(wf, new RegExp(`ref: ${sha} # doc-v0\\.3\\.0`));
+  assert.deepEqual(checkCompat(dir, { source: src }), []);
+  // The token that opens the findings pull request is passed through untouched.
+  assert.match(wf, /\n    secrets:\n      token: \$\{\{ secrets\.DOC_AUDIT_TOKEN \}\}/);
   const draft = join(src, "manifest", "releases", "2099-q1.json");
   writeFileSync(draft, JSON.stringify({ ...JSON.parse(readFileSync(join(src, "manifest", "releases", "2027-q1.json"), "utf8")), name: "2099-q1", status: "draft" }));
   assert.throws(() => syncManifest(dir, "2099-q1", { source: src }), /draft; pin a released one/);
@@ -147,9 +152,17 @@ test("check-compat flags a workflow pinned off the manifest", () => {
   const src = sourceWithRelease();
   generate(dir, { answers: { project_name: "ledger" }, apply: true, source: src });
   const wf = join(dir, ".github/workflows/doc-audit.yml");
-  writeFileSync(wf, readFileSync(wf, "utf8").replace("doc-audit.yml@doc-v0.3.0", "doc-audit.yml@main"));
-  const p = checkCompat(dir, { source: src });
+  const text = readFileSync(wf, "utf8");
+  writeFileSync(wf, text.replace(/doc-audit\.yml@\S+ # doc-v0\.3\.0/, "doc-audit.yml@main"));
+  let p = checkCompat(dir, { source: src });
   assert.ok(p.some((x) => /calls doc-audit at main; manifest 2027-q1 pins doc-v0\.3\.0/.test(x)), p.join("\n"));
+  // A commit that is not the tag's, even with the right tag beside it.
+  writeFileSync(wf, text.replace(/doc-audit\.yml@\S+ #/, `doc-audit.yml@${"0".repeat(40)} #`));
+  p = checkCompat(dir, { source: src });
+  assert.ok(p.some((x) => /calls doc-audit at 0{40}, which is not the commit of doc-v0\.3\.0/.test(x)), p.join("\n"));
+  // The tag itself, as generator 0.1.2 and earlier wrote it, still passes.
+  writeFileSync(wf, text.replace(/@\S+ # doc-v0\.3\.0/, "@doc-v0.3.0").replace(/ref: \S+ # doc-v0\.3\.0/, "ref: doc-v0.3.0"));
+  assert.deepEqual(checkCompat(dir, { source: src }), []);
 });
 
 test("success test: adopt by tag, run the doc audit on the worked example, open a PR with a schema-valid finding", () => {
@@ -162,7 +175,7 @@ test("success test: adopt by tag, run the doc audit on the worked example, open 
   // 2. It adopts doc-v0.3.0 by tag through a released manifest.
   assert.deepEqual(checkCompat(dir, { source: src }), []);
   const wf = readFileSync(join(dir, ".github/workflows/doc-audit.yml"), "utf8");
-  assert.match(wf, /uses: samhughes-fea\/repository-guidelines\/\.github\/workflows\/doc-audit\.yml@doc-v0\.3\.0/);
+  assert.match(wf, /uses: samhughes-fea\/repository-guidelines\/\.github\/workflows\/doc-audit\.yml@[0-9a-f]{40} # doc-v0\.3\.0/);
   // 3. Run what the reusable doc-audit workflow runs: detect into the store.
   const doc = join(DEFAULT_SOURCE, "machinery", "documentation", "bin", "cli.js");
   const out = JSON.parse(execFileSync("node", [doc, "detect", dir, "--policy", join(dir, ".docs-policy.yml"), "--store", join(dir, ".docs-findings")], { encoding: "utf8" }));

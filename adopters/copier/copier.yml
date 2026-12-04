@@ -36,6 +36,12 @@ doc_ref:
   type: str
   help: The doc-v* tag the workflow runs; sync-manifest sets it from the release.
   default: doc-v0.3.0
+doc_sha:
+  type: str
+  help: >-
+    The commit doc_ref points at. The workflow is pinned to it, because a tag can
+    move; the generator resolves it from the tag, so set it by hand only with Copier.
+  default: 4c751425e64c7ecf0f65fdbcb1306b81a3f69550
 modules:
   type: str
   help: The source root to audit.

@@ -12,8 +12,10 @@ Writes, relative to the target:
 - the block of each file under sync/blocks/ between the guidelines markers of
   the target file (the file is created with only the block if it is missing).
 
-It deletes the paths in RETIRED: files earlier versions of the standard copied
-into the repositories and that now live only in the guidelines repository.
+It deletes the paths in RETIRED: files earlier versions of the standard had
+the repositories carry and whose content now lives in the guidelines
+repository (the standard's pages, the shared labels; a repository's own label
+file, whose values are now in repos.yml).
 
 --check writes nothing and exits 1 when the target differs (a list of paths is
 printed; a deleted path is printed with a leading "-").
@@ -37,12 +39,13 @@ SYNC = ROOT / "sync"
 # The standards are read in the guidelines repository; tool repositories link here.
 GUIDE_URL = "https://github.com/{owner}/repository-guidelines/blob/main/standards"
 
-# Paths earlier versions of the standard wrote into each repository. A file or
+# Paths earlier versions of the standard had each repository carry. A file or
 # directory here is deleted from the target.
 RETIRED = (
     Path("docs/conventions/standard"),
     Path(".github/repo.yml"),
     Path(".github/labels.base.yml"),
+    Path(".github/labels.yml"),
 )
 
 BLOCK_RE = re.compile(
@@ -108,6 +111,25 @@ def shared_rules() -> str:
 
 def shared_checklist() -> str:
     return standard_section("pull-requests.md", "## Checklist (shared part of the template)", re.compile(r"- \[ \] "))
+
+
+def scopes(cfg: dict) -> dict[str, str]:
+    """The repository's scopes, each with its area label's description. A
+    scope is a commit scope and an `area:` label (standards/labels.md)."""
+    value = cfg.get("scopes") or {}
+    if not isinstance(value, dict):
+        raise SystemExit("repos.yml: scopes is a mapping of scope to description")
+    return value
+
+
+def json_block(value: object, indent: int = 8) -> str:
+    """`value` as JSON in a YAML literal block, one entry per line, for a
+    workflow input placed at `indent` spaces."""
+    if not value:
+        return json.dumps(json.dumps(value))
+    pad = " " * indent
+    text = json.dumps(value, indent=2, ensure_ascii=False)
+    return "|\n" + "\n".join(pad + line for line in text.splitlines())
 
 
 def load_repos() -> dict:
@@ -179,7 +201,11 @@ def plan(repo: str, target: Path) -> Plan:
         else f"https://github.com/{owner}/{repo}#readme",
         "guide_url": GUIDE_URL.format(owner=owner),
         "plan_doc_line": f"\nThis repository's plan doc is `{plan_doc}`.\n" if plan_doc else "",
-        "scopes": " ".join(cfg.get("scopes", [])),
+        "scopes": " ".join(scopes(cfg)),
+        # The label sync's inputs (reusable-label-sync.yml): JSON in a YAML
+        # block, the scopes with their descriptions and the own labels.
+        "areas": json_block(scopes(cfg)),
+        "labels": json_block(cfg.get("labels", [])),
         "package": cfg.get("package", ""),
         "version_line": str(cfg.get("version-line", "")),
         "stable": "true" if cfg.get("stable") else "false",

@@ -192,6 +192,7 @@ symptom gets a new one. An intended design change is not a bug.
 | File | Role |
 |---|---|
 | `README.md` | What the package is, install, a minimal example, a figure, links to the manual |
+| `LICENSE` | MIT, `Copyright (c) <year> Sam Hughes`; every repository, public or private, of every type |
 | `CHANGELOG.md` | [versioning](versioning.md#changelog) |
 | `CITATION.cff` | How to cite; version and date updated at each release |
 | `SECURITY.md`, `CODE_OF_CONDUCT.md` | Synced community files |

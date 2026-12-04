@@ -9,6 +9,14 @@ request. The prose standard has its own changelog, the root
 
 ## Unreleased
 
+- `release.yml`: a standard version dated in an earlier push whose
+  `.github/workflows` has changed since is not pushed (GitHub refuses that push to
+  `GITHUB_TOKEN`, which cannot hold the `workflows` permission); the run warns with
+  the command for the maintainer and passes. One refused tag no longer stops the
+  others. Draft manifest `2027-q3` pins generator 0.1.3 (#43).
+- Manifest `2027-q2` is released now that its four tags exist; draft `2027-q3`
+  pins generator 0.1.2 (the `doc-audit` stub passes `DOC_AUDIT_TOKEN`) with the
+  same contracts, graph and doc (#41).
 - `provenance/v2.json` (`@devloop/contracts` 0.2.0): a provenance record names
   no author; the `tags` block (`co-authored-by`, `assisted-by`, `generated-by`,
   `reviewed-by`) is gone. v1 is unchanged and still validates as N-1. Migration:

@@ -17,9 +17,20 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `documentation`: every repository carries an MIT `LICENSE` in the maintainer's
+  name; this repository now has one (#37).
 - `documentation`: package metadata names the MIT licence: `license = "MIT"` and
   `license-files` in `pyproject.toml`, `"license": "MIT"` in `package.json`; this
   repository's packages switch from `UNLICENSED` to MIT (#38).
+- Labels from one source (G-0021), following the geometry kernel's use of
+  them: area labels are made from each repository's `scopes` in `repos.yml`, which
+  now give each scope its description, plus its own `labels` there if any; the
+  repository's `.github/labels.yml` is retired. `area: docs-site`,
+  `area: examples` and the `consumer-gap` flag join the shared labels; the gap
+  form sets `consumer-gap`. `label-sync` also runs weekly to delete labels made
+  by hand. The shared PR check has a `labels` job asking for exactly one type
+  label, and `pr-title` re-runs when labels change. This repository adopts the
+  same labels (#42).
 - `documentation`: a Navigation section: start-here reading paths on the landing
   page, chooser pages for alternatives, two-way links between R, V and the API,
   an example gallery, abbreviations in R0, coloured kind labels in the API
@@ -45,6 +56,13 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `github-settings`: the documentation audit's token is the `DOC_AUDIT_TOKEN`
+  repository secret; "Allow GitHub Actions to create and approve pull requests"
+  stays off (#41).
+- `repos.yml`: shell-fem, anisotropic-section-model and 1d-fem have docs sites
+  (`docs-site: true`): each deploys its Sphinx U/R/V/D site to Pages from
+  `docs.yml`, so the sync links their issue choosers to the site and the audit
+  checks Pages (#41).
 - `repos.yml`: laminate-constitutive-model has a docs site (`docs-site: true`), so
   the sync links its issue chooser to the Pages site and the audit checks Pages
   (laminate-constitutive-model#18) (#31).

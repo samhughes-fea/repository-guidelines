@@ -1,6 +1,8 @@
-# Labels shared by every tool repository (rules: standards/labels.md). The shared
+# Labels shared by every repository (rules: standards/labels.md). The shared
 # label-sync workflow reads this file at run time; it is not copied anywhere.
-# The repository's own area labels are in .github/labels.yml.
+# A repository's area labels are made from its scopes in repos.yml, and its own
+# labels, if any, are listed there too; neither repeats a label from this file.
+# The shared pull request check reads the type labels below (one per pull request).
 
 # Type: one per issue or pull request
 - name: bug
@@ -41,6 +43,17 @@
 - name: good first issue
   color: "7057ff"
   description: Small and self-contained
+- name: consumer-gap
+  color: "bfd4f2"
+  description: Something a consumer computes, converts or refuses on top of this package
+
+# Shared areas: the shared commit scopes that are parts of every repository
+- name: "area: docs-site"
+  color: "fef2c0"
+  description: The documentation site, API reference and Pages
+- name: "area: examples"
+  color: "fef2c0"
+  description: Worked examples and their figures
 
 # Closing
 - name: duplicate
