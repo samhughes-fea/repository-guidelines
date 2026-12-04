@@ -101,7 +101,7 @@ with a command line, so it gets the same checks as a tool.
   arrow points into an orchestrator, and no arrow leaves a database or the
   guideline repository.
 - Cycles are not allowed between types or within the tool layers
-  ([G-0010](../decisions/G-0010-suite-layering.md)).
+  ([G-0022](../decisions/G-0022-layer-order-lives-in-repos-yml.md)).
 
 ## Contracts at each boundary
 
