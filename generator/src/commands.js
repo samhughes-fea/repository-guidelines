@@ -35,6 +35,15 @@ const isRepo = (dir) => {
   }
 };
 
+/** The commit a tag points at in the source repository, or null. */
+export function tagCommit(source, tag) {
+  try {
+    return git(source, "rev-parse", "--verify", "--quiet", `refs/tags/${tag}^{commit}`) || null;
+  } catch {
+    return null;
+  }
+}
+
 /** Answers recorded by an earlier init (Copier's answers file), if any. */
 export function recordedAnswers(target) {
   const text = read(join(target, ANSWERS));
@@ -55,6 +64,14 @@ function answersFile(tpl, answers) {
 export function generate(target, { answers = {}, apply = false, source = DEFAULT_SOURCE, branch = "devloop/init", message } = {}) {
   const tpl = loadTemplate(join(source, "adopters", "copier"));
   const all = { ...tpl.defaults, ...recordedAnswers(target), ...answers, generator_version: GENERATOR_VERSION };
+  // The workflow is pinned to the commit of the doc-v* tag, because a tag can move.
+  if (!("doc_sha" in answers)) {
+    const sha = tagCommit(source, all.doc_ref);
+    if (sha) all.doc_sha = sha;
+    else if (all.doc_ref !== tpl.defaults.doc_ref || all.doc_sha !== tpl.defaults.doc_sha) {
+      throw new Error(`cannot resolve ${all.doc_ref} in ${source}: fetch its tags (git fetch --tags)`);
+    }
+  }
   const files = [...render(tpl, all), { path: ANSWERS, content: answersFile(tpl, all) }];
   const changes = files.map((f) => {
     const existing = read(join(target, f.path));
@@ -181,10 +198,16 @@ export function checkCompat(target, { source = DEFAULT_SOURCE, allowDraft = fals
   const wf = read(join(target, ".github/workflows/doc-audit.yml"));
   if (!wf) p.push(".github/workflows/doc-audit.yml is missing");
   else if (want) {
-    const uses = /uses:\s*\S+\/\.github\/workflows\/doc-audit\.yml@(\S+)/.exec(wf)?.[1];
-    const ref = /^\s*ref:\s*(\S+)/m.exec(wf)?.[1];
-    if (uses !== want) p.push(`doc-audit.yml calls doc-audit at ${uses ?? "(none)"}; manifest ${policy.manifest} pins ${want}`);
-    if (ref !== want) p.push(`doc-audit.yml passes ref ${ref ?? "(none)"}; manifest ${policy.manifest} pins ${want}`);
+    // Each is the tag's commit with the tag in a comment, or (before generator
+    // 0.1.3) the tag itself.
+    const sha = tagCommit(source, want);
+    const pinned = (m) => (m ? { at: m[1], tag: m[2] ?? m[1] } : null);
+    const uses = pinned(/uses:\s*\S+\/\.github\/workflows\/doc-audit\.yml@(\S+)(?:[ \t]+#[ \t]*(\S+))?/.exec(wf));
+    const ref = pinned(/^\s*ref:\s*(\S+)(?:[ \t]+#[ \t]*(\S+))?/m.exec(wf));
+    for (const [what, pin] of [["calls doc-audit at", uses], ["passes ref", ref]]) {
+      if (!pin || pin.tag !== want) p.push(`doc-audit.yml ${what} ${pin?.tag ?? "(none)"}; manifest ${policy.manifest} pins ${want}`);
+      else if (pin.at !== want && pin.at !== sha) p.push(`doc-audit.yml ${what} ${pin.at}, which is not the commit of ${want}${sha ? ` (${sha})` : ""}`);
+    }
   }
   return p;
 }

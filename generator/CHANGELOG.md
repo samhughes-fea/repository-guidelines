@@ -4,6 +4,15 @@
 ([framework/VERSIONING.md](../framework/VERSIONING.md)), together with the
 templates in `adopters/` it renders. Each line ends with its pull request.
 
+## 0.1.3
+
+- The `doc-audit` stub pins the reusable workflow, and the `ref` it checks out, to
+  the commit of the `doc-v*` tag, with the tag in a comment beside it, because a
+  tag can move (CodeQL's "unpinned tag" alert). The generator resolves the commit
+  from the tag (new answer `doc_sha`; Copier users set it by hand), and
+  `check-compat` accepts the commit when it is the tag's, or the tag itself as
+  0.1.2 and earlier wrote it (#PR).
+
 ## 0.1.2
 
 - The `doc-audit` stub passes the `DOC_AUDIT_TOKEN` repository secret as the
