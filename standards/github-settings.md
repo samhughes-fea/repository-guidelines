@@ -56,14 +56,15 @@ on that repository only ([data-and-security](data-and-security.md#secrets)).
   as `DOCS_PUBLISH`, and the header comment of the workflow that reads it says
   what it does. Why: a variable has no review and no history, so it holds nothing
   a change can break.
-- A variable never holds a version pin or a package to install. A check that
-  installs another repository's dependencies installs that repository's own
-  requirements files ([ci](ci.md#workflow-hygiene)).
+- A variable never holds a version pin, a package to install or a list of
+  repositories. Pins live in the repository's requirements files, and a list a
+  check needs (the kernel's consumers) is a committed file
+  ([ci](ci.md#workflow-hygiene)).
 - A secret holds one credential. Delete it once no workflow reads it, or once
   what it opens no longer needs it (a read token for repositories that are now
   public).
 - The audit fails a variable or secret that no workflow reads, and a variable
-  that holds a git pin.
+  that holds a git pin or a JSON list.
 
 ## Environments
 

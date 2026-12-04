@@ -173,17 +173,17 @@ def test_unused_variable_and_secret_fail() -> None:
 def test_pin_in_variable_fails_and_is_checked_against_the_consumer() -> None:
     consumers = json.dumps([{"name": "b", "repo": "o/b", "setup": 'pip install "lib-a @ git+https://github.com/o/lib-a@v0.3.0"'}])
     res = run_actions(actions_fake({"DOCS_PUBLISH": "", "CONSUMER_REPOS": consumers}, ["DEPLOY_TOKEN"]))
-    assert res["No version pins in variables"].status == "fail"
-    assert "CONSUMER_REPOS" in res["No version pins in variables"].detail
+    assert res["No pins or lists in variables"].status == "fail"
+    assert "CONSUMER_REPOS" in res["No pins or lists in variables"].detail
     pins = res["Suite pins meet declared requirements"]
     assert pins.status == "fail"
     assert "variable CONSUMER_REPOS (b) pins lib-a v0.3.0; b needs lib-a>=0.5.0" in pins.detail
 
 
-def test_consumer_entry_reading_requirements_files_passes() -> None:
+def test_consumer_list_in_a_variable_fails_but_its_requirements_files_pass() -> None:
     consumers = json.dumps([{"name": "b", "repo": "o/b", "setup": "pip install pytest -r consumer/requirements/suite.txt"}])
     res = run_actions(actions_fake({"DOCS_PUBLISH": "", "CONSUMER_REPOS": consumers}, ["DEPLOY_TOKEN"]))
-    assert res["No version pins in variables"].status == "ok"
+    assert res["No pins or lists in variables"].status == "fail"  # a list belongs in a committed file
     assert res["Suite pins meet declared requirements"].status == "ok"
 
 
@@ -210,5 +210,5 @@ def test_token_without_variables_or_secrets_read_is_unknown() -> None:
         return base(path)
 
     res = run_actions(get)
-    for check in ("Actions variables all read", "Actions secrets all read", "No version pins in variables"):
+    for check in ("Actions variables all read", "Actions secrets all read", "No pins or lists in variables"):
         assert res[check].status == "unknown"

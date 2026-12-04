@@ -195,6 +195,14 @@ def references(texts: dict[str, str]) -> tuple[set[str], set[str]]:
     return variables, secrets
 
 
+def is_list(value: str) -> bool:
+    """A JSON list or object: configuration that belongs in a committed file."""
+    try:
+        return isinstance(json.loads(value), (list, dict))
+    except ValueError:
+        return False
+
+
 def listed(get: Getter, path: str, key: str) -> list[dict] | None:
     status, body = get(f"{path}?per_page=100")
     if status == 200 and isinstance(body, dict) and isinstance(body.get(key), list):
@@ -209,7 +217,7 @@ def audit_actions(
 
     Returns the results and the variables' values, for the pin check.
     """
-    labels = ("Actions variables all read", "Actions secrets all read", "No version pins in variables")
+    labels = ("Actions variables all read", "Actions secrets all read", "No pins or lists in variables")
     if texts is None:
         return [Result(name, label, "unknown", "workflows not readable") for label in labels], {}
     used_vars, used_secrets = references(texts)
@@ -224,9 +232,10 @@ def audit_actions(
         unused = sorted(set(values) - used_vars)
         out.append(Result(name, labels[0], "fail" if unused else "ok",
                           f"no workflow reads {', '.join(unused)}" if unused else ""))
-        pinned = sorted(n for n, v in values.items() if PIN.search(v))
+        pinned = sorted(n for n, v in values.items() if PIN.search(v) or is_list(v))
         out.append(Result(name, labels[2], "fail" if pinned else "ok",
-                          f"{', '.join(pinned)} holds git pins; install the repository's requirements files instead"
+                          f"{', '.join(pinned)} holds pins or a list; commit it as a file "
+                          "(requirements/*.txt, or a list such as .github/consumers.json)"
                           if pinned else ""))
     secrets = listed(get, f"/repos/{owner}/{name}/actions/secrets", "secrets")
     if secrets is None:

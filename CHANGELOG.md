@@ -17,13 +17,21 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
-- G-0020: sibling pins live once in each tool repository's `requirements/*.txt`,
-  which workflows, `repos.yml` and other repositories' checks install; a
-  repository variable is a switch and never holds a pin; a secret goes once
-  nothing reads it (`ci.md`, `github-settings.md`). The audit fails a variable
-  or secret no workflow reads, a variable holding a git pin, and a sibling pin
-  below the floor its consumer's `pyproject.toml` declares. Its token needs
-  Variables and Secrets read (`SYNC.md`) (#33).
+- G-0020: every tool repository pins the sibling packages it installs once, in
+  its own `requirements/*.txt`, which its workflows, `repos.yml` and other
+  repositories' checks install. Lists a check needs (the kernel's consumers) are
+  committed files too, so no repository variable or secret carries pins or
+  package lists; a variable is only a switch, and a secret goes once nothing
+  reads it (`ci.md`, `github-settings.md`). The audit fails a variable or secret
+  no workflow reads, a variable holding a pin or a list, and a sibling pin below
+  the floor its consumer's `pyproject.toml` declares. Its token needs Variables
+  and Secrets read (`SYNC.md`) (#33).
+- `documentation`: a Navigation section: start-here reading paths on the landing
+  page, chooser pages for alternatives, two-way links between R, V and the API,
+  an example gallery, abbreviations in R0, coloured kind labels in the API
+  reference (`mod`, `class`, `abc`, `dataclass`, `enum`, `exc`, `alias`, `meth`,
+  `cmeth`, `smeth`, `func`, `prop`, `attr`, `data`, `const`, `deprecated`), and pages
+  ordered by key (#35).
 - G-0018: where a convention exists, it owns the rules its detectors check and
   the standard holds only the choices on top. `documentation.md` maps the U/R/V/D
   manuals onto the convention's page types, and `architecture.md`'s depth limit
