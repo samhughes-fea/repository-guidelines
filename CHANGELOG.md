@@ -19,7 +19,7 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 - `documentation`: package metadata names the MIT licence: `license = "MIT"` and
   `license-files` in `pyproject.toml`, `"license": "MIT"` in `package.json`; this
-  repository's packages switch from `UNLICENSED` to MIT.
+  repository's packages switch from `UNLICENSED` to MIT (#38).
 - `documentation`: a Navigation section: start-here reading paths on the landing
   page, chooser pages for alternatives, two-way links between R, V and the API,
   an example gallery, abbreviations in R0, coloured kind labels in the API
