@@ -26,6 +26,11 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `data-and-security`: the private-words check. Every public repository runs the
+  synced `private-words.yml`, which calls `reusable-private-words.yml` and scans
+  tracked files and pull request text for the words in its `PRIVATE_WORDS` secret
+  (`shared/private_words.py`, also this repository's own scan); `private-words /
+  scan` is a required check on `main` (#46).
 - `repos.yml`: plybook (layer 3), bem (layer 1) and rotor-dynamics (layer 7)
   join the suite as tools; shell-fem, anisotropic-section-model and 1d-fem move
   up one layer to make room for plybook. G-0022 makes `repos.yml` the one home of
@@ -109,6 +114,8 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Fixed
 
+- The authorship check reads the pull request body when it runs, not from the
+  event, so re-running it after an attribution line is deleted passes (#46).
 - Private data has generic names: `PRIVATE_DATA_DIR`, a `private_data/` folder
   and the `private_data` test marker, with a one-release fallback for the older
   names; `data-and-security.md` says public names are never taken from a private
