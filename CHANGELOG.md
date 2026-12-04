@@ -17,6 +17,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `documentation`: a Navigation section: start-here reading paths on the landing
+  page, chooser pages for alternatives, two-way links between R, V and the API,
+  an example gallery, abbreviations in R0, coloured kind labels in the API
+  reference, and pages ordered by key (#PR).
 - G-0018: where a convention exists, it owns the rules its detectors check and
   the standard holds only the choices on top. `documentation.md` maps the U/R/V/D
   manuals onto the convention's page types, and `architecture.md`'s depth limit

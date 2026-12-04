@@ -41,6 +41,40 @@ The manuals hold its page types like this:
 A repository that runs the audit sets `scope.docs_root: docs` in its
 `.docs-policy.yml`.
 
+## Navigation
+
+A reader arrives with a task, not a manual key. Every site gives them a way in:
+
+- **Start here.** The landing page offers two to four reading paths for the
+  package's main tasks (for example, a first model, a full workflow, choosing a
+  method, checking a result), each a short ordered list of U, R and V pages. The
+  cards for the four manuals follow.
+- **Choosers.** Where the package offers alternatives for one job (element types,
+  solvers, theories, criteria), one U page compares them in a table: what each is,
+  when to use it, its known weaknesses, and links to its R and V pages and its API
+  entry. Choosing should not need the derivations.
+- **Links both ways.** Each R document links to the V document that checks it and
+  to the API entries that implement it; each V document links back to its R
+  document; a docstring may cite its R document by key, [R3]. A reader can move
+  from theory to evidence to code in one click each way.
+- **Example gallery.** The examples index is a grid of cards, grouped by topic,
+  each with the example's committed figure, a one-line finding and a link. The
+  example READMEs stay the source; the gallery links to them.
+- **Notation and glossary.** R0 lists every symbol and also expands every
+  abbreviation the manuals use, so a reader can look up a term without searching.
+- **Kinds in the API reference.** Each object in the API reference carries a
+  coloured label naming its kind (`class`, `meth`, `func`, `attr`, `prop`, `exc`,
+  `data`), in its signature and in the page's contents list, so a long page can be
+  scanned by kind. The labels are styling only; the theme's own markup decides the
+  kind.
+- **Sequence.** Pages within a manual are ordered by key, so the theme's
+  previous and next links read the manual in order, and each page links to its
+  source for editing.
+
+Why: a reader who cannot find the page leaves with the wrong answer or none, and
+the same layout in every repository lets them carry what they learnt from one site
+to the next.
+
 ## R documents
 
 Every R document has eight parts, in order: problem; definitions and assumptions;
