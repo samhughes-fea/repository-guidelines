@@ -22,7 +22,7 @@ changelogs: [framework](framework/CHANGELOG.md),
   `main` ruleset needs 0 approvals while there is one maintainer and allows
   squash only, the bypass is for pull requests only, the squash message must
   not be the branch commits, and this repository's tag ruleset covers its
-  component tags (#PR).
+  component tags (#44).
 
 ### Added
 
