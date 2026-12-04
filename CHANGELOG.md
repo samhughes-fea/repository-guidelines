@@ -36,6 +36,9 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `repos.yml`: laminate-constitutive-model has a docs site (`docs-site: true`), so
+  the sync links its issue chooser to the Pages site and the audit checks Pages
+  (laminate-constitutive-model#18) (#31).
 - `README.md` says where to start for each kind of reader and what each folder
   holds, and that `START_HERE.md` is the original brief; `AGENTS.md` lists every
   check CI runs, with `git fetch --tags` first, and points to the scopes the
