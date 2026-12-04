@@ -15,6 +15,15 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ## Unreleased
 
+### Changed
+
+- `ci`: `conventional / authorship` is a required check; a repository not yet on
+  the shared `tests.yml` requires its own test jobs. `github-settings`: the
+  `main` ruleset needs 0 approvals while there is one maintainer and allows
+  squash only, the bypass is for pull requests only, the squash message must
+  not be the branch commits, and this repository's tag ruleset covers its
+  component tags (#44).
+
 ### Added
 
 - `data-and-security`: the private-words check. Every public repository runs the
