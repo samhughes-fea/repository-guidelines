@@ -197,3 +197,8 @@ symptom gets a new one. An intended design change is not a bug.
 | `SECURITY.md`, `CODE_OF_CONDUCT.md` | Synced community files |
 | `docs/README.md` | Map of the docs tree |
 | `src/**/README.md` | Ten to thirty lines: purpose, key imports, links |
+
+Package metadata names the same licence. In `pyproject.toml`, use the SPDX form
+`license = "MIT"` with `license-files = ["LICENSE"]` (PEP 639; needs
+`setuptools>=77`), and no `License ::` classifier, which PEP 639 forbids next to
+it. In `package.json`, `"license": "MIT"`, private packages included.
