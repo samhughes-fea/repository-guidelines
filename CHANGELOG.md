@@ -20,6 +20,8 @@ changelogs: [framework](framework/CHANGELOG.md),
 - `documentation`: the standard set of README badges, their order, sources and
   when each applies; no vanity badges and no private sources. This repository's
   README shows its own (#36).
+- `documentation`: every repository carries an MIT `LICENSE` in the maintainer's
+  name; this repository now has one (#37).
 - `documentation`: a Navigation section: start-here reading paths on the landing
   page, chooser pages for alternatives, two-way links between R, V and the API,
   an example gallery, abbreviations in R0, coloured kind labels in the API
