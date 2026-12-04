@@ -40,7 +40,7 @@ repos:
     package: shell_fem
     python: ["3.11", "3.12"]
     pypi: false
-    docs-site: false
+    docs-site: true
     scopes: [pre-processing, processing, post-processing, simulation-runner, verification]
     tests:
       system-packages: [calculix-ccx, libglu1-mesa, libgeos-dev]
@@ -54,7 +54,7 @@ repos:
     package: anisotropic_section_model
     python: ["3.11", "3.12"]
     pypi: false
-    docs-site: false
+    docs-site: true
     scopes: [solid, thin-walled, benchmarks]
     tests:
       system-packages: [libgeos-dev]
@@ -69,7 +69,7 @@ repos:
     package: onedfem
     python: ["3.11", "3.12"]
     pypi: false
-    docs-site: false
+    docs-site: true
     scopes: [interfaces, pre-processing, processing, post-processing, simulation-runner, orchestrator, sections]
     tests:
       system-packages: [libgeos-dev]

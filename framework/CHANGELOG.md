@@ -9,6 +9,9 @@ request. The prose standard has its own changelog, the root
 
 ## Unreleased
 
+- Manifest `2027-q2` is released now that its four tags exist; draft `2027-q3`
+  pins generator 0.1.2 (the `doc-audit` stub passes `DOC_AUDIT_TOKEN`) with the
+  same contracts, graph and doc (#41).
 - `provenance/v2.json` (`@devloop/contracts` 0.2.0): a provenance record names
   no author; the `tags` block (`co-authored-by`, `assisted-by`, `generated-by`,
   `reviewed-by`) is gone. v1 is unchanged and still validates as N-1. Migration:

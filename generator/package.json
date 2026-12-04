@@ -1,6 +1,6 @@
 {
   "name": "@devloop/generator",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Adopt the devloop conventions in a consumer repository from adopters/copier, and keep them pinned to a manifest release.",
   "type": "module",
   "license": "UNLICENSED",
