@@ -7,7 +7,7 @@ result before pushing.
 
 | Workflow | When | Does | Profile | Source |
 |---|---|---|---|---|
-| `pr-title.yml` | PR opened or edited | Conventional Commit title with an allowed scope | all | synced |
+| `pr-title.yml` | PR opened, edited, synchronised or relabelled | delete the lines agent tooling adds to the body, then check the Conventional Commit title with an allowed scope, the owner as only author, one type label ([commits](commits.md#authorship)) | all | synced |
 | `label-sync.yml` | label files change on `main` | apply label files, delete strays | all | synced |
 | `release.yml` | push to `main`, manual | tag and release on a release commit ([releasing](releasing.md)) | python-package | synced |
 | `codeql.yml` | push, PR, weekly | code scanning | python-package | synced |
