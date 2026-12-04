@@ -45,7 +45,7 @@ changelogs: [framework](framework/CHANGELOG.md),
 - `repos.yml`: shell-fem, anisotropic-section-model and 1d-fem have docs sites
   (`docs-site: true`): each deploys its Sphinx U/R/V/D site to Pages from
   `docs.yml`, so the sync links their issue choosers to the site and the audit
-  checks Pages (#PR).
+  checks Pages (#39).
 - `repos.yml`: laminate-constitutive-model has a docs site (`docs-site: true`), so
   the sync links its issue chooser to the Pages site and the audit checks Pages
   (laminate-constitutive-model#18) (#31).
