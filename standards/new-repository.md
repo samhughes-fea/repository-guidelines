@@ -26,9 +26,12 @@ of everything below and is not set up from this list.
 4. **Create the repository** (T, O, D) under the maintainer's account, with a
    `main` branch, then set the **General** settings: features, squash merging
    only, auto-merge, branch deletion
-   ([github-settings](github-settings.md#general)).
-5. **About box** (T, O). One-line description, topics, and the Pages URL when it
-   has a docs site ([github-settings](github-settings.md#about-box)).
+   ([github-settings](github-settings.md#general)). Commit an MIT `LICENSE` in
+   the maintainer's name, private repositories included
+   ([documentation](documentation.md#repository-files)).
+5. **About box** (T, O). One-line description, topics, and the Pages URL in the
+   Website field once the first docs deploy is live
+   ([github-settings](github-settings.md#about-box)).
 
 ## 3. Register it with the standard
 
