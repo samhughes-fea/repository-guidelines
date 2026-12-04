@@ -22,7 +22,7 @@ implicit-geometry-kernel:
   scopes: [sdf, section, blade]    # Conventional Commit scopes = area labels
   tests:                           # environment of the shared tests.yml; all optional
     system-packages: [libgeos-dev] # apt packages
-    setup: pip install "shapely==2.2.0"  # dependencies not on PyPI, before every install
+    setup: pip install "shapely==2.2.0"  # dependencies not on PyPI, before every install; sibling pins stay in the repository's requirements/*.txt (ci.md)
     install: pip install -c requirements/ci.txt -e ".[dev]"  # default: pip install -e ".[dev]"
     coverage: false                # default true (newest Python)
     core-install-skip: [implicit_geometry_kernel.plotting]  # modules of optional extras

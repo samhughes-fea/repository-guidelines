@@ -52,7 +52,9 @@ settings > Fine-grained tokens):
   **Workflows** read and write (the sync changes `.github/workflows/`, and GitHub
   refuses such a push without it), **Issues** read and write (label and assignee
   on the sync pull request), **Administration** read (rulesets and settings, for
-  the audit), **Pages** read, **Metadata** read (automatic).
+  the audit), **Pages** read, **Variables** read and **Secrets** read (the
+  audit compares them with the workflows; GitHub returns secret names only),
+  **Metadata** read (automatic).
 - An expiry date (at most a year); renew it before then.
 
 Save it in this repository as the Actions secret `SYNC_TOKEN`. Until

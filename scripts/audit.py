@@ -8,7 +8,12 @@ fails, 0 when every check passes. A check the token cannot see (for example
 rulesets on a private repository without a paid plan) is reported as
 "unknown", not as a failure.
 
-Rules: standards/github-settings.md.
+It also checks each repository's Actions variables and secrets against the
+workflows that read them, and the pins of sibling packages its CI installs
+against the floors its pyproject.toml declares. The token needs Variables and
+Secrets read for that (names only: GitHub never returns a secret's value).
+
+Rules: standards/github-settings.md, standards/ci.md#workflow-hygiene.
 """
 
 from __future__ import annotations
@@ -17,6 +22,8 @@ import argparse
 import base64
 import json
 import os
+import re
+import tomllib
 import sys
 import urllib.error
 import urllib.request
@@ -25,6 +32,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
+from packaging.version import InvalidVersion, Version
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -127,6 +137,202 @@ def audit_repo(get: Getter, owner: str, name: str, cfg: dict, version: str) -> l
     return out
 
 
+# `vars.NAME` and `secrets.NAME` in a workflow; GITHUB_TOKEN is GitHub's own.
+REF = re.compile(r"\b(vars|secrets)\.([A-Za-z_][A-Za-z0-9_]*)")
+# `package @ git+https://github.com/owner/repo[.git]@ref` in a setup line,
+# requirements file or variable value. A pin that appears in a variable is a
+# failure whatever its ref.
+PIN = re.compile(
+    r"([A-Za-z0-9][A-Za-z0-9._-]*)\s*@\s*git\+https://github\.com/[^/\s]+/[^@\s\"']+?(?:\.git)?@([A-Za-z0-9._-]+)"
+)
+REQUIREMENTS = re.compile(r"-r\s+(?:consumer/)?(requirements/[A-Za-z0-9_.-]+\.txt)")
+
+
+def file_text(get: Getter, owner: str, name: str, path: str) -> str | None:
+    status, body = get(f"/repos/{owner}/{name}/contents/{path}")
+    if status == 200 and isinstance(body, dict) and body.get("content"):
+        return base64.b64decode(body["content"]).decode()
+    return None
+
+
+def workflow_texts(get: Getter, owner: str, name: str) -> dict[str, str] | None:
+    status, listing = get(f"/repos/{owner}/{name}/contents/.github/workflows")
+    if status != 200 or not isinstance(listing, list):
+        return None
+    out = {}
+    for item in listing:
+        path = item.get("path", "")
+        if path.endswith((".yml", ".yaml")):
+            text = file_text(get, owner, name, path)
+            if text is not None:
+                out[path] = text
+    return out
+
+
+def references(texts: dict[str, str]) -> tuple[set[str], set[str]]:
+    """Variables and repository secrets the workflows read.
+
+    A secret a reusable workflow declares under `on.workflow_call.secrets` is its
+    caller's to pass, not a repository secret, so it is left out.
+    """
+    variables: set[str] = set()
+    secrets: set[str] = set()
+    for text in texts.values():
+        declared: set[str] = set()
+        try:
+            doc = yaml.safe_load(text) or {}
+            on = doc.get("on", doc.get(True)) if isinstance(doc, dict) else None
+            call = on.get("workflow_call") if isinstance(on, dict) else None
+            if isinstance(call, dict) and isinstance(call.get("secrets"), dict):
+                declared = set(call["secrets"])
+        except yaml.YAMLError:
+            pass
+        for kind, ref in REF.findall(text):
+            if kind == "vars":
+                variables.add(ref)
+            elif ref != "GITHUB_TOKEN" and ref not in declared:
+                secrets.add(ref)
+    return variables, secrets
+
+
+def is_list(value: str) -> bool:
+    """A JSON list or object: configuration that belongs in a committed file."""
+    try:
+        return isinstance(json.loads(value), (list, dict))
+    except ValueError:
+        return False
+
+
+def listed(get: Getter, path: str, key: str) -> list[dict] | None:
+    status, body = get(f"{path}?per_page=100")
+    if status == 200 and isinstance(body, dict) and isinstance(body.get(key), list):
+        return body[key]
+    return None
+
+
+def audit_actions(
+    get: Getter, owner: str, name: str, texts: dict[str, str] | None
+) -> tuple[list[Result], dict[str, str]]:
+    """Variables and secrets: each one read by a workflow, and no pin in a variable.
+
+    Returns the results and the variables' values, for the pin check.
+    """
+    labels = ("Actions variables all read", "Actions secrets all read", "No pins or lists in variables")
+    if texts is None:
+        return [Result(name, label, "unknown", "workflows not readable") for label in labels], {}
+    used_vars, used_secrets = references(texts)
+    out: list[Result] = []
+    variables = listed(get, f"/repos/{owner}/{name}/actions/variables", "variables")
+    values: dict[str, str] = {}
+    if variables is None:
+        out.append(Result(name, labels[0], "unknown", "needs Variables read on the token"))
+        out.append(Result(name, labels[2], "unknown", "needs Variables read on the token"))
+    else:
+        values = {v["name"]: str(v.get("value", "")) for v in variables}
+        unused = sorted(set(values) - used_vars)
+        out.append(Result(name, labels[0], "fail" if unused else "ok",
+                          f"no workflow reads {', '.join(unused)}" if unused else ""))
+        pinned = sorted(n for n, v in values.items() if PIN.search(v) or is_list(v))
+        out.append(Result(name, labels[2], "fail" if pinned else "ok",
+                          f"{', '.join(pinned)} holds pins or a list; commit it as a file "
+                          "(requirements/*.txt, or a list such as .github/consumers.json)"
+                          if pinned else ""))
+    secrets = listed(get, f"/repos/{owner}/{name}/actions/secrets", "secrets")
+    if secrets is None:
+        out.append(Result(name, labels[1], "unknown", "needs Secrets read on the token"))
+    else:
+        unused = sorted({s["name"] for s in secrets} - used_secrets)
+        out.append(Result(name, labels[1], "fail" if unused else "ok",
+                          f"no workflow reads {', '.join(unused)}; delete it" if unused else ""))
+    return out, values
+
+
+def floors(get: Getter, owner: str, name: str, cache: dict[str, dict | None]) -> dict | None:
+    """The repository's declared requirements by package name, from pyproject.toml."""
+    if name not in cache:
+        text = file_text(get, owner, name, "pyproject.toml")
+        if text is None:
+            cache[name] = None
+        else:
+            project = tomllib.loads(text).get("project", {})
+            lines = list(project.get("dependencies", []))
+            for extra in (project.get("optional-dependencies") or {}).values():
+                lines += extra
+            reqs = {}
+            for line in lines:
+                try:
+                    req = Requirement(line)
+                except InvalidRequirement:
+                    continue
+                if req.specifier:
+                    reqs.setdefault(canonicalize_name(req.name), req.specifier)
+            cache[name] = reqs
+    return cache[name]
+
+
+def pins_in(text: str) -> list[tuple[str, str]]:
+    return [(canonicalize_name(pkg), ref) for pkg, ref in PIN.findall(text)]
+
+
+def expand(get: Getter, owner: str, repo: str, text: str) -> str:
+    """The text plus every `-r requirements/x.txt` file it names, read from `repo`."""
+    parts = [text]
+    for path in REQUIREMENTS.findall(text):
+        parts.append(file_text(get, owner, repo, path) or "")
+    return "\n".join(parts)
+
+
+def audit_pins(
+    get: Getter, owner: str, name: str, cfg: dict, texts: dict[str, str] | None,
+    variables: dict[str, str], cache: dict[str, dict | None],
+) -> Result:
+    """Each sibling pinned at a release meets the floor its consumer declares.
+
+    Pins come from the repository's `tests` values in repos.yml, its workflows,
+    the requirements files those name, and its variables; a variable that is a
+    JSON list of {"repo", "setup"} entries (a consumer check) is read against
+    each entry's repository. A pin at a commit or branch is not compared.
+    """
+    label = "Suite pins meet declared requirements"
+    sources: list[tuple[str, str, str]] = []  # (where, consumer repository, text)
+    tests = cfg.get("tests") or {}
+    sources.append(("repos.yml", name, " ".join(str(tests.get(k, "")) for k in ("setup", "install"))))
+    for path, text in (texts or {}).items():
+        sources.append((path, name, text))
+    for var, value in variables.items():
+        try:
+            entries = json.loads(value)
+        except ValueError:
+            entries = None
+        if isinstance(entries, list) and all(isinstance(e, dict) and "repo" in e for e in entries):
+            for e in entries:
+                repo = str(e["repo"]).split("/")[-1]
+                sources.append((f"variable {var} ({e.get('name', repo)})", repo, str(e.get("setup", ""))))
+        else:
+            sources.append((f"variable {var}", name, value))
+    bad: list[str] = []
+    checked = 0
+    for where, repo, text in sources:
+        reqs = floors(get, owner, repo, cache)
+        if reqs is None:
+            continue
+        for pkg, ref in pins_in(expand(get, owner, repo, text)):
+            spec = reqs.get(pkg)
+            m = re.fullmatch(r"v?(\d+(?:\.\d+)*)", ref)
+            if spec is None or m is None:
+                continue
+            try:
+                version = Version(m.group(1))
+            except InvalidVersion:
+                continue
+            checked += 1
+            if not spec.contains(version, prereleases=True):
+                bad.append(f"{where} pins {pkg} {ref}; {repo} needs {pkg}{spec}")
+    if bad:
+        return Result(name, label, "fail", "; ".join(sorted(set(bad))))
+    return Result(name, label, "ok", f"{checked} pins checked")
+
+
 def audit_rulesets(get: Getter, owner: str, name: str) -> list[Result]:
     status, listing = get(f"/repos/{owner}/{name}/rulesets")
     if status != 200 or not isinstance(listing, list):
@@ -171,7 +377,7 @@ def report(results: list[Result], version: str) -> str:
         lines += [f"| {r.repo} | {r.check} | {r.status} | {r.detail} |" for r in bad]
     else:
         lines.append("Every check passes.")
-    lines += ["", "Rules: `standards/github-settings.md`."]
+    lines += ["", "Rules: `standards/github-settings.md` and `standards/ci.md` (workflow hygiene)."]
     return "\n".join(lines) + "\n"
 
 
@@ -187,8 +393,14 @@ def main(argv: list[str] | None = None, get: Getter | None = None) -> int:
     data = yaml.safe_load((ROOT / "repos.yml").read_text())
     version = standard_version()
     results: list[Result] = []
+    cache: dict[str, dict | None] = {}
     for name, cfg in data["repos"].items():
-        results += audit_repo(get, data["owner"], name, cfg, version)
+        owner = data["owner"]
+        results += audit_repo(get, owner, name, cfg, version)
+        texts = workflow_texts(get, owner, name)
+        actions, variables = audit_actions(get, owner, name, texts)
+        results += actions
+        results.append(audit_pins(get, owner, name, cfg, texts, variables, cache))
     text = report(results, version)
     if args.out:
         args.out.write_text(text)
