@@ -63,10 +63,31 @@ A reader arrives with a task, not a manual key. Every site gives them a way in:
 - **Notation and glossary.** R0 lists every symbol and also expands every
   abbreviation the manuals use, so a reader can look up a term without searching.
 - **Kinds in the API reference.** Each object in the API reference carries a
-  coloured label naming its kind (`class`, `meth`, `func`, `attr`, `prop`, `exc`,
-  `data`), in its signature and in the page's contents list, so a long page can be
-  scanned by kind. The labels are styling only; the theme's own markup decides the
-  kind.
+  coloured label naming its kind, in its signature and in the page's contents list,
+  so a long page can be scanned by kind:
+
+  | Label | Object |
+  |---|---|
+  | `mod` | a module (its heading) |
+  | `class` | a class |
+  | `abc` | an abstract base class or interface, to subclass rather than call |
+  | `dataclass` | a plain record of values, such as a result container |
+  | `enum` | an enumeration |
+  | `exc` | an exception class |
+  | `alias` | the same object under a second public name |
+  | `meth` | a method |
+  | `cmeth`, `smeth` | a class method (often an alternate constructor) or a static method |
+  | `func` | a module-level function |
+  | `prop` | a computed property |
+  | `attr` | a stored attribute |
+  | `data`, `const` | a module-level value; `const` for an upper-case constant |
+  | `deprecated` | a deprecated name, whatever its kind, with the version it goes ([api-stability](api-stability.md)) |
+
+  The kind is read from the object itself when the site is built (its type, its
+  base classes, whether it is abstract, a dataclass, an enum, a classmethod, or
+  marked deprecated), never written by hand, so a label cannot go stale. The labels
+  are styling: the reference reads the same without them.
+
 - **Sequence.** Pages within a manual are ordered by key, so the theme's
   previous and next links read the manual in order, and each page links to its
   source for editing.
