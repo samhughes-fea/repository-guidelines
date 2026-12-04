@@ -17,6 +17,15 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- Labels from one source (G-0021), following the geometry kernel's use of
+  them: area labels are made from each repository's `scopes` in `repos.yml`, which
+  now give each scope its description, plus its own `labels` there if any; the
+  repository's `.github/labels.yml` is retired. `area: docs-site`,
+  `area: examples` and the `consumer-gap` flag join the shared labels; the gap
+  form sets `consumer-gap`. `label-sync` also runs weekly to delete labels made
+  by hand. The shared PR check has a `labels` job asking for exactly one type
+  label, and `pr-title` re-runs when labels change. This repository adopts the
+  same labels (#42).
 - `documentation`: a Navigation section: start-here reading paths on the landing
   page, chooser pages for alternatives, two-way links between R, V and the API,
   an example gallery, abbreviations in R0, coloured kind labels in the API
