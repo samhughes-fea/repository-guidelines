@@ -20,7 +20,7 @@ changelogs: [framework](framework/CHANGELOG.md),
 - `repos.yml`: plybook (layer 3), bem (layer 1) and rotor-dynamics (layer 7)
   join the suite as tools; shell-fem, anisotropic-section-model and 1d-fem move
   up one layer to make room for plybook. G-0022 makes `repos.yml` the one home of
-  the layer order and supersedes G-0010 (#PR).
+  the layer order and supersedes G-0010 (#45).
 - `documentation`: every repository carries an MIT `LICENSE` in the maintainer's
   name; this repository now has one (#37).
 - Labels from one source (G-0021), following the geometry kernel's use of
