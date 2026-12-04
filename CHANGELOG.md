@@ -42,6 +42,9 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `github-settings`: the documentation audit's token is the `DOC_AUDIT_TOKEN`
+  repository secret; "Allow GitHub Actions to create and approve pull requests"
+  stays off (#PR).
 - `repos.yml`: shell-fem, anisotropic-section-model and 1d-fem have docs sites
   (`docs-site: true`): each deploys its Sphinx U/R/V/D site to Pages from
   `docs.yml`, so the sync links their issue choosers to the site and the audit

@@ -137,6 +137,8 @@ test("sync-manifest pins a released release and the workflow follows its doc tag
   const wf = readFileSync(join(dir, ".github/workflows/doc-audit.yml"), "utf8");
   assert.match(wf, /doc-audit\.yml@doc-v0\.3\.0/);
   assert.match(wf, /ref: doc-v0\.3\.0/);
+  // The token that opens the findings pull request is passed through untouched.
+  assert.match(wf, /\n    secrets:\n      token: \$\{\{ secrets\.DOC_AUDIT_TOKEN \}\}/);
   const draft = join(src, "manifest", "releases", "2099-q1.json");
   writeFileSync(draft, JSON.stringify({ ...JSON.parse(readFileSync(join(src, "manifest", "releases", "2027-q1.json"), "utf8")), name: "2099-q1", status: "draft" }));
   assert.throws(() => syncManifest(dir, "2099-q1", { source: src }), /draft; pin a released one/);
