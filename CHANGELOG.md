@@ -22,8 +22,6 @@ changelogs: [framework](framework/CHANGELOG.md),
   README shows its own (#36).
 - `documentation`: every repository carries an MIT `LICENSE` in the maintainer's
   name; this repository now has one (#37).
-- `documentation`: every repository carries an MIT `LICENSE` in the maintainer's
-  name; this repository now has one (#37).
 - Labels from one source (G-0021), following the geometry kernel's use of
   them: area labels are made from each repository's `scopes` in `repos.yml`, which
   now give each scope its description, plus its own `labels` there if any; the
