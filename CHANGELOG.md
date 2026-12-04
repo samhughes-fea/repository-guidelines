@@ -101,6 +101,8 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Fixed
 
+- The authorship check reads the pull request body when it runs, not from the
+  event, so re-running it after an attribution line is deleted passes (#46).
 - Private data has generic names: `PRIVATE_DATA_DIR`, a `private_data/` folder
   and the `private_data` test marker, with a one-release fallback for the older
   names; `data-and-security.md` says public names are never taken from a private
