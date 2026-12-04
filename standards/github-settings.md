@@ -9,24 +9,33 @@ drift.
 | Setting | Value |
 |---|---|
 | Features | Issues on; Projects on; Wiki **off**; Discussions off unless needed |
-| Pull requests | Squash merging only; default commit message **Pull request title and description** |
+| Pull requests | Squash merging only (merge commits and rebase merging off); default commit message **Pull request title and description** |
 | | Always suggest updating pull request branches: on |
 | | Allow auto-merge: on |
 | | Automatically delete head branches: on |
 | Default branch | `main` |
+
+The squash commit message must not be "Default message": that copies every
+branch commit's message, trailers included, into `main`, past the
+[authorship](commits.md#authorship) check on the pull request body.
 
 ## Rulesets
 
 **`main`** (branch ruleset, target the default branch):
 
 - Restrict deletions; block force pushes; require linear history.
-- Require a pull request before merging; dismiss stale approvals on new commits;
-  require conversation resolution.
+- Require a pull request before merging; required approvals **0** while the
+  maintainer is the only one (GitHub does not count an author's own approval);
+  dismiss stale approvals on new commits; require conversation resolution;
+  allowed merge methods: **Squash** only.
 - Require status checks to pass, with "require branches to be up to date"; the
-  checks are listed in [ci](ci.md#required-checks).
-- Bypass: the maintainer, for emergencies only.
+  checks are listed in [ci](ci.md#required-checks). Add a check only once it
+  has run in the repository, or GitHub cannot find it by name.
+- Bypass: the Repository admin role, mode "For pull requests only", for
+  emergencies; nobody pushes straight to `main`.
 
-**`v*` tags** (tag ruleset):
+**`v*` tags** (tag ruleset; in this repository, every release tag pattern:
+`standard-v*`, `contracts-v*`, `graph-v*`, `doc-v*`, `generator-v*`):
 
 - Restrict updates and restrict deletions, so tags are permanent.
 - If "restrict creations" is also set, GitHub Actions must be on the bypass list or

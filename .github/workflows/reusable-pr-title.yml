@@ -135,6 +135,9 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: |
+          # The body is read now, not from the event: a re-run then sees the
+          # description as it is after someone deletes a line, instead of the
+          # text the triggering event carried.
           BODY=$(gh api "repos/$REPO/pulls/$PR" --jq '.body // ""')
           # Trailers, badges, session links and agent identities that name an
           # author other than the owner. Matched case-insensitively.

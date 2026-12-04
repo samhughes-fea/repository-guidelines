@@ -1,0 +1,62 @@
+name: reusable-private-words
+
+# Called by each public repository's private-words.yml. Fails when any tracked
+# file, or a pull request's title, body or commit messages, holds one of the
+# confidential words in the caller's PRIVATE_WORDS secret
+# (standards/data-and-security.md#the-private-words-check). Hits are reported by
+# file and line, never by the word. The scan is shared/private_words.py here.
+on:
+  workflow_call:
+    inputs:
+      guidelines-ref:
+        description: "Ref of the guidelines repository to read the scan from"
+        required: false
+        type: string
+        default: main
+    secrets:
+      PRIVATE_WORDS:
+        description: "Confidential words, one per line or separated by |"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the pull request's commit messages are scanned too
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: samhughes-fea/repository-guidelines
+          ref: ${{ inputs.guidelines-ref }}
+          path: .guidelines
+          sparse-checkout: shared/private_words.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Pull request text to scan
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          { printf '%s\n%s\n' "$TITLE" "$BODY"; git log --format=%B "$BASE..$HEAD"; } > "$RUNNER_TEMP/pr-text.txt"
+          echo "PR_TEXT=$RUNNER_TEMP/pr-text.txt" >> "$GITHUB_ENV"
+      - name: Scan
+        env:
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+          FORK: ${{ github.event.pull_request.head.repo.fork }}
+        run: |
+          # A pull request from a fork gets no secrets: it cannot be scanned, and
+          # the push to main after merging it is.
+          if [[ -z "$PRIVATE_WORDS" && "$FORK" == "true" ]]; then
+            echo "::notice::A fork's pull request gets no secrets; main is scanned after the merge."
+            exit 0
+          fi
+          python3 .guidelines/shared/private_words.py .
