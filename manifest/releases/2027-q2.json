@@ -3,9 +3,9 @@
   "status": "draft",
   "components": {
     "contracts": "v0.2.0",
-    "graph": "v0.1.1",
+    "graph": "v0.1.2",
     "doc": "v0.5.1",
     "generator": "v0.1.1"
   },
-  "notes": "Adds provenance v2, which names no author (v1 still validates as N-1). Graph, doc and the generator only widen to contracts 0.2.0. Draft until the four tags exist."
+  "notes": "Adds provenance v2, which names no author (v1 still validates as N-1). Graph, doc and the generator only widen to contracts 0.2.0; graph 0.1.2 also reads Python files that start with a byte-order mark. Draft until the four tags exist."
 }
