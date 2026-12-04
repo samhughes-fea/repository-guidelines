@@ -72,7 +72,8 @@ few dozen long numerical tests; installs took under a minute.
 (PR title; a called workflow's checks are named caller job / called job),
 `tests / result` (every standard check; one name, because the matrix differs
 between lanes), and the docs `build` where there is a docs site. A repository adds its own (for example
-`consumers`) in its ruleset.
+`consumers`) in its ruleset. `conventional / labels` (one type label, [labels](labels.md)) runs on
+every pull request and is required once the maintainer adds it to the ruleset.
 
 ## Workflow hygiene
 

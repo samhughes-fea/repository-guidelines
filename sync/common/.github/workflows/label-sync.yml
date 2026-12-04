@@ -1,12 +1,16 @@
 name: label-sync
 
-# Applies the shared labels and this repository's .github/labels.yml. It also runs
-# when the sync moves the pinned guidelines-ref below, because that is how a
-# change to the shared labels arrives.
+# Applies the shared labels, an `area:` label per scope and the repository's own
+# labels, and deletes any other label. The values come from the guidelines'
+# repos.yml; change them there. It runs when the sync changes this file (a new
+# scope, or a change to the shared labels moving the pin below), and weekly to
+# remove labels made by hand.
 on:
   push:
     branches: [main]
-    paths: [".github/labels.yml", ".github/workflows/label-sync.yml"]
+    paths: [".github/workflows/label-sync.yml"]
+  schedule:
+    - cron: "23 4 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -17,3 +21,5 @@ jobs:
     uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-label-sync.yml@@@workflows_sha@@ # pinned by the sync
     with:
       guidelines-ref: "@@workflows_sha@@"
+      areas: @@areas@@
+      labels: @@labels@@
