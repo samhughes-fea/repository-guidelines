@@ -90,6 +90,14 @@ between lanes), and the docs `build` where there is a docs site. A repository ad
 - **Timeouts.** Every job sets `timeout-minutes`.
 - **Caching.** `actions/setup-python` with `cache: pip`.
 - **Parallel tests.** `pytest -n auto` (`pytest-xdist`) wherever tests run.
+- **Sibling pins in one file.** A sibling package that is not on PyPI is pinned
+  once, in the repository's `requirements/*.txt`. Its workflows, its `tests.setup`
+  in `repos.yml` and any other repository's check that installs it (the kernel's
+  consumer check) install that file and repeat no pin. Keep the kernel in a file
+  of its own (`requirements/geometry.txt`), so the kernel's consumer check can
+  install the rest over its own checkout. A pin at a release meets the floor
+  `pyproject.toml` declares; the [audit](github-settings.md) checks it. Why: a
+  copied pin goes stale unseen, as the kernel's copy of the section model's did.
 - **Linters pinned.** ruff and mypy versions are pinned in `requirements/`;
   `tool-drift.yml` reports new releases instead of Dependabot bumping them,
   because a new rule set is a deliberate change.

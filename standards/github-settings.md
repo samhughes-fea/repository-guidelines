@@ -50,6 +50,21 @@ GitHub App token, or a fine-grained token with Contents and Pull requests write
 on that repository only ([data-and-security](data-and-security.md#secrets)).
 | Fork pull request workflows | Require approval for first-time contributors |
 
+### Variables and secrets
+
+- A repository variable is a switch the maintainer turns without a commit, such
+  as `DOCS_PUBLISH`, and the header comment of the workflow that reads it says
+  what it does. Why: a variable has no review and no history, so it holds nothing
+  a change can break.
+- A variable never holds a version pin or a package to install. A check that
+  installs another repository's dependencies installs that repository's own
+  requirements files ([ci](ci.md#workflow-hygiene)).
+- A secret holds one credential. Delete it once no workflow reads it, or once
+  what it opens no longer needs it (a read token for repositories that are now
+  public).
+- The audit fails a variable or secret that no workflow reads, and a variable
+  that holds a git pin.
+
 ## Environments
 
 `pypi` (repositories with `pypi: true`): deployment from `main` and `v*` tags

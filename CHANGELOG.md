@@ -17,6 +17,13 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- G-0020: sibling pins live once in each tool repository's `requirements/*.txt`,
+  which workflows, `repos.yml` and other repositories' checks install; a
+  repository variable is a switch and never holds a pin; a secret goes once
+  nothing reads it (`ci.md`, `github-settings.md`). The audit fails a variable
+  or secret no workflow reads, a variable holding a git pin, and a sibling pin
+  below the floor its consumer's `pyproject.toml` declares. Its token needs
+  Variables and Secrets read (`SYNC.md`) (#PR).
 - G-0018: where a convention exists, it owns the rules its detectors check and
   the standard holds only the choices on top. `documentation.md` maps the U/R/V/D
   manuals onto the convention's page types, and `architecture.md`'s depth limit
@@ -36,6 +43,11 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `repos.yml`: shell-fem and anisotropic-section-model install their own
+  `requirements/geometry.txt` and `requirements/suite.txt` in `tests.setup`
+  (shell-fem#59, anisotropic-section-model#79). The section model's copy pinned
+  laminate-constitutive-model v0.3.0 against its floor of 0.5.0, and the next
+  sync would have rendered it into its `tests.yml` (#PR).
 - `repos.yml`: laminate-constitutive-model has a docs site (`docs-site: true`), so
   the sync links its issue chooser to the Pages site and the audit checks Pages
   (laminate-constitutive-model#18) (#31).
