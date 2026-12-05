@@ -28,13 +28,14 @@ Ask in order; the first yes decides.
 
 1. **Does it need more than one tool to produce the number?** Global. It lives
    in the orchestrator, even when each tool already passes its own checks.
-2. **Does it need a database record, private data, or a whole-design study
-   (loads, safety factors, failure criteria across the design)?** Global.
+2. **Does it need private data, or a whole-design study (loads, safety
+   factors, failure criteria across the design)?** Global.
 3. **Can it be rebuilt from the tool alone, with public or synthetic inputs and
    at most one external program?** Local. It lives in the tool. This includes one
    tool against a published number of a public reference design (a published
-   section stiffness, a published frequency), when the tool reads the design from
-   its public source rather than from a database
+   section stiffness, a published frequency). The design's files stay in the
+   reference-design database, their only home; the tool reads them from a
+   database checkout when one is present and skips the case otherwise
    ([G-0026](../../decisions/G-0026-public-reference-designs-can-be-local.md)).
 
 Why: a tool's evidence must travel with the tool, so anyone who installs it can
