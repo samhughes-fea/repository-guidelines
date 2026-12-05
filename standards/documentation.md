@@ -13,7 +13,7 @@ The site is four manuals, after Code_Aster's U/R/V/D structure.
 |---|---|---|
 | **U**, use | Install, tutorials, how-to guides, API reference, defaults, errors, limits | Derivations (cite R) |
 | **R**, reference | Definitions, assumptions and equation-by-equation derivations of every formula the code evaluates; the implementing function; limits | Usage recipes, evidence |
-| **V**, validation | The code against closed forms, independent computations or published data, with the tolerance and the test that keeps it in CI | New theory |
+| **V**, validation | The code against closed forms, independent computations or published data, with the tolerance and the test that keeps it in CI ([local V&V](verification_and_validation/local.md)) | New theory |
 | **D**, development | Architecture, workflow, testing, CI, releases, decisions, roadmap, bug log, feature log, tracker | User instructions |
 
 Each manual has an index page (`docs/u/index.md`, `docs/r/index.md`, ...) with a
