@@ -1,8 +1,8 @@
-# G-0025. Every mesh convergence study uses convergence_verification_program
+# G-0025. Every mesh convergence study uses gci
 
 **Decision.** Every grid or mesh convergence study in a tool or an orchestrator
 computes its observed order, extrapolated value and grid convergence index (GCI)
-with [convergence_verification_program](https://github.com/samhughes-fea/convergence_verification_program),
+with [gci](https://github.com/samhughes-fea/gci),
 pinned to a release tag, instead of carrying its own copy of the method. The
 program follows Celik et al. (2008), the procedure ASME V&V 20 adopts. It is a
 tool in its own right: it imports no sibling, so it sits in layer 1. A tool whose
@@ -20,7 +20,7 @@ fixes that once and keeps the copies from drifting apart.
 
 **Follows.**
 
-- convergence_verification_program is brought to the tool standard, made public
+- gci is brought to the tool standard, made public
   and released, then listed in `repos.yml` at layer 1.
 - Each tool that carries its own GCI replaces it with the program. A public name
   it removes is deprecated for a release first

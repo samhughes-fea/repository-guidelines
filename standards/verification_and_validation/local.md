@@ -73,13 +73,14 @@ extrapolation or a grid convergence index (GCI). Recorded in
 [G-0025](../../decisions/G-0025-one-gci-implementation.md).
 
 - **One implementation.** Compute the order, the extrapolated value and the GCI
-  with [convergence_verification_program](https://github.com/samhughes-fea/convergence_verification_program):
+  with [gci](https://github.com/samhughes-fea/gci):
   `grid_convergence_index` for one result on three meshes, `ConvergenceStudy` for
   a longer sequence. Never copy the formulae into a tool, a script or a test.
   Why: the method is subtle (three meshes, a fixed-point order, oscillation,
   converged results), and one tested copy can't drift from another.
 - **Pinned like a sibling.** Install it by release tag
-  ([releasing](../releasing.md#pinning)). A tool whose public API runs a
+  ([releasing](../releasing.md#pinning)), as
+  `gci @ git+https://github.com/samhughes-fea/gci@vX.Y.Z`, and import `gci`. A tool whose public API runs a
   convergence study takes it as an optional extra named `convergence` and
   imports it at the call site ([architecture](../architecture.md#inside-a-repository));
   a tool that only uses it in tests, scripts or examples lists it in its

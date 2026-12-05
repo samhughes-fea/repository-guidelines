@@ -33,4 +33,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0022](G-0022-layer-order-lives-in-repos-yml.md) | The layer order lives in `repos.yml`; plybook, bem and rotor-dynamics join the suite (supersedes G-0010) | 2026-12-04 |
 | [G-0023](G-0023-strip-tooling-attribution.md) | The shared PR check deletes the lines agent tooling adds to a pull request body | 2026-12-04 |
 | [G-0024](G-0024-local-and-global-verification-and-validation.md) | Verification and validation is local in tools and global in orchestrators; one adapter, owned by the tool, per external program | 2026-12-04 |
-| [G-0025](G-0025-one-gci-implementation.md) | Every mesh convergence study uses convergence_verification_program, pinned by tag | 2026-12-05 |
+| [G-0025](G-0025-one-gci-implementation.md) | Every mesh convergence study uses gci, pinned by tag | 2026-12-05 |
