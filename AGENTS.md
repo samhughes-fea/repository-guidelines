@@ -38,6 +38,8 @@ repository**; the rules for tool repositories are in [standards/](standards/READ
   is `standards`, and a framework change names its part (`contracts`, `graph`,
   `documentation`, `generator`, ...).
 - Pull requests are squash-merged on their title.
+- Every pull request here answers an issue too: `Closes #N` or `Refs #N` in the
+  body, checked by `conventional / issue` ([workflow](standards/workflow.md#1-issue)).
 - Label every pull request with one type and its areas, as in the tool
   repositories ([labels](standards/labels.md)); this repository's areas are its
   scopes, listed with descriptions in [`label-sync.yml`](.github/workflows/label-sync.yml).

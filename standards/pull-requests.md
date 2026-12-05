@@ -4,8 +4,9 @@
 
 - **Title:** a Conventional Commit ([commits](commits.md)). It becomes the squash
   commit, so it must read well in `git log`.
-- **Body:** the repository's pull request template: *What and why*, `Closes #N`,
-  the labels, and the checklist. Keep the checklist; tick what applies and strike
+- **Body:** the repository's pull request template: *What and why*, `Closes #N`
+  (or `Refs #N`) for the issue it answers, which the `conventional / issue`
+  check requires ([workflow](workflow.md#1-issue)), the labels, and the checklist. Keep the checklist; tick what applies and strike
   through what does not, with a word on why.
 - **No attribution.** The body names no agent, session or thread and carries no
   generated-by badge; the owner is the only author ([commits](commits.md#authorship)).
@@ -24,6 +25,7 @@ The sync copies this list, word for word, into every repository's pull request
 template; change it here.
 
 - [ ] Title is a Conventional Commit; labels and milestone set
+- [ ] Answers an issue: `Closes #N` or `Refs #N` above
 - [ ] Checks in `CONTRIBUTING.md` pass locally
 - [ ] `CHANGELOG.md` updated under the next version, line ending with this PR number
 - [ ] Plan doc status updated (when the repository has one)

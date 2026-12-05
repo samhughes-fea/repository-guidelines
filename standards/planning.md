@@ -44,6 +44,8 @@ Built-in project workflows:
   needed. The parent's description says the goal and the order.
 - A decision request carries `needs-decision`; once settled, the maintainer
   removes it and a decision record links the issue.
+- Every pull request answers an issue ([workflow](workflow.md#1-issue)), so
+  the board shows all work, not only the work someone remembered to file.
 - Close an issue with a reason: completed (by a PR, `Closes #N`) or not planned
   (with a closing label).
 
