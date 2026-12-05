@@ -56,6 +56,12 @@ This list is copied, word for word, into the shared block of every repository's
     the fix, and moves the entry to **Fixed** with its verification and PR; the
     `conventional / bug-log` check fails a `bug` pull request that leaves the
     bug log unchanged ([documentation](documentation.md#bug-and-feature-logs)).
+15. **Open an issue first.** Every pull request answers an issue: open it (with
+    the issue form) before the work if none exists, and put `Closes #N`, or
+    `Refs #N` for part of the work, in the pull request body. The
+    `conventional / issue` check fails a body that links no issue; only
+    Dependabot's and the sync's pull requests are exempt
+    ([workflow](workflow.md#1-issue)).
 
 ## Writing for agents
 

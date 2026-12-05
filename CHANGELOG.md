@@ -17,6 +17,12 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- Opening an issue first is enforced: shared agent rule 15, a pull request
+  checklist line, the new `conventional / issue` check (the body links an
+  existing issue with `Closes`, `Refs`, `Fixes`, `Resolves` or `Part of`;
+  Dependabot's and the sync's pull requests are exempt; a release pull request
+  refs its release plan issue), and the settings audit lists pull requests
+  merged without one. The trivial-change exemption is gone (#60).
 - `ci`: the local `tests / result` fallback builds its environment as CI does,
   installs the `system-packages` equivalent off Linux, and sets `PYTHONUTF8=1`
   on Windows (#58).

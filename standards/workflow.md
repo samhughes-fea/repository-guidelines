@@ -10,13 +10,22 @@ issue  ->  branch  ->  pull request  ->  squash commit on main  ->  release tag
 
 ## 1. Issue
 
-- Open an issue before non-trivial work: a bug, a feature, a decision, a gap. Use
-  the issue forms; they set the type label. Add the area labels
+- Open an issue before the work: a bug, a feature, a decision, a gap, a chore.
+  Use the issue forms; they set the type label. Add the area labels
   ([labels](labels.md)).
 - Put it in the milestone of the release that should ship it, and it joins the
   roadmap project automatically ([planning](planning.md)).
 - Work spanning several repositories is a parent issue with a sub-issue in each.
-- Trivial changes (a typo, a broken link) can skip the issue.
+- Every pull request answers an issue, a typo fix included. The
+  `conventional / issue` check fails a pull request whose body links none
+  (section 3). Only two kinds are exempt, because a machine opens them and
+  there is nothing to plan: Dependabot's updates and the sync's own
+  `standard/sync` pull requests. A release pull request refs its release plan
+  issue ([releasing](releasing.md)). The weekly settings audit lists any pull
+  request merged without one ([github-settings](github-settings.md)).
+
+Why: the issue is where the reason for a change is written before the work
+starts, so the trail from a release back to that reason has no gaps.
 
 ## 2. Branch
 
@@ -27,7 +36,10 @@ Any name. Agents use the branch their session gives them. Branch from the latest
 
 - Title: a [Conventional Commit](commits.md); it becomes the commit on `main`.
 - Body: the template ([pull-requests](pull-requests.md)), with `Closes #N` or
-  `Refs #N` for each issue it answers.
+  `Refs #N` for each issue it answers (`Fixes`, `Resolves` and `Part of` also
+  count; another repository's issue is `owner/repo#N`). The
+  `conventional / issue` check reads the body after every edit and fails until
+  it links an existing issue; a pull request number does not count.
 - Labels and milestone match the issue.
 - Required checks green, maintainer review, then squash-merge.
 

@@ -7,7 +7,7 @@ result before pushing.
 
 | Workflow | When | Does | Profile | Source |
 |---|---|---|---|---|
-| `pr-title.yml` | PR opened, edited, synchronised or relabelled | delete the lines agent tooling adds to the body, then check the Conventional Commit title with an allowed scope, the owner as only author, one type label ([commits](commits.md#authorship)) | all | synced |
+| `pr-title.yml` | PR opened, edited, synchronised or relabelled | delete the lines agent tooling adds to the body, then check the Conventional Commit title with an allowed scope, the owner as only author, one type label, a bug log change on a `bug` pull request, a linked issue ([commits](commits.md#authorship)) | all | synced |
 | `label-sync.yml` | label files change on `main` | apply label files, delete strays | all | synced |
 | `release.yml` | push to `main`, manual | tag and release on a release commit ([releasing](releasing.md)) | python-package | synced |
 | `codeql.yml` | push, PR, weekly | code scanning | python-package | synced |
@@ -79,8 +79,10 @@ shared `tests.yml`, it requires its own test jobs by name instead of
 `tests / result`. A repository adds its own (for example
 `consumers`) in its ruleset. `conventional / labels` (one type label, [labels](labels.md)) and
 `conventional / bug-log` (a `bug` pull request changes the bug log,
-[documentation](documentation.md#bug-and-feature-logs)) run on every pull
-request and are required once the maintainer adds them to the ruleset.
+[documentation](documentation.md#bug-and-feature-logs)) and
+`conventional / issue` (the body links an issue, [workflow](workflow.md#1-issue))
+run on every pull request and are required once the maintainer adds them to the
+ruleset.
 
 The required checks accept a status from any source, not only from GitHub
 Actions, so that the fallback below can meet `tests / result`

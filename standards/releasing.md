@@ -33,7 +33,7 @@ section, `## [Unreleased]`, collects the changes for it.
 ## Release steps
 
 1. **Release pull request**, titled exactly `chore(release): prepare X.Y.Z`, with
-   the `release` label. It:
+   the `release` label and `Refs #N` to the release plan issue. It:
    - sets `__version__` to `X.Y.Z` (it usually already is);
    - renames the changelog's top section `## [X.Y.Z] - YYYY-MM-DD`;
    - updates `MIGRATING.md` when anything was deprecated or removed;

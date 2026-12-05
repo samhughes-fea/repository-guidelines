@@ -2,7 +2,9 @@
 
 Settings that files cannot carry. The maintainer sets them once per repository;
 the guidelines repository's audit workflow checks them and opens an issue on
-drift.
+drift. The same audit reports two rules that only show after a merge: a
+repository with no bug log page, and pull requests merged without a linked issue
+([workflow](workflow.md#1-issue)).
 
 ## General
 

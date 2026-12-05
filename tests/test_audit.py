@@ -40,7 +40,7 @@ TAG_RS = {
 }
 
 
-def fake(repo: dict, rulesets: bool = True, synced: bool = True, bug_log: bool = True):
+def fake(repo: dict, rulesets: bool = True, synced: bool = True, bug_log: bool = True, pulls: list | None = None):
     version = standard_version()
     head = f"# Synced from the shared development standard {version}. Edit it there, not here.\nname: x\n"
 
@@ -51,6 +51,8 @@ def fake(repo: dict, rulesets: bool = True, synced: bool = True, bug_log: bool =
             return 200, BRANCH_RS
         if path.endswith("/rulesets/2"):
             return 200, TAG_RS
+        if "/pulls?state=closed" in path:
+            return 200, pulls if pulls is not None else [{"number": 1, "merged_at": "2027-01-01T00:00:00Z", "body": "Closes #2"}]
         if path.endswith("/private-vulnerability-reporting"):
             return 200, {"enabled": True}
         if path.endswith("/pages"):
@@ -103,3 +105,23 @@ def test_bug_log_pattern_matches_the_pull_request_check() -> None:
         assert audit.BUG_LOG_RE.match(path)
     for path in ("src/bug_log.md", "docs/d/bug_log.py", "README.md"):
         assert not audit.BUG_LOG_RE.match(path)
+
+
+def test_pull_request_without_an_issue_is_reported() -> None:
+    pulls = [
+        {"number": 7, "merged_at": "2027-01-02T00:00:00Z", "body": "<!-- Closes #1 -->\nCloses #"},
+        {"number": 8, "merged_at": "2027-01-02T00:00:00Z", "body": "Refs owner/other#4"},
+        {"number": 9, "merged_at": "2027-01-02T00:00:00Z", "body": "", "user": {"login": "dependabot[bot]"}},
+        {"number": 10, "merged_at": "2027-01-02T00:00:00Z", "body": "", "head": {"ref": "standard/sync"}},
+        {"number": 11, "merged_at": "2026-01-01T00:00:00Z", "body": "before the rule"},
+        {"number": 12, "merged_at": None, "body": "closed unmerged"},
+    ]
+    res = audit.audit_repo(fake(GOOD_REPO, pulls=pulls), "o", "r", {}, standard_version())
+    [r] = [r for r in res if r.check == "Merged pull requests link an issue"]
+    assert (r.status, r.detail) == ("fail", "no linked issue: #7")
+
+
+def test_issue_pattern_matches_the_pull_request_check() -> None:
+    workflow = (ROOT / ".github/workflows/reusable-pr-title.yml").read_text()
+    link = re.search(r'LINK = r"(.+)"\n', workflow).group(1)
+    assert link == audit.ISSUE_LINK_RE.pattern
