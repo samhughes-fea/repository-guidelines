@@ -26,6 +26,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `new-repository.md`: the set-up checklist for a new repository, in order and
+  by type (settings, automation permissions and tokens, rulesets, security,
+  sync, documentation domain, first release), linking the page that holds each
+  rule; `README.md` points to it from "Where to start" (#32).
 - `verification_and_validation` (G-0024): local V&V lives in the tool against
   closed forms, published benchmarks and proven codes on the same model; global
   V&V lives in the orchestrator against published studies of reference designs

@@ -11,6 +11,7 @@ by pinning one manifest. To adopt it, start at [`adopters/`](adopters/README.md)
 | You want to | Read |
 |---|---|
 | Work in one of the tool repositories (how issues, commits, pull requests, tests, docs and releases are done) | [`standards/`](standards/README.md), starting with [principles](standards/principles.md) and [repo-types](standards/repo-types.md) |
+| Set up a new repository (settings, permissions, secrets, sync, first release) | [new-repository](standards/new-repository.md), a checklist in order |
 | Know why a rule is what it is | [`decisions/`](decisions/README.md) |
 | Run the documentation audit in your repository | [`adopters/`](adopters/README.md), then the [documentation convention](conventions/documentation/spec.md) |
 | Change this repository | [AGENTS.md](AGENTS.md): its rules and the checks to run |
