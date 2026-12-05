@@ -17,6 +17,11 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `verification_and_validation` (G-0026): one tool against a published number of
+  a public reference design stays local, reading the design from a reference-
+  design database checkout (skipped without one, never copied or fetched
+  elsewhere); private data, several tools or a whole-design study stays global
+  (#54).
 - A repository not in `repos.yml` (a private one) keeps its values in its own
   `.github/standard.yml` and renders its files with `render.py --values`, in
   place of writing them by hand; with `private: true` it gets no `codeql.yml`
