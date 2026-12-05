@@ -47,6 +47,21 @@ repos:
       pressure: Chordwise pressure coefficient (pressure.py)
       stage-log: Stage timing log (stage_log.py)
 
+  convergence_verification_program:
+    profile: python-package
+    layer: 1 # imports no sibling; every tool and orchestrator that runs a mesh convergence study uses it (G-0025)
+    package: convergence_verification_program
+    python: ["3.11", "3.12", "3.13"]
+    pypi: false
+    docs-site: true
+    scopes:
+      gci: Three-mesh grid convergence index and observed order (gci.py, numerics.py)
+      study: Sliding-window convergence study over a mesh sequence (study.py, analysis/)
+      mesh: Mesh data, sizes and refinement checks (mesh.py, validation.py)
+      standards: ASME, NASA and custom analysis standards (standards.py)
+      report: Text, Markdown, LaTeX and PDF reports and plots (report.py, plotting.py)
+      cli: The converge-checker command line (cli.py)
+
   laminate-constitutive-model:
     profile: python-package
     layer: 2
