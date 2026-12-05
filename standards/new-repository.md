@@ -103,7 +103,9 @@ of everything below and is not set up from this list.
     the docs `build` when it has a docs site, plus any check of its own
     ([github-settings](github-settings.md#rulesets),
     [ci](ci.md#required-checks)). Add a check to the ruleset only after it has
-    run once, or GitHub cannot find it by name.
+    run once, or GitHub cannot find it by name. Set each check's source to
+    "any source", so a [local run](ci.md#when-actions-cannot-run) can meet
+    `tests / result` when Actions cannot.
 17. **Tag ruleset** (T, O). `v*` tags cannot be updated or deleted. If
     "restrict creations" is on, put GitHub Actions on the bypass list, or
     `release.yml` cannot tag ([github-settings](github-settings.md#rulesets)).

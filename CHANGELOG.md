@@ -21,7 +21,18 @@ changelogs: [framework](framework/CHANGELOG.md),
   and `full` otherwise; `run_all.py` may leave out slow examples in the fast lane
   ([testing](standards/testing.md#examples)). A full run's examples get 90
   minutes (#53).
-
+- `ci`: the local `tests / result` fallback builds its environment as CI does,
+  installs the `system-packages` equivalent off Linux, and sets `PYTHONUTF8=1`
+  on Windows (#58).
+- Bug logging is enforced: shared agent rule 14 logs a bug in the D manual
+  when it is found, the pull request checklist asks for its Fixed entry, the
+  new `conventional / bug-log` check fails a `bug` pull request that changes no
+  `docs/**/*bug_log*.md` page (`bug-log` input; empty turns it off), and the
+  settings audit reports a repository with no bug log page (#56).
+- `ci`: when Actions cannot run a pull request's tests, the maintainer may run
+  the whole suite locally on its head commit with `scripts/local_result.py`,
+  which posts `tests / result` = success if it passes; required checks accept
+  any source (G-0027, `github-settings`, #57).
 - A repository not in `repos.yml` (a private one) keeps its values in its own
   `.github/standard.yml` and renders its files with `render.py --values`, in
   place of writing them by hand; with `private: true` it gets no `codeql.yml`
