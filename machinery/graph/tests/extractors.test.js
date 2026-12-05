@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { extractGraph, EXTRACTORS } from "../extractors/index.js";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { exampleRepo, HAVE_EXAMPLE } from "./helpers.js";
 
 const skip = !HAVE_EXAMPLE && "the worked example is not in this checkout";
@@ -70,4 +73,12 @@ test("docs: each Markdown file is indexed by the symbols it names", { skip }, ()
 
 test("extractor names carry versions, for graph_evidence", () => {
   for (const v of Object.values(EXTRACTORS)) assert.match(v, /^[a-z-]+@\d+\.\d+\.\d+$/);
+});
+
+test("a source file that starts with a byte-order mark is read, as Python reads it", () => {
+  const root = mkdtempSync(join(tmpdir(), "devloop-graph-bom-"));
+  mkdirSync(join(root, "src", "pkg"), { recursive: true });
+  writeFileSync(join(root, "src", "pkg", "__init__.py"), "\uFEFF# pkg\ndef f():\n    \"\"\"Return one.\"\"\"\n    return 1\n");
+  const g = extractGraph(root, { history: false });
+  assert.equal(g.nodes.get("pkg.f").docstring, "Return one.");
 });

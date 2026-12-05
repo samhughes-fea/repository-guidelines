@@ -15,6 +15,7 @@ say why.
 | [principles](principles.md) | What "run like a professional team" means here |
 | [repo-types](repo-types.md) | The four repository types, what each may hold, and the contracts between them |
 | [repo-profile](repo-profile.md) | Each repository's values, and the files it carries |
+| [new-repository](new-repository.md) | Setting up a new repository: every step, in order, by type |
 | [agents](agents.md) | `AGENTS.md`, `CLAUDE.md`, how coding agents work in a repository |
 | [workflow](workflow.md) | Issue, branch, pull request, squash commit, release |
 | [commits](commits.md) | Conventional Commits, types, scopes, breaking changes |
