@@ -3,9 +3,9 @@
   "status": "draft",
   "components": {
     "contracts": "v0.2.0",
-    "graph": "v0.1.1",
+    "graph": "v0.1.2",
     "doc": "v0.5.1",
     "generator": "v0.1.3"
   },
-  "notes": "The doc-audit stub passes the DOC_AUDIT_TOKEN secret, so the audit can open its findings pull request with Actions' own pull request setting left off (generator 0.1.2), and pins doc-audit to the doc tag's commit (generator 0.1.3). Draft until generator-v0.1.3 is tagged."
+  "notes": "The doc-audit stub passes the DOC_AUDIT_TOKEN secret, so the audit can open its findings pull request with Actions' own pull request setting left off (generator 0.1.2), and pins doc-audit to the doc tag's commit (generator 0.1.3). Graph 0.1.2 reads Python files that start with a byte-order mark. Draft until generator-v0.1.3 and graph-v0.1.2 are tagged."
 }

@@ -13,7 +13,7 @@ The site is four manuals, after Code_Aster's U/R/V/D structure.
 |---|---|---|
 | **U**, use | Install, tutorials, how-to guides, API reference, defaults, errors, limits | Derivations (cite R) |
 | **R**, reference | Definitions, assumptions and equation-by-equation derivations of every formula the code evaluates; the implementing function; limits | Usage recipes, evidence |
-| **V**, validation | The code against closed forms, independent computations or published data, with the tolerance and the test that keeps it in CI | New theory |
+| **V**, validation | The code against closed forms, independent computations or published data, with the tolerance and the test that keeps it in CI ([local V&V](verification_and_validation/local.md)) | New theory |
 | **D**, development | Architecture, workflow, testing, CI, releases, decisions, roadmap, bug log, feature log, tracker | User instructions |
 
 Each manual has an index page (`docs/u/index.md`, `docs/r/index.md`, ...) with a
@@ -187,6 +187,14 @@ Closed entries are never deleted; a wrong first diagnosis is struck through or
 narrated. A follow-on of the same mechanism updates the same ID; a distinct
 symptom gets a new one. An intended design change is not a bug.
 
+Every tool repository has a bug log from its first release, even an empty one:
+a Markdown page under `docs/` whose file name contains `bug_log`, usually
+`docs/d/D<n>_bug_log.md`; an area with its own log has its own page. A pull
+request labelled `bug` changes a bug log page, and the shared check
+`conventional / bug-log` fails it otherwise. A fix to CI or tooling only is not
+a defect in the package: it takes the `maintenance` label, not `bug`. The
+settings audit reports a repository with no bug log page.
+
 ## Repository files
 
 | File | Role |
@@ -203,3 +211,35 @@ Package metadata names the same licence. In `pyproject.toml`, use the SPDX form
 `license = "MIT"` with `license-files = ["LICENSE"]` (PEP 639; needs
 `setuptools>=77`), and no `License ::` classifier, which PEP 639 forbids next to
 it. In `package.json`, `"license": "MIT"`, private packages included.
+
+### README badges
+
+One line of badges sits directly under the README's title, in this order. A
+badge shows a fact a reader would otherwise have to look up; it is not
+decoration. Each one links to the thing it reports.
+
+| Badge | Source | Links to | When |
+|---|---|---|---|
+| tests | `tests.yml` workflow badge on `main` | the workflow's runs | always |
+| coverage | the coverage service's badge for `main` | the coverage report | once the repository uploads coverage |
+| CodeQL | `codeql.yml` workflow badge on `main` | the workflow's runs | always |
+| docs | `docs.yml` workflow badge on `main` | the Pages site | with a docs site |
+| docs audit | `doc-audit.yml` workflow badge on `main` | the workflow's runs | once the docs audit is adopted |
+| release | shields.io `github/v/tag`, `sort=semver` | the releases page | always |
+| Python | shields.io `python/required-version-toml` on `pyproject.toml` | `pyproject.toml` | with a `pyproject.toml` |
+| licence | shields.io `github/license` | `LICENSE` | always |
+| Ruff | Ruff's own endpoint badge | Ruff | when Ruff lints the code |
+| DOI | the archive's DOI badge | the DOI | once a release is archived (Zenodo) |
+| PyPI | shields.io `pypi/v` | the PyPI page | only if the package publishes to PyPI |
+
+- Use dynamic badges, never a hand-written version, Python range or licence
+  name: they go stale.
+- A repository that tags more than one package filters the release badge to
+  its own tag prefix (`filter=standard-v*`).
+- A badge whose source does not exist yet (no coverage upload, no archive) is
+  left out until it does, not shown broken.
+- No vanity badges: stars, forks, downloads, last commit, "made with".
+- A badge never names, links to or reads from a private repository; a public
+  README shows only public sources.
+- A private repository uses the same set, minus badges its services cannot
+  read (shields.io and Pages cannot see a private repository).

@@ -24,6 +24,8 @@ twelfth. Three were real and are resolved; five are noise; four are deferred.
 | doc-0010 | `test_mirror_missing` | `scripts/check_links.py` | **accepted, resolved** | There was no test. `tests/test_check_links.py` adds three. |
 | doc-0011 | `test_mirror_missing` | `scripts/targets.py` | **accepted, resolved** | There was no test. `tests/test_targets.py` adds three. |
 | doc-0012 | `opaque_name` | `scripts/check_links.py` | rejected as noise | Filed once doc-0004 was fixed: with a caller, `check_links.main` reaches `derived` and the naming detector sees `main`. As doc-0003. |
+| doc-0013 | `opaque_name` | `scripts/local_result.py` | rejected as noise | `main`, as doc-0003. The script's other vague names (`git`, `get_ok`, `run`) were renamed before it merged, so they filed nothing. |
+| doc-0014 | `opaque_name` | `scripts/local_result.py` | deferred | As doc-0006. |
 
 A resolved finding names `detector:naming@0.4.0` as its resolver: the detector
 that filed it ran again after the fix and filed nothing. The disposition is a

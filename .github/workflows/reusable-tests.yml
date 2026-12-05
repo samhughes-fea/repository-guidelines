@@ -42,6 +42,10 @@ on:
         description: Space-separated module prefixes the wheel alone need not import (optional extras).
         type: string
         default: ""
+      coverage-floor:
+        description: Lowest total coverage, in percent, a full run accepts (0 for none). The fast lane runs part of the suite, so it is not held to it.
+        type: number
+        default: 0
 
 permissions:
   contents: read
@@ -129,11 +133,13 @@ jobs:
         env:
           MARKER: ${{ needs.plan.outputs.marker }}
           COVER: ${{ inputs.coverage && matrix.python-version == needs.plan.outputs.newest && inputs.package || '' }}
+          FLOOR: ${{ inputs.coverage-floor }}
         run: |
           args=(-q -n auto --durations=15)
           if [ -n "$MARKER" ]; then args+=(-m "$MARKER"); fi
           if [ -n "$COVER" ]; then
             args+=("--cov=$COVER" --cov-report=term "--cov-report=markdown-append:$GITHUB_STEP_SUMMARY")
+            if [ -z "$MARKER" ] && [ "$FLOOR" != "0" ]; then args+=("--cov-fail-under=$FLOOR"); fi
           fi
           python -m pytest "${args[@]}"
 

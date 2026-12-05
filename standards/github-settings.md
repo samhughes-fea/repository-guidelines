@@ -9,24 +9,38 @@ drift.
 | Setting | Value |
 |---|---|
 | Features | Issues on; Projects on; Wiki **off**; Discussions off unless needed |
-| Pull requests | Squash merging only; default commit message **Pull request title and description** |
+| Pull requests | Squash merging only (merge commits and rebase merging off); default commit message **Pull request title and description** |
 | | Always suggest updating pull request branches: on |
 | | Allow auto-merge: on |
 | | Automatically delete head branches: on |
 | Default branch | `main` |
+
+The squash commit message must not be "Default message": that copies every
+branch commit's message, trailers included, into `main`, past the
+[authorship](commits.md#authorship) check on the pull request body.
 
 ## Rulesets
 
 **`main`** (branch ruleset, target the default branch):
 
 - Restrict deletions; block force pushes; require linear history.
-- Require a pull request before merging; dismiss stale approvals on new commits;
-  require conversation resolution.
+- Require a pull request before merging; required approvals **0** while the
+  maintainer is the only one (GitHub does not count an author's own approval);
+  dismiss stale approvals on new commits; require conversation resolution;
+  allowed merge methods: **Squash** only.
 - Require status checks to pass, with "require branches to be up to date"; the
-  checks are listed in [ci](ci.md#required-checks).
-- Bypass: the maintainer, for emergencies only.
+  checks are listed in [ci](ci.md#required-checks). Add a check only once it
+  has run in the repository, or GitHub cannot find it by name.
+- Set each required check's source to **any source**. GitHub sets a new
+  required check to the app that last reported it (GitHub Actions), and then a
+  commit status from the maintainer cannot meet it; the
+  [local fallback](ci.md#when-actions-cannot-run) needs `tests / result` to
+  accept one.
+- Bypass: the Repository admin role, mode "For pull requests only", for
+  emergencies; nobody pushes straight to `main`.
 
-**`v*` tags** (tag ruleset):
+**`v*` tags** (tag ruleset; in this repository, every release tag pattern:
+`standard-v*`, `contracts-v*`, `graph-v*`, `doc-v*`, `generator-v*`):
 
 - Restrict updates and restrict deletions, so tags are permanent.
 - If "restrict creations" is also set, GitHub Actions must be on the bypass list or
@@ -42,6 +56,7 @@ convention and the audit report.
 |---|---|
 | Workflow permissions | Read repository contents (read-only `GITHUB_TOKEN`) |
 | Allow Actions to create and approve pull requests | Off |
+| Fork pull request workflows | Require approval for first-time contributors |
 
 Leave "create and approve" off: it is one setting, and an approval by Actions
 could satisfy the review a ruleset requires. A workflow that opens pull requests
@@ -51,7 +66,6 @@ on that repository only ([data-and-security](data-and-security.md#secrets)). The
 documentation audit reads it from the `DOC_AUDIT_TOKEN` repository secret; without
 it the audit pushes its findings branch and links it, and a person opens the pull
 request.
-| Fork pull request workflows | Require approval for first-time contributors |
 
 ## Environments
 

@@ -17,6 +17,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -31,6 +32,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from render import standard_version  # noqa: E402
 
 API = "https://api.github.com"
+
+# A bug log page's path (standards/documentation.md#bug-and-feature-logs); the
+# shared pull request check's `bug-log` default is the same pattern.
+BUG_LOG_RE = re.compile(r"^docs/(.*/)?[^/]*bug_log[^/]*\.md$")
 
 # Getter: path -> (status, json). Injected so tests need no network.
 Getter = Callable[[str], tuple[int, object]]
@@ -116,6 +121,8 @@ def audit_repo(get: Getter, owner: str, name: str, cfg: dict, version: str) -> l
         else:
             out.append(Result(name, "Pages built by Actions", "fail", f"HTTP {status}: Pages not set up"))
 
+    out.append(audit_bug_log(get, owner, name))
+
     # Every synced file starts with a header naming the standard's version.
     status, readme = get(f"/repos/{owner}/{name}/contents/.github/workflows/pr-title.yml")
     if status == 200 and isinstance(readme, dict) and readme.get("content"):
@@ -125,6 +132,18 @@ def audit_repo(get: Getter, owner: str, name: str, cfg: dict, version: str) -> l
     else:
         out.append(Result(name, f"Synced standard is {version}", "fail", "not synced yet"))
     return out
+
+
+def audit_bug_log(get: Getter, owner: str, name: str) -> Result:
+    """Whether the default branch holds a bug log page."""
+    status, tree = get(f"/repos/{owner}/{name}/git/trees/HEAD?recursive=1")
+    if status != 200 or not isinstance(tree, dict):
+        return Result(name, "Bug log page in docs/", "unknown", f"HTTP {status}")
+    pages = [e["path"] for e in tree.get("tree") or [] if e.get("type") == "blob" and BUG_LOG_RE.match(e["path"])]
+    if pages:
+        return Result(name, "Bug log page in docs/", "ok", ", ".join(pages))
+    detail = "no docs/**/*bug_log*.md" + (" (tree truncated)" if tree.get("truncated") else "")
+    return Result(name, "Bug log page in docs/", "fail", detail)
 
 
 def audit_rulesets(get: Getter, owner: str, name: str) -> list[Result]:
