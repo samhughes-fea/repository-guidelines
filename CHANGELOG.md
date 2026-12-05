@@ -17,6 +17,11 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `tests`: the `examples` job sets `EXAMPLES_LANE` to `fast` on a pull request
+  and `full` otherwise; `run_all.py` may leave out slow examples in the fast lane
+  ([testing](standards/testing.md#examples)). A full run's examples get 90
+  minutes (#53).
+
 - A repository not in `repos.yml` (a private one) keeps its values in its own
   `.github/standard.yml` and renders its files with `render.py --values`, in
   place of writing them by hand; with `private: true` it gets no `codeql.yml`
