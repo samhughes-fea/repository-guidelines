@@ -4,6 +4,11 @@
 ([framework/VERSIONING.md](../../framework/VERSIONING.md)). Each line ends with
 its pull request.
 
+## 0.1.2
+
+- The Python extractor reads a source file that starts with a byte-order mark,
+  as Python does, instead of stopping the whole extraction on it.
+
 ## 0.1.1
 
 - Depends on `@devloop/contracts` ^0.2.0 (provenance v2); no behaviour change (#22).

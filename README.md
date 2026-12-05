@@ -1,5 +1,11 @@
 # repository-guidelines
 
+[![ci](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/ci.yml)
+[![checks](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/checks.yml)
+[![self-check](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/self-check.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/repository-guidelines/actions/workflows/self-check.yml)
+[![standard](https://img.shields.io/github/v/tag/samhughes-fea/repository-guidelines?filter=standard-v*&label=standard&sort=semver)](CHANGELOG.md)
+[![licence](https://img.shields.io/github/license/samhughes-fea/repository-guidelines?label=licence)](LICENSE)
+
 This repository makes engineering judgement executable, versioned and measurable: it
 defines convention domains (each an instrument for one dimension of code health), the
 contracts every finding and policy must satisfy, the machinery that detects and audits
@@ -11,6 +17,7 @@ by pinning one manifest. To adopt it, start at [`adopters/`](adopters/README.md)
 | You want to | Read |
 |---|---|
 | Work in one of the tool repositories (how issues, commits, pull requests, tests, docs and releases are done) | [`standards/`](standards/README.md), starting with [principles](standards/principles.md) and [repo-types](standards/repo-types.md) |
+| Set up a new repository (settings, permissions, secrets, sync, first release) | [new-repository](standards/new-repository.md), a checklist in order |
 | Know why a rule is what it is | [`decisions/`](decisions/README.md) |
 | Run the documentation audit in your repository | [`adopters/`](adopters/README.md), then the [documentation convention](conventions/documentation/spec.md) |
 | Change this repository | [AGENTS.md](AGENTS.md): its rules and the checks to run |

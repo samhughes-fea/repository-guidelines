@@ -35,3 +35,4 @@ jobs:
       install: @@tests_install@@
       coverage: @@coverage@@
       core-install-skip: "@@core_install_skip@@"
+      coverage-floor: @@coverage_floor@@
