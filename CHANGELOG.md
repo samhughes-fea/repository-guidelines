@@ -17,6 +17,13 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `standards`: every mesh convergence study (observed order, Richardson
+  extrapolation, GCI) uses gci, pinned by tag, as
+  an optional `convergence` extra or a `dev` dependency, with the method of
+  Celik et al. (2008) and a fixed list of what the V manual page reports
+  (G-0028) (#50). `repos.yml` lists gci as a
+  layer 1 tool (#50).
+
 - `tests`: the `examples` job sets `EXAMPLES_LANE` to `fast` on a pull request
   and `full` otherwise; `run_all.py` may leave out slow examples in the fast lane
   ([testing](standards/testing.md#examples)). A full run's examples get 90
