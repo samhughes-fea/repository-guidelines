@@ -132,7 +132,7 @@ def resolve_relative(mod: str, is_package: bool, level: int, target: str | None)
 
 
 def extract(root: Path, path: Path) -> dict:
-    text = path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8-sig")  # Python accepts a byte-order mark
     tree = ast.parse(text, filename=str(path))
     mod = module_id(root, path)
     is_package = path.name == "__init__.py"

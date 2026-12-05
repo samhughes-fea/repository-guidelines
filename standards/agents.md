@@ -40,7 +40,8 @@ This list is copied, word for word, into the shared block of every repository's
    Record a lasting one in `docs/decisions/`.
 9. **Releases follow the workflow.** Agents prepare release pull requests; merging
    one is the release ([releasing](releasing.md)). Never push or move a tag.
-10. **Label everything**: one type, its areas, any flag ([labels](labels.md)).
+10. **Label everything**: one type, its areas, any flag, using only labels
+    that exist; never create one ([labels](labels.md)).
 11. **Example figures are committed** and embedded in the example README; commit a
     regenerated PNG only when the example's subject changed
     ([documentation](documentation.md#figures)).
@@ -49,6 +50,12 @@ This list is copied, word for word, into the shared block of every repository's
 13. **Commit as the owner.** Set git's author to the repository owner and add no
     co-author trailer, session link or generated-by line
     ([commits](commits.md#authorship)).
+14. **Log a bug when you find it.** Before fixing a defect, add its entry to the
+    D manual's bug log: next ID, status **Open**, symptom, evidence, issue. The
+    fixing pull request carries the `bug` label, adds a test that fails before
+    the fix, and moves the entry to **Fixed** with its verification and PR; the
+    `conventional / bug-log` check fails a `bug` pull request that leaves the
+    bug log unchanged ([documentation](documentation.md#bug-and-feature-logs)).
 
 ## Writing for agents
 

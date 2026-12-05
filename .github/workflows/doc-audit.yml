@@ -29,8 +29,8 @@ on:
     inputs:
       ref:
         description: >-
-          The doc-v* tag of this repository to run, the same one the caller pins
-          in `uses:`. A called workflow cannot read the ref its caller pinned, so
+          The doc-v* tag of this repository to run, or that tag's commit, the same
+          one the caller pins in `uses:`. A called workflow cannot read the ref its caller pinned, so
           the caller passes it twice; the generator writes both from one answer.
         type: string
         required: true

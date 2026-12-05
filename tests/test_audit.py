@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -40,7 +41,7 @@ TAG_RS = {
 }
 
 
-def fake(repo: dict, rulesets: bool = True, synced: bool = True):
+def fake(repo: dict, rulesets: bool = True, synced: bool = True, bug_log: bool = True):
     version = standard_version()
     head = f"# Synced from the shared development standard {version}. Edit it there, not here.\nname: x\n"
 
@@ -61,6 +62,9 @@ def fake(repo: dict, rulesets: bool = True, synced: bool = True):
             return 200, {"variables": []}
         if "/actions/secrets" in path:
             return 200, {"secrets": []}
+        if path.endswith("/git/trees/HEAD?recursive=1"):
+            page = "docs/d/D6_bug_log.md" if bug_log else "docs/d/D1_workflow.md"
+            return 200, {"tree": [{"path": "docs/d", "type": "tree"}, {"path": page, "type": "blob"}]}
         if path.endswith("/contents/.github/workflows/pr-title.yml"):
             return (200, {"content": base64.b64encode(head.encode()).decode()}) if synced else (404, None)
         return 200, repo
@@ -212,3 +216,18 @@ def test_token_without_variables_or_secrets_read_is_unknown() -> None:
     res = run_actions(get)
     for check in ("Actions variables all read", "Actions secrets all read", "No pins or lists in variables"):
         assert res[check].status == "unknown"
+
+
+def test_missing_bug_log_is_reported() -> None:
+    res = audit.audit_repo(fake(GOOD_REPO, bug_log=False), "o", "r", {}, standard_version())
+    assert [r.status for r in res if r.check == "Bug log page in docs/"] == ["fail"]
+
+
+def test_bug_log_pattern_matches_the_pull_request_check() -> None:
+    workflow = (ROOT / ".github/workflows/reusable-pr-title.yml").read_text()
+    default = re.search(r"bug-log:\n(?:\s+\w+:.*\n)*?\s+default: '(.+)'", workflow).group(1)
+    assert default == audit.BUG_LOG_RE.pattern
+    for path in ("docs/d/D6_bug_log.md", "docs/frames/bug_log.md"):
+        assert audit.BUG_LOG_RE.match(path)
+    for path in ("src/bug_log.md", "docs/d/bug_log.py", "README.md"):
+        assert not audit.BUG_LOG_RE.match(path)

@@ -26,5 +26,6 @@ jobs:
     with:
       package: "@@package@@"
       version-line: "@@version_line@@"
+      version-file: "@@version_file@@"
       stable: @@stable@@
       sha: ${{ inputs.sha }}

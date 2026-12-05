@@ -2,6 +2,12 @@
 
     python scripts/render.py --repo implicit-geometry-kernel --target ../implicit-geometry-kernel
     python scripts/render.py --repo shell-fem --target /tmp/shell-fem --check
+    python scripts/render.py --values ../orchestrator/.github/standard.yml --target ../orchestrator
+
+A repository that is not listed in repos.yml (a private one) keeps the same
+values in its own `.github/standard.yml`, with its `repo` name and `owner`
+added, and renders from that file with --values
+(standards/repo-profile.md#a-repository-not-in-reposyml).
 
 Writes, relative to the target:
 
@@ -12,8 +18,10 @@ Writes, relative to the target:
 - the block of each file under sync/blocks/ between the guidelines markers of
   the target file (the file is created with only the block if it is missing).
 
-It deletes the paths in RETIRED: files earlier versions of the standard copied
-into the repositories and that now live only in the guidelines repository.
+It deletes the paths in RETIRED: files earlier versions of the standard had
+the repositories carry and whose content now lives in the guidelines
+repository (the standard's pages, the shared labels; a repository's own label
+file, whose values are now in repos.yml).
 
 --check writes nothing and exits 1 when the target differs (a list of paths is
 printed; a deleted path is printed with a leading "-").
@@ -37,12 +45,21 @@ SYNC = ROOT / "sync"
 # The standards are read in the guidelines repository; tool repositories link here.
 GUIDE_URL = "https://github.com/{owner}/repository-guidelines/blob/main/standards"
 
-# Paths earlier versions of the standard wrote into each repository. A file or
+# Files a private repository does not get: code scanning of a private
+# repository needs GitHub Advanced Security, and the private-words scan guards
+# public text only.
+PUBLIC_ONLY = (
+    Path(".github/workflows/codeql.yml"),
+    Path(".github/workflows/private-words.yml"),
+)
+
+# Paths earlier versions of the standard had each repository carry. A file or
 # directory here is deleted from the target.
 RETIRED = (
     Path("docs/conventions/standard"),
     Path(".github/repo.yml"),
     Path(".github/labels.base.yml"),
+    Path(".github/labels.yml"),
 )
 
 BLOCK_RE = re.compile(
@@ -110,6 +127,25 @@ def shared_checklist() -> str:
     return standard_section("pull-requests.md", "## Checklist (shared part of the template)", re.compile(r"- \[ \] "))
 
 
+def scopes(cfg: dict) -> dict[str, str]:
+    """The repository's scopes, each with its area label's description. A
+    scope is a commit scope and an `area:` label (standards/labels.md)."""
+    value = cfg.get("scopes") or {}
+    if not isinstance(value, dict):
+        raise SystemExit("repos.yml: scopes is a mapping of scope to description")
+    return value
+
+
+def json_block(value: object, indent: int = 8) -> str:
+    """`value` as JSON in a YAML literal block, one entry per line, for a
+    workflow input placed at `indent` spaces."""
+    if not value:
+        return json.dumps(json.dumps(value))
+    pad = " " * indent
+    text = json.dumps(value, indent=2, ensure_ascii=False)
+    return "|\n" + "\n".join(pad + line for line in text.splitlines())
+
+
 def load_repos() -> dict:
     return yaml.safe_load((ROOT / "repos.yml").read_text())
 
@@ -161,12 +197,32 @@ class Plan:
     retire: list[Path]  # paths relative to target to delete
 
 
-def plan(repo: str, target: Path) -> Plan:
+def listed(repo: str) -> tuple[str, dict]:
+    """The owner and values of a repository listed in repos.yml."""
     data = load_repos()
     if repo not in data["repos"]:
         raise SystemExit(f"{repo} is not in repos.yml")
-    cfg = data["repos"][repo]
-    owner = data["owner"]
+    return data["owner"], data["repos"][repo]
+
+
+def from_file(path: Path) -> tuple[str, str, dict]:
+    """The name, owner and values of a repository not listed in repos.yml,
+    from its own values file: a repos.yml entry plus `repo` and `owner`."""
+    cfg = yaml.safe_load(path.read_text()) or {}
+    for key in ("repo", "owner", "profile"):
+        if not cfg.get(key):
+            raise SystemExit(f"{path}: no '{key}'")
+    if cfg["repo"] in load_repos()["repos"]:
+        raise SystemExit(f"{cfg['repo']} is listed in repos.yml; render it with --repo")
+    return cfg.pop("repo"), cfg.pop("owner"), cfg
+
+
+def plan(repo: str, target: Path, owner: str | None = None, cfg: dict | None = None) -> Plan:
+    """What to write into `target` for `repo`: its values from repos.yml, or
+    `owner` and `cfg` for a repository that is not listed there."""
+    if cfg is None:
+        owner, cfg = listed(repo)
+    assert owner is not None
     version = standard_version()
     plan_doc = cfg.get("plan-doc")
     tests = cfg.get("tests", {})
@@ -179,9 +235,16 @@ def plan(repo: str, target: Path) -> Plan:
         else f"https://github.com/{owner}/{repo}#readme",
         "guide_url": GUIDE_URL.format(owner=owner),
         "plan_doc_line": f"\nThis repository's plan doc is `{plan_doc}`.\n" if plan_doc else "",
-        "scopes": " ".join(cfg.get("scopes", [])),
+        "scopes": " ".join(scopes(cfg)),
+        # The label sync's inputs (reusable-label-sync.yml): JSON in a YAML
+        # block, the scopes with their descriptions and the own labels.
+        "areas": json_block(scopes(cfg)),
+        "labels": json_block(cfg.get("labels", [])),
         "package": cfg.get("package", ""),
         "version_line": str(cfg.get("version-line", "")),
+        # Where release.yml reads __version__; a package laid out as src/ itself
+        # (package-dir) names its own file.
+        "version_file": cfg.get("version-file", f"src/{cfg.get('package', '')}/__init__.py"),
         "stable": "true" if cfg.get("stable") else "false",
         "workflows_sha": workflows_sha(),
         # The shared test workflow's inputs (reusable-tests.yml).
@@ -191,6 +254,7 @@ def plan(repo: str, target: Path) -> Plan:
         "tests_install": json.dumps(tests.get("install", 'pip install -e ".[dev]"')),
         "coverage": "false" if tests.get("coverage") is False else "true",
         "core_install_skip": " ".join(tests.get("core-install-skip", [])),
+        "coverage_floor": str(tests.get("coverage-floor", 0)),
     }
     files: dict[Path, str] = {}
     # Rendered from the standard first, so their links' @@guide_url@@ is filled
@@ -203,6 +267,9 @@ def plan(repo: str, target: Path) -> Plan:
             raise SystemExit(f"no sync/{layer}/ for profile {cfg['profile']}")
         for src in sorted(p for p in base.rglob("*") if p.is_file()):
             rel = src.relative_to(base)
+            if cfg.get("private") and rel in PUBLIC_ONLY:
+                files.pop(rel, None)
+                continue
             files[rel] = with_header(rel, substitute(src.read_text(), values), version)
 
     for src in sorted(p for p in (SYNC / "blocks").rglob("*") if p.is_file()):
@@ -212,18 +279,25 @@ def plan(repo: str, target: Path) -> Plan:
         text = PLACEHOLDER_RE.sub(lambda m: blocks.get(m.group(1), m.group(0)), src.read_text())
         files[rel] = merge_block(existing, substitute(text, values), version)
 
-    retire = [rel for rel in RETIRED if (target / rel).exists()]
+    gone = RETIRED + (PUBLIC_ONLY if cfg.get("private") else ())
+    retire = [rel for rel in gone if (target / rel).exists()]
     return Plan(files, retire)
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--repo", required=True)
+    source = ap.add_mutually_exclusive_group(required=True)
+    source.add_argument("--repo", help="a repository listed in repos.yml")
+    source.add_argument("--values", type=Path, help="the values file of a repository not listed there")
     ap.add_argument("--target", required=True, type=Path)
     ap.add_argument("--check", action="store_true", help="report differences, write nothing")
     args = ap.parse_args(argv)
 
-    result = plan(args.repo, args.target)
+    if args.values:
+        repo, owner, cfg = from_file(args.values)
+        result = plan(repo, args.target, owner, cfg)
+    else:
+        result = plan(args.repo, args.target)
     changed = []
     for rel, content in sorted(result.files.items()):
         dest = args.target / rel

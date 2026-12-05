@@ -1,8 +1,10 @@
 name: doc-audit
 
-# Runs the documentation audit from [[ source_repo ]] at [[ doc_ref ]] and opens a
-# pull request with any new findings for a human to triage. Nothing merges by
-# itself. Jobs outside the generated block are yours.
+# Runs the documentation audit from [[ source_repo ]] at [[ doc_ref ]], pinned to
+# that tag's commit because a tag can move, and puts any new findings on the
+# devloop/doc-audit branch for a human to triage. With the DOC_AUDIT_TOKEN secret
+# it also opens the pull request; without it the run links the branch in its
+# summary. Nothing merges by itself. Jobs outside the generated block are yours.
 on:
   workflow_dispatch:
   push:
@@ -17,9 +19,11 @@ jobs:
     permissions:
       contents: write # the findings branch
       pull-requests: write # the findings pull request
-    uses: [[ source_repo ]]/.github/workflows/doc-audit.yml@[[ doc_ref ]]
+    uses: [[ source_repo ]]/.github/workflows/doc-audit.yml@[[ doc_sha ]] # [[ doc_ref ]]
     with:
-      ref: [[ doc_ref ]]
+      ref: [[ doc_sha ]] # [[ doc_ref ]]
       policy: .docs-policy.yml
       store: .docs-findings
+    secrets:
+      token: ${{ secrets.DOC_AUDIT_TOKEN }} # opens the findings pull request; without it the branch is pushed and linked
   # <<< devloop:generated

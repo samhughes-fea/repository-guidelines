@@ -7,7 +7,8 @@ name: reusable-tests
 #   lint         pip install -r requirements/lint.txt; ruff check .; mypy
 #   pytest       the suite, in the fast lane on pull requests (below)
 #   core-install build, twine check, import every module from the wheel alone
-#   examples     python examples/run_all.py (skipped when it does not exist)
+#   examples     python examples/run_all.py (skipped when it does not exist);
+#                EXAMPLES_LANE says fast or full, so it may leave out slow examples
 # Fast lane: a pull request runs the tests not marked slow, in parallel, on the
 # oldest and newest Python. A push to main, the nightly schedule, a manual run
 # and a pull request labelled full-ci run every test on every version.
@@ -42,6 +43,10 @@ on:
         description: Space-separated module prefixes the wheel alone need not import (optional extras).
         type: string
         default: ""
+      coverage-floor:
+        description: Lowest total coverage, in percent, a full run accepts (0 for none). The fast lane runs part of the suite, so it is not held to it.
+        type: number
+        default: 0
 
 permissions:
   contents: read
@@ -129,11 +134,13 @@ jobs:
         env:
           MARKER: ${{ needs.plan.outputs.marker }}
           COVER: ${{ inputs.coverage && matrix.python-version == needs.plan.outputs.newest && inputs.package || '' }}
+          FLOOR: ${{ inputs.coverage-floor }}
         run: |
           args=(-q -n auto --durations=15)
           if [ -n "$MARKER" ]; then args+=(-m "$MARKER"); fi
           if [ -n "$COVER" ]; then
             args+=("--cov=$COVER" --cov-report=term "--cov-report=markdown-append:$GITHUB_STEP_SUMMARY")
+            if [ -z "$MARKER" ] && [ "$FLOOR" != "0" ]; then args+=("--cov-fail-under=$FLOOR"); fi
           fi
           python -m pytest "${args[@]}"
 
@@ -190,7 +197,8 @@ jobs:
   examples:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The fast lane leaves out the examples a repository marks slow.
+    timeout-minutes: ${{ needs.plan.outputs.marker != '' && 30 || 90 }}
     steps:
       - uses: actions/checkout@v7
       - id: has
@@ -225,6 +233,8 @@ jobs:
         run: bash -euo pipefail -c "$INSTALL"
       - name: Run every example
         if: steps.has.outputs.run == 'true'
+        env:
+          EXAMPLES_LANE: ${{ needs.plan.outputs.marker != '' && 'fast' || 'full' }}
         run: python examples/run_all.py
 
   result:

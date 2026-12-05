@@ -26,6 +26,20 @@ repository.
 - If private data is committed by mistake: stop, tell the maintainer, and do not
   push further commits on top. Removing it from history is the maintainer's call.
 
+### The private-words check
+
+Every public repository runs `private-words.yml` (synced; the steps are
+`reusable-private-words.yml` and the scan `shared/private_words.py` here) on each
+pull request and each push to `main`. It fails when any tracked file, or the pull
+request's title, body or commit messages, holds one of the confidential words:
+the names of the private repositories, data sets, projects and clients. The words
+live only in the repository's `PRIVATE_WORDS` Actions secret, one per line or
+separated by `|`, never in a file, and a hit is reported by file and line, never by
+the word. The check `private-words / scan` is required on `main`
+([ci](ci.md#required-checks)), so no merge from any branch, person or tool can
+bring a private name back. An empty secret fails the check, so a repository
+without the words is visibly unguarded rather than silently passing.
+
 ## Secrets
 
 - No credentials in code, configuration, notebooks or logs. Use repository or

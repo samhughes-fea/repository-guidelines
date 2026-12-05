@@ -1,9 +1,11 @@
 name: pr-title
 
-# The PR title must be a Conventional Commit; the check itself is shared.
+# The PR title must be a Conventional Commit, the owner the only author, and the
+# PR carries one type label; the checks themselves are shared. Lines that agent
+# tooling adds to the PR body are removed first, which needs write access.
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -11,6 +13,9 @@ permissions:
 
 jobs:
   conventional:
+    permissions:
+      contents: read
+      pull-requests: write # the strip-attribution job edits the PR body
     uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-pr-title.yml@@@workflows_sha@@ # pinned by the sync
     with:
       scopes: "@@scopes@@"

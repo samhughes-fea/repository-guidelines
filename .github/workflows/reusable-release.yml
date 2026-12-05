@@ -3,8 +3,8 @@ name: reusable-release
 # Called by each python-package repository's release.yml. Makes a release: the
 # vX.Y.Z tag, and the GitHub release with the sdist and wheel and their build
 # provenance. Rules: standards/releasing.md. The caller passes its values
-# (`package`, `version-line`, `stable`) and keeps the triggers, so the events
-# below are the caller's:
+# (`package`, `version-file`, `version-line`, `stable`) and keeps the triggers,
+# so the events below are the caller's:
 #
 # - push to main: when a commit in the push is a merged release PR
 #   ("chore(release): prepare X.Y.Z", as a squash subject or as the PR title in
@@ -33,9 +33,14 @@ on:
   workflow_call:
     inputs:
       package:
-        description: "Import name; the version is src/<package>/__init__.py's __version__"
+        description: "Import name"
         required: true
         type: string
+      version-file:
+        description: "The file whose __version__ is the version; empty for src/<package>/__init__.py"
+        required: false
+        type: string
+        default: ""
       version-line:
         description: "Releases must match this prefix (e.g. \"0.9\"); empty for none"
         required: false
@@ -86,6 +91,7 @@ jobs:
           INPUT_SHA: ${{ inputs.sha }}
           BEFORE: ${{ github.event.before }}
           PACKAGE: ${{ inputs.package }}
+          VERSION_FILE: ${{ inputs.version-file }}
           VERSION_LINE: ${{ inputs.version-line }}
           STABLE: ${{ inputs.stable }}
         run: |
@@ -141,7 +147,8 @@ jobs:
           package="$PACKAGE"; line="$VERSION_LINE"; stable="$STABLE"
 
           # __version__ at that commit.
-          version=$(git show "$sha:src/${package}/__init__.py" | python3 -c "import ast, sys; tree = ast.parse(sys.stdin.read()); print(next(n.value.value for n in tree.body if isinstance(n, ast.Assign) and any(getattr(t, 'id', '') == '__version__' for t in n.targets)))")
+          version_file="${VERSION_FILE:-src/${package}/__init__.py}"
+          version=$(git show "$sha:${version_file}" | python3 -c "import ast, sys; tree = ast.parse(sys.stdin.read()); print(next(n.value.value for n in tree.body if isinstance(n, ast.Assign) and any(getattr(t, 'id', '') == '__version__' for t in n.targets)))")
           tag="v${version}"
           echo "commit ${sha}, __version__ ${version}"
 
@@ -213,11 +220,13 @@ jobs:
           persist-credentials: false
       # The release commit is checked out only after this job confirms it is on
       # main (protected), so no code from outside main is built or run here.
+      # fetch-depth: 0 already fetched origin/main; no second fetch, since
+      # persist-credentials: false leaves none for it and a private repository
+      # refuses an unauthenticated fetch.
       - name: Check out the release commit
         env:
           SHA: ${{ needs.resolve.outputs.sha }}
         run: |
-          git fetch origin main
           git merge-base --is-ancestor "${SHA}" origin/main || { echo "::error::${SHA} is not on main"; exit 1; }
           git checkout --detach "${SHA}"
       - uses: actions/setup-python@v7
@@ -290,11 +299,13 @@ jobs:
           persist-credentials: false
       # The release commit is checked out only after this job confirms it is on
       # main (protected), so no code from outside main is built or run here.
+      # fetch-depth: 0 already fetched origin/main; no second fetch, since
+      # persist-credentials: false leaves none for it and a private repository
+      # refuses an unauthenticated fetch.
       - name: Check out the release commit
         env:
           SHA: ${{ needs.resolve.outputs.sha }}
         run: |
-          git fetch origin main
           git merge-base --is-ancestor "${SHA}" origin/main || { echo "::error::${SHA} is not on main"; exit 1; }
           git checkout --detach "${SHA}"
       - uses: actions/download-artifact@v8

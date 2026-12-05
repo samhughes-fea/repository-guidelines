@@ -43,6 +43,12 @@ Numbered examples are executable documentation. `examples/run_all.py` runs every
 example script, and CI runs it on each pull request (`examples` job). An example
 that needs private data or a system tool skips with a message.
 
+In the [fast lane](ci.md#pull-request-fast-lane) CI sets `EXAMPLES_LANE=fast`, and
+`run_all.py` may leave out the examples it lists as slow (over about a minute
+each); `main`, the nightly run and `full-ci` set `full` and run them all. Why: a
+few full-size examples (whole blades, convergence studies) take most of an hour,
+which a pull request should not wait for.
+
 ## Private data
 
 Tests that read private data find the checkout through `PRIVATE_DATA_DIR` or a
