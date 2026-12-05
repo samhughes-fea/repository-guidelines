@@ -76,7 +76,8 @@ def parse_remote(url: str) -> tuple[str, str]:
     return m.group(1), m.group(2)
 
 
-def git(repo_dir: Path, *args: str) -> str:
+def git_output(repo_dir: Path, *args: str) -> str:
+    """Standard output of a git command run in the tool repository's checkout."""
     return subprocess.run(
         ["git", "-C", str(repo_dir), *args], check=True, capture_output=True, text=True
     ).stdout
@@ -127,36 +128,38 @@ def pytest_command(python: str, repo_dir: Path, extra: list[str]) -> list[str]:
     return cmd + extra
 
 
-def get_ok(request: Request, path: str) -> object:
+def get_json(request: Request, path: str) -> object:
+    """The JSON body of a GET that must succeed; refuses on any other status."""
     status, data = request("GET", path, None)
     if status != 200:
         raise Refused(f"GitHub answered HTTP {status} for {path}; check the token and its permissions")
     return data
 
 
-def run(args: argparse.Namespace, request: Request, confirm: Callable[[str], bool]) -> int:
+def post_local_result(args: argparse.Namespace, request: Request, confirm: Callable[[str], bool]) -> int:
+    """Check the pull request and checkout, run pytest, and post the status if it passes."""
     repo_dir = Path(args.repo_dir).resolve()
-    owner, name = parse_remote(git(repo_dir, "remote", "get-url", args.remote))
+    owner, name = parse_remote(git_output(repo_dir, "remote", "get-url", args.remote))
     base = f"/repos/{owner}/{name}"
 
-    pr = get_ok(request, f"{base}/pulls/{args.pr}")
+    pr = get_json(request, f"{base}/pulls/{args.pr}")
     assert isinstance(pr, dict)
     if pr.get("state") != "open":
         raise Refused(f"pull request #{args.pr} is {pr.get('state')}, not open")
     head = pr["head"]["sha"]
 
-    check_checkout(head, git(repo_dir, "rev-parse", "HEAD").strip(),
-                   git(repo_dir, "status", "--porcelain", "--untracked-files=all"), args.pr)
+    check_checkout(head, git_output(repo_dir, "rev-parse", "HEAD").strip(),
+                   git_output(repo_dir, "status", "--porcelain", "--untracked-files=all"), args.pr)
 
     query = urllib.parse.urlencode({"check_name": CONTEXT})
-    runs = get_ok(request, f"{base}/commits/{head}/check-runs?{query}")
-    combined = get_ok(request, f"{base}/commits/{head}/status")
+    runs = get_json(request, f"{base}/commits/{head}/check-runs?{query}")
+    combined = get_json(request, f"{base}/commits/{head}/status")
     assert isinstance(runs, dict) and isinstance(combined, dict)
     if existing_result(runs.get("check_runs") or [], combined.get("statuses") or []) == "passed":
         print(f"{owner}/{name}@{head[:12]} already has a passing `{CONTEXT}`; nothing to do.")
         return 0
 
-    compare = get_ok(request, f"{base}/compare/{pr['base']['ref']}...{head}")
+    compare = get_json(request, f"{base}/compare/{pr['base']['ref']}...{head}")
     if isinstance(compare, dict) and compare.get("behind_by"):
         print(f"warning: the branch is {compare['behind_by']} commit(s) behind {pr['base']['ref']}; "
               "the ruleset wants it up to date, and updating it makes a new commit to test.",
@@ -191,6 +194,7 @@ def run(args: argparse.Namespace, request: Request, confirm: Callable[[str], boo
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Command line entry point; returns the exit code."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--repo-dir", required=True, help="checkout of the tool repository, at the PR head")
     parser.add_argument("--pr", type=int, required=True, help="pull request number")
@@ -207,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Set GH_TOKEN (or GITHUB_TOKEN) to a token that can write commit statuses.", file=sys.stderr)
         return 2
     try:
-        return run(args, http_request(token), lambda q: input(q).strip().lower() in ("y", "yes"))
+        return post_local_result(args, http_request(token), lambda q: input(q).strip().lower() in ("y", "yes"))
     except Refused as why:
         print(f"refused: {why}", file=sys.stderr)
         return 2

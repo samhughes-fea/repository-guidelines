@@ -88,7 +88,7 @@ def args(repo: Path, **kw):
 def test_posts_success_after_passing_tests_and_a_yes(tmp_path):
     repo, head = make_repo(tmp_path, "assert True")
     gh = FakeGitHub(head)
-    assert local_result.run(args(repo), gh, lambda q: True) == 0
+    assert local_result.post_local_result(args(repo), gh, lambda q: True) == 0
     assert len(gh.posted) == 1
     path, body = gh.posted[0]
     assert path == f"/repos/o/tool/statuses/{head}"
@@ -98,14 +98,14 @@ def test_posts_success_after_passing_tests_and_a_yes(tmp_path):
 def test_posts_nothing_on_failure_dry_run_or_no(tmp_path):
     repo, head = make_repo(tmp_path, "assert False")
     gh = FakeGitHub(head)
-    assert local_result.run(args(repo, yes=True), gh, lambda q: True) != 0
+    assert local_result.post_local_result(args(repo, yes=True), gh, lambda q: True) != 0
     assert gh.posted == []
 
     (tmp_path / "b").mkdir()
     repo2, head2 = make_repo(tmp_path / "b", "assert True")
     gh2 = FakeGitHub(head2)
-    assert local_result.run(args(repo2, dry_run=True), gh2, lambda q: True) == 0
-    assert local_result.run(args(repo2), gh2, lambda q: False) == 1
+    assert local_result.post_local_result(args(repo2, dry_run=True), gh2, lambda q: True) == 0
+    assert local_result.post_local_result(args(repo2), gh2, lambda q: False) == 1
     assert gh2.posted == []
 
 
@@ -113,5 +113,12 @@ def test_refuses_when_actions_failed(tmp_path):
     repo, head = make_repo(tmp_path, "assert True")
     gh = FakeGitHub(head, [{"name": CONTEXT, "status": "completed", "conclusion": "failure"}])
     with pytest.raises(Refused):
-        local_result.run(args(repo, yes=True), gh, lambda q: True)
+        local_result.post_local_result(args(repo, yes=True), gh, lambda q: True)
     assert gh.posted == []
+
+
+def test_main_needs_a_token_to_post(monkeypatch, capsys):
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    assert local_result.main(["--repo-dir", ".", "--pr", "1"]) == 2
+    assert "GH_TOKEN" in capsys.readouterr().err
