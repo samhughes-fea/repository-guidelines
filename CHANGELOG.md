@@ -32,6 +32,9 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `documentation`: the standard set of README badges, their order, sources and
+  when each applies; no vanity badges and no private sources. This repository's
+  README shows its own (#36).
 - `new-repository.md`: the set-up checklist for a new repository, in order and
   by type (settings, automation permissions and tokens, rulesets, security,
   sync, documentation domain, first release), linking the page that holds each
