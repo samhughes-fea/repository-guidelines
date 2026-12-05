@@ -159,6 +159,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Fixed
 
+- `release`: the build and release-notes jobs no longer run `git fetch origin
+  main` after a checkout with `persist-credentials: false`; on a private
+  repository that fetch had no credentials, so the run failed before tagging.
+  The checkout's `fetch-depth: 0` already holds `origin/main` (#55).
 - The authorship check reads the pull request body when it runs, not from the
   event, so re-running it after an attribution line is deleted passes (#46).
 - Private data has generic names: `PRIVATE_DATA_DIR`, a `private_data/` folder
