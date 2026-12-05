@@ -44,6 +44,8 @@ def make_repo(tmp_path: Path, test_body: str) -> tuple[Path, str]:
     repo = tmp_path / "tool"
     repo.mkdir()
     (repo / "pytest.ini").write_text("[pytest]\ntestpaths = .\n")
+    # As in a real repository: a test run's caches are not local changes.
+    (repo / ".gitignore").write_text("__pycache__/\n.pytest_cache/\n")
     (repo / "test_it.py").write_text(f"def test_it():\n    {test_body}\n")
 
     def git(*args: str) -> str:
