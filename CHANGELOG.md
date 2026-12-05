@@ -17,6 +17,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `tests`: the `examples` job sets `EXAMPLES_LANE` to `fast` on a pull request
+  and `full` otherwise; `run_all.py` may leave out slow examples in the fast lane
+  ([testing](standards/testing.md#examples)). A full run's examples get 90
+  minutes (#53).
 - `ci`: the local `tests / result` fallback builds its environment as CI does,
   installs the `system-packages` equivalent off Linux, and sets `PYTHONUTF8=1`
   on Windows (#58).
