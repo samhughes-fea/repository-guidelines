@@ -13,7 +13,8 @@ sync (on a change, and weekly), so the files are the one home of every label
 
 A repository carries no label file of its own; the sync deletes an old
 `.github/labels.yml`. A repository that is not in `repos.yml` (a private one)
-writes the same values into its `label-sync.yml` by hand. A label never appears
+keeps the same values in its own `.github/standard.yml` and renders its
+`label-sync.yml` from it ([repo-profile](repo-profile.md#a-repository-not-in-reposyml)). A label never appears
 in two of these places; the label sync fails if it does.
 
 ## Rules

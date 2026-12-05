@@ -70,7 +70,7 @@ against them.
 A study that estimates discretisation error by refining the mesh or grid, where no
 exact solution is known: an observed order of convergence, a Richardson
 extrapolation or a grid convergence index (GCI). Recorded in
-[G-0025](../../decisions/G-0025-one-gci-implementation.md).
+[G-0028](../../decisions/G-0028-one-gci-implementation.md).
 
 - **One implementation.** Compute the order, the extrapolated value and the GCI
   with [gci](https://github.com/samhughes-fea/gci):

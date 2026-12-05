@@ -38,7 +38,7 @@ A repository meets these conventions so the commands work unchanged:
 | `lint` | `pip install -r requirements/lint.txt`, `ruff check .`, `mypy` | `requirements/lint.txt` with ruff, mypy and whatever mypy needs to import; ruff and mypy settings in `pyproject.toml` |
 | `pytest` | `pytest -n auto`, in the lane below; coverage on the newest Python, held to the `coverage-floor` on a full run | a `dev` extra with the test dependencies; `testpaths` in `pyproject.toml` |
 | `core-install` | build sdist and wheel, `twine check`, install the wheel alone, import every module | runtime dependencies complete in `pyproject.toml` |
-| `examples` | `python examples/run_all.py` | that script, if the repository has examples ([testing](testing.md#examples)) |
+| `examples` | `python examples/run_all.py`, with `EXAMPLES_LANE` set to `fast` or `full` | that script, if the repository has examples; it may leave out slow examples in the fast lane ([testing](testing.md#examples)) |
 
 Every job installs the `system-packages` and runs `setup` first, so a dependency
 not on PyPI is installed the same way everywhere.
@@ -77,8 +77,52 @@ public repository ([data-and-security](data-and-security.md#the-private-words-ch
 and the docs `build` where there is a docs site. Until a repository runs the
 shared `tests.yml`, it requires its own test jobs by name instead of
 `tests / result`. A repository adds its own (for example
-`consumers`) in its ruleset. `conventional / labels` (one type label, [labels](labels.md)) runs on
-every pull request and is required once the maintainer adds it to the ruleset.
+`consumers`) in its ruleset. `conventional / labels` (one type label, [labels](labels.md)) and
+`conventional / bug-log` (a `bug` pull request changes the bug log,
+[documentation](documentation.md#bug-and-feature-logs)) run on every pull
+request and are required once the maintainer adds them to the ruleset.
+
+The required checks accept a status from any source, not only from GitHub
+Actions, so that the fallback below can meet `tests / result`
+([github-settings](github-settings.md#rulesets)).
+
+## When Actions cannot run
+
+If GitHub Actions cannot run a pull request's `tests` workflow (an Actions
+outage, or the account is out of minutes), the maintainer may meet
+`tests / result` from a local run instead
+([G-0027](../decisions/G-0027-local-tests-result-fallback.md)):
+
+1. Check out the pull request's head commit, with nothing changed, in the tool
+   repository: `git fetch origin pull/<n>/head && git checkout --detach FETCH_HEAD`.
+2. From the guidelines repository, with the tool repository's environment
+   active and a token that can write commit statuses in `GH_TOKEN`:
+   `python scripts/local_result.py --repo-dir ../<repo> --pr <n>`.
+
+The script runs the whole suite (`pytest`, slow tests included, `-n auto` where
+`pytest-xdist` is installed). If every test passes and the maintainer confirms,
+it posts a commit status `tests / result` = success on that commit; it never
+posts a failure. It refuses a checkout that is not the clean head commit, a
+pull request that is not open, and a commit on which Actions already reported
+`tests / result` as failed: the fallback replaces a run that cannot happen, it
+does not overrule one that failed. `--dry-run` runs the tests and posts nothing.
+
+Build the environment the way CI does: a fresh virtual environment with the
+repository's `requirements/` files, its `dev` extra and `pytest-xdist`, and pass
+its interpreter with `--python`. CI installs the `system-packages` from
+`repos.yml` with apt; on another system, install their equivalent first (for
+GEOS, `pip install shapely`, whose wheel bundles it). On Windows set
+`PYTHONUTF8=1`, so files are read as UTF-8 as on CI's Linux runners. A test that
+fails only locally is an environment gap to fix, not a reason to skip it.
+
+The local run is narrower than CI: one Python, the maintainer's environment, and
+no lint, type check, wheel install or examples. Use it only when Actions cannot
+run, say so in the pull request, and let the next run on `main` (or the nightly)
+check the rest. Only the maintainer posts it; an agent asks first.
+
+The token is fine-grained, on the tool repositories only, with Commit statuses
+read and write, Pull requests read, Checks read and Contents read, and an expiry
+([data-and-security](data-and-security.md#secrets)).
 
 ## Workflow hygiene
 

@@ -62,7 +62,8 @@ assume it. A tool in another language needs its own profile, added here first.
 - **Depends on:** nothing in the suite at run time. Its checks may use the
   guideline repository's shared workflows.
 - Usually private; a private database is not listed in the public `repos.yml`
-  and writes its thin files by hand ([repo-profile](repo-profile.md)).
+  and renders its thin files from its own values file
+  ([repo-profile](repo-profile.md#a-repository-not-in-reposyml)).
 
 ## orchestrator
 

@@ -131,3 +131,50 @@ def test_headers_name_the_version(tmp_path: Path) -> None:
     assert version in head and head.startswith("#")
     head = (tmp_path / "CODE_OF_CONDUCT.md").read_text().splitlines()[0]
     assert version in head and head.startswith("<!--")
+
+
+def _values(tmp_path: Path, **extra: object) -> Path:
+    values = {
+        "repo": "a-private-pipeline",
+        "owner": "samhughes-fea",
+        "private": True,
+        "profile": "python-package",
+        "package": "pipeline",
+        "version-file": "src/__init__.py",
+        "python": ["3.11", "3.12"],
+        "scopes": {"run": "The pipeline"},
+        **extra,
+    }
+    path = tmp_path / "standard.yml"
+    path.write_text(yaml.safe_dump(values))
+    return path
+
+
+def test_render_from_a_values_file(tmp_path: Path) -> None:
+    target = tmp_path / "repo"
+    (target / ".github/workflows").mkdir(parents=True)
+    (target / ".github/workflows/codeql.yml").write_text("name: codeql\n")
+    values = _values(tmp_path)
+    assert render.main(["--values", str(values), "--target", str(target)]) == 0
+    workflows = {p.name for p in (target / ".github/workflows").iterdir()}
+    assert {"pr-title.yml", "label-sync.yml", "tests.yml", "release.yml"} <= workflows
+    assert not workflows & {"codeql.yml", "private-words.yml"}, "a private repository gets no public-only workflow"
+    release = yaml.safe_load((target / ".github/workflows/release.yml").read_text())
+    assert release["jobs"]["release"]["with"]["version-file"] == "src/__init__.py"
+    title = yaml.safe_load((target / ".github/workflows/pr-title.yml").read_text())
+    assert title["jobs"]["conventional"]["with"]["scopes"] == "run"
+    for path in target.rglob("*"):
+        if path.is_file():
+            assert "@@" not in path.read_text(), path
+    assert render.main(["--values", str(values), "--target", str(target), "--check"]) == 0
+
+
+def test_values_file_cannot_shadow_a_listed_repo(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        render.main(["--values", str(_values(tmp_path, repo=REPOS[0])), "--target", str(tmp_path / "t")])
+
+
+def test_version_file_defaults_to_the_package(tmp_path: Path) -> None:
+    render.main(["--repo", "bem", "--target", str(tmp_path)])
+    release = yaml.safe_load((tmp_path / ".github/workflows/release.yml").read_text())
+    assert release["jobs"]["release"]["with"]["version-file"] == "src/bem/__init__.py"

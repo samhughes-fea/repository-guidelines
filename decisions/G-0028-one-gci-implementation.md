@@ -1,4 +1,4 @@
-# G-0025. Every mesh convergence study uses gci
+# G-0028. Every mesh convergence study uses gci
 
 **Decision.** Every grid or mesh convergence study in a tool or an orchestrator
 computes its observed order, extrapolated value and grid convergence index (GCI)
