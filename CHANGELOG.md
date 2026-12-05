@@ -17,6 +17,11 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- Bug logging is enforced: shared agent rule 14 logs a bug in the D manual
+  when it is found, the pull request checklist asks for its Fixed entry, the
+  new `conventional / bug-log` check fails a `bug` pull request that changes no
+  `docs/**/*bug_log*.md` page (`bug-log` input; empty turns it off), and the
+  settings audit reports a repository with no bug log page (#56).
 - A repository not in `repos.yml` (a private one) keeps its values in its own
   `.github/standard.yml` and renders its files with `render.py --values`, in
   place of writing them by hand; with `private: true` it gets no `codeql.yml`
