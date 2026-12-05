@@ -60,6 +60,15 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- G-0020: every tool repository pins the sibling packages it installs once, in
+  its own `requirements/*.txt`, which its workflows, `repos.yml` and other
+  repositories' checks install. Lists a check needs (the kernel's consumers) are
+  committed files too, so no repository variable or secret carries pins or
+  package lists; a variable is only a switch, and a secret goes once nothing
+  reads it (`ci.md`, `github-settings.md`). The audit fails a variable or secret
+  no workflow reads, a variable holding a pin or a list, and a sibling pin below
+  the floor its consumer's `pyproject.toml` declares. Its token needs Variables
+  and Secrets read (`SYNC.md`) (#33).
 - `documentation`: the standard set of README badges, their order, sources and
   when each applies; no vanity badges and no private sources. This repository's
   README shows its own (#36).

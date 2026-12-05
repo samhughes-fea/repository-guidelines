@@ -29,6 +29,7 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0017](G-0017-boundaries-between-repository-types.md) | Dependencies between repository types point one way, through fixed contracts | 2026-12-03 |
 | [G-0018](G-0018-standard-chooses-convention-measures.md) | The standard chooses; a convention measures, and owns the rules its detectors check | 2026-12-03 |
 | [G-0019](G-0019-generator-is-the-delivery-path.md) | The generator becomes the one way files reach a repository; the sync retires | 2026-12-03 |
+| [G-0020](G-0020-pins-in-files-variables-are-switches.md) | Pins and lists live in committed files; variables are switches | 2026-12-04 |
 | [G-0021](G-0021-labels-from-one-source.md) | Labels come from one source (shared file, `repos.yml`) and a check asks for a type label | 2026-12-04 |
 | [G-0022](G-0022-layer-order-lives-in-repos-yml.md) | The layer order lives in `repos.yml`; plybook, bem and rotor-dynamics join the suite (supersedes G-0010) | 2026-12-04 |
 | [G-0023](G-0023-strip-tooling-attribution.md) | The shared PR check deletes the lines agent tooling adds to a pull request body | 2026-12-04 |

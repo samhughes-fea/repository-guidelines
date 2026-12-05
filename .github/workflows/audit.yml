@@ -4,8 +4,11 @@ name: audit
 # standards/github-settings.md, and of which standard version each one carries.
 # Keeps one open issue, "Repository settings audit", up to date: opened or
 # edited when something fails, closed when everything passes.
-# Needs the secret SYNC_TOKEN with Administration, Pages and Contents read on the
-# tool repositories; without it the run stops with a notice.
+# Also checks each repository's Actions variables and secrets against the
+# workflows that read them, and its sibling pins against its pyproject.toml.
+# Needs the secret SYNC_TOKEN with Administration, Pages, Contents, Variables and
+# Secrets read on the tool repositories (SYNC.md); without it the run stops with
+# a notice.
 
 on:
   schedule:
@@ -35,7 +38,7 @@ jobs:
             echo "ran=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          python -m pip install --quiet pyyaml
+          python -m pip install --quiet pyyaml packaging
           if python scripts/audit.py --out report.md; then failed=false; else failed=true; fi
           echo "failed=${failed}" >> "$GITHUB_OUTPUT"
           echo "ran=true" >> "$GITHUB_OUTPUT"
