@@ -17,6 +17,11 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- Bug logging is enforced: shared agent rule 14 logs a bug in the D manual
+  when it is found, the pull request checklist asks for its Fixed entry, the
+  new `conventional / bug-log` check fails a `bug` pull request that changes no
+  `docs/**/*bug_log*.md` page (`bug-log` input; empty turns it off), and the
+  settings audit reports a repository with no bug log page (#56).
 - `ci`: when Actions cannot run a pull request's tests, the maintainer may run
   the whole suite locally on its head commit with `scripts/local_result.py`,
   which posts `tests / result` = success if it passes; required checks accept

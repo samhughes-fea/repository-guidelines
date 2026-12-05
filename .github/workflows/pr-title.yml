@@ -19,3 +19,5 @@ jobs:
     uses: ./.github/workflows/reusable-pr-title.yml
     with:
       scopes: "standards sync decisions scripts audit charter contracts manifest graph documentation naming layout generator adopters"
+      # The standard's own repository has no D manual, so no bug log to check.
+      bug-log: ""

@@ -77,8 +77,10 @@ public repository ([data-and-security](data-and-security.md#the-private-words-ch
 and the docs `build` where there is a docs site. Until a repository runs the
 shared `tests.yml`, it requires its own test jobs by name instead of
 `tests / result`. A repository adds its own (for example
-`consumers`) in its ruleset. `conventional / labels` (one type label, [labels](labels.md)) runs on
-every pull request and is required once the maintainer adds it to the ruleset.
+`consumers`) in its ruleset. `conventional / labels` (one type label, [labels](labels.md)) and
+`conventional / bug-log` (a `bug` pull request changes the bug log,
+[documentation](documentation.md#bug-and-feature-logs)) run on every pull
+request and are required once the maintainer adds them to the ruleset.
 
 The required checks accept a status from any source, not only from GitHub
 Actions, so that the fallback below can meet `tests / result`
