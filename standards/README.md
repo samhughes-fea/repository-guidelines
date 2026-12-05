@@ -25,6 +25,7 @@ say why.
 | [ci](ci.md) | Required checks, workflow hygiene, Dependabot, security scanning |
 | [testing](testing.md) | Test layout, markers, golden numbers, examples, private data skips |
 | [documentation](documentation.md) | The manual (U, R, V, D), derivations, figures, docstrings, Pages |
+| [verification and validation](verification_and_validation/README.md) | Local V&V in tools, global V&V in orchestrators, external-program adapters and licensed programs |
 | [api-stability](api-stability.md) | What is public; deprecate before removing |
 | [typing](typing.md) | mypy levels and the typing roadmap |
 | [architecture](architecture.md) | Down-only imports, extras, module size, dependencies |
