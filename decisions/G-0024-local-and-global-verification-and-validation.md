@@ -36,3 +36,5 @@ same solvers.
 - An orchestrator that carries a copy of a tool's adapter replaces it with an
   import of the tool's adapter, deprecating any public name it removes
   ([G-0009](G-0009-deprecate-before-removing.md)).
+
+Superseded in part by [G-0026](G-0026-public-reference-designs-can-be-local.md) (the second question of the rule).

@@ -29,7 +29,11 @@ Prefer the strongest reference available, and say which kind each case uses.
 
 Inputs are public or synthetic. A private design never enters a tool's local
 V&V, not even in a skipped test
-([data-and-security](../data-and-security.md#private-data)).
+([data-and-security](../data-and-security.md#private-data)). A public reference
+design counts as public input when the tool reads it from its own public source
+(the published definition file, fetched or pinned by URL and version, under a
+licence that allows it), never from a database checkout. Its published numbers
+are then a published benchmark (reference type 2 above).
 
 ## Code-to-code cases
 
