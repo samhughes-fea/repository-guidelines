@@ -22,6 +22,10 @@ changelogs: [framework](framework/CHANGELOG.md),
   new `conventional / bug-log` check fails a `bug` pull request that changes no
   `docs/**/*bug_log*.md` page (`bug-log` input; empty turns it off), and the
   settings audit reports a repository with no bug log page (#56).
+- `ci`: when Actions cannot run a pull request's tests, the maintainer may run
+  the whole suite locally on its head commit with `scripts/local_result.py`,
+  which posts `tests / result` = success if it passes; required checks accept
+  any source (G-0027, `github-settings`, #57).
 - A repository not in `repos.yml` (a private one) keeps its values in its own
   `.github/standard.yml` and renders its files with `render.py --values`, in
   place of writing them by hand; with `private: true` it gets no `codeql.yml`

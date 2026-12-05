@@ -31,6 +31,11 @@ branch commit's message, trailers included, into `main`, past the
 - Require status checks to pass, with "require branches to be up to date"; the
   checks are listed in [ci](ci.md#required-checks). Add a check only once it
   has run in the repository, or GitHub cannot find it by name.
+- Set each required check's source to **any source**. GitHub sets a new
+  required check to the app that last reported it (GitHub Actions), and then a
+  commit status from the maintainer cannot meet it; the
+  [local fallback](ci.md#when-actions-cannot-run) needs `tests / result` to
+  accept one.
 - Bypass: the Repository admin role, mode "For pull requests only", for
   emergencies; nobody pushes straight to `main`.
 
