@@ -107,6 +107,14 @@ pull request that is not open, and a commit on which Actions already reported
 `tests / result` as failed: the fallback replaces a run that cannot happen, it
 does not overrule one that failed. `--dry-run` runs the tests and posts nothing.
 
+Build the environment the way CI does: a fresh virtual environment with the
+repository's `requirements/` files, its `dev` extra and `pytest-xdist`, and pass
+its interpreter with `--python`. CI installs the `system-packages` from
+`repos.yml` with apt; on another system, install their equivalent first (for
+GEOS, `pip install shapely`, whose wheel bundles it). On Windows set
+`PYTHONUTF8=1`, so files are read as UTF-8 as on CI's Linux runners. A test that
+fails only locally is an environment gap to fix, not a reason to skip it.
+
 The local run is narrower than CI: one Python, the maintainer's environment, and
 no lint, type check, wheel install or examples. Use it only when Actions cannot
 run, say so in the pull request, and let the next run on `main` (or the nightly)
