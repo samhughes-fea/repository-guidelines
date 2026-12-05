@@ -21,7 +21,7 @@ Placeholders, replaced at render time from `repos.yml`: `@@repo@@`, `@@owner@@`,
 `@@std_version@@` (the standard's version, from `CHANGELOG.md`), `@@docs_url@@`
 (the repository's Pages site), `@@guide_url@@` (the standards folder here, as a
 URL), `@@plan_doc_line@@`, `@@scopes@@` (space-separated), `@@package@@`,
-`@@version_line@@` and `@@stable@@`. A placeholder in a YAML value is quoted,
+`@@version_line@@`, `@@version_file@@` and `@@stable@@`. A placeholder in a YAML value is quoted,
 except `@@stable@@`, which renders to a boolean.
 
 The render deletes the files earlier versions copied (`RETIRED` in

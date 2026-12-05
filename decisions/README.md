@@ -32,3 +32,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0021](G-0021-labels-from-one-source.md) | Labels come from one source (shared file, `repos.yml`) and a check asks for a type label | 2026-12-04 |
 | [G-0022](G-0022-layer-order-lives-in-repos-yml.md) | The layer order lives in `repos.yml`; plybook, bem and rotor-dynamics join the suite (supersedes G-0010) | 2026-12-04 |
 | [G-0023](G-0023-strip-tooling-attribution.md) | The shared PR check deletes the lines agent tooling adds to a pull request body | 2026-12-04 |
+| [G-0025](G-0025-private-repository-values-file.md) | A private repository keeps its values in its own file and renders its thin files from it | 2026-12-05 |

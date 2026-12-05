@@ -4,8 +4,8 @@ A tool repository carries only the files GitHub must find in the repository
 itself. Everything else, these standards included, lives in the guidelines
 repository and is linked, not copied. Each repository's values are listed once,
 in the guidelines repository's `repos.yml`, and rendered into its thin files by
-the sync. A repository that is not listed there (a private data repository, for
-example) writes the same files by hand with its values filled in.
+the sync. A repository that is not listed there (a private one) keeps the same
+values in its own file and renders them itself ([below](#a-repository-not-in-reposyml)).
 
 ```yaml
 # repos.yml (guidelines repository)
@@ -14,6 +14,7 @@ implicit-geometry-kernel:
   layer: 1                         # place in the suite; imports only lower layers
   package: implicit_geometry_kernel # import name; omit for data-repo
   version-line: "0.9"              # releases must match this prefix; omit for none
+  version-file: src/__init__.py    # where __version__ is; default src/<package>/__init__.py
   stable: false                    # true only after the maintainer decides on 1.0.0
   python: ["3.11", "3.12", "3.13"] # test matrix; first is the minimum
   pypi: false                      # the repository's release.yml adds a publish job
@@ -69,5 +70,41 @@ The guideline repository has no profile: it is the source of the sync.
   refuses a version outside it.
 - A value changes in a pull request to `repos.yml`; the sync then opens the
   pull request that updates the repository's files.
+- `version-file` is needed only where the package folder is not
+  `src/<package>/` (a `package-dir` mapping); `release.yml` reads `__version__`
+  there.
 - `python` and `tests` are the inputs of the shared `tests.yml`; nothing else about
   the checks varies between repositories ([ci](ci.md#the-standard-checks)).
+
+## A repository not in repos.yml
+
+A private repository is not listed in `repos.yml`: its name, values and the
+sync's diffs would show in this public repository and its run logs
+([repo-types](repo-types.md)). It keeps the same values in its own
+`.github/standard.yml`, a `repos.yml` entry plus three keys:
+
+```yaml
+# .github/standard.yml (the private repository)
+repo: my-pipeline        # its name
+owner: samhughes-fea
+private: true            # no codeql.yml or private-words.yml (below)
+profile: python-package
+package: my_pipeline
+# ... the other keys of a repos.yml entry
+```
+
+From a checkout of this repository, render its files with:
+
+```bash
+python scripts/render.py --values ../my-pipeline/.github/standard.yml --target ../my-pipeline
+```
+
+and open the pull request by hand; `--check` reports drift without writing. Do
+it when the standard releases a version, as the sync does for the listed ones.
+
+- With `private: true` it gets every file of its profile except `codeql.yml`
+  (code scanning of a private repository needs GitHub Advanced Security) and
+  `private-words.yml` (its text is not public); the render deletes them if they
+  are there.
+- `layer` is not needed: nothing imports a private orchestrator, and the order
+  of the tools it pins is theirs.
