@@ -189,7 +189,8 @@ symptom gets a new one. An intended design change is not a bug.
 
 Every tool repository has a bug log from its first release, even an empty one:
 a Markdown page under `docs/` whose file name contains `bug_log`, usually
-`docs/d/D<n>_bug_log.md`; an area with its own log has its own page. A pull
+`docs/d/D<n>_bug_log.md`; where each area has its own log, its pages sit in a
+folder of that name, such as `docs/d/D7_bug_log/<area>.md`. A pull
 request labelled `bug` changes a bug log page, and the shared check
 `conventional / bug-log` fails it otherwise. A fix to CI or tooling only is not
 a defect in the package: it takes the `maintenance` label, not `bug`. The

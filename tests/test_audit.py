@@ -101,9 +101,9 @@ def test_bug_log_pattern_matches_the_pull_request_check() -> None:
     workflow = (ROOT / ".github/workflows/reusable-pr-title.yml").read_text()
     default = re.search(r"bug-log:\n(?:\s+\w+:.*\n)*?\s+default: '(.+)'", workflow).group(1)
     assert default == audit.BUG_LOG_RE.pattern
-    for path in ("docs/d/D6_bug_log.md", "docs/frames/bug_log.md"):
+    for path in ("docs/d/D6_bug_log.md", "docs/frames/bug_log.md", "docs/d/D7_bug_log/blade.md"):
         assert audit.BUG_LOG_RE.match(path)
-    for path in ("src/bug_log.md", "docs/d/bug_log.py", "README.md"):
+    for path in ("src/bug_log.md", "docs/d/bug_log.py", "README.md", "docs/d/D7_bug_log/a/b.md", "docs/d/D7_bug_index.md"):
         assert not audit.BUG_LOG_RE.match(path)
 
 

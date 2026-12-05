@@ -35,7 +35,7 @@ API = "https://api.github.com"
 
 # A bug log page's path (standards/documentation.md#bug-and-feature-logs); the
 # shared pull request check's `bug-log` default is the same pattern.
-BUG_LOG_RE = re.compile(r"^docs/(.*/)?[^/]*bug_log[^/]*\.md$")
+BUG_LOG_RE = re.compile(r"^docs/(.*/)?[^/]*bug_log[^/]*(/[^/]+)?\.md$")
 # A pull request body links its issue with a keyword (standards/workflow.md#1-issue);
 # the same pattern as the `issue` job of reusable-pr-title.yml (tests keep them equal).
 ISSUE_LINK_RE = re.compile(
@@ -151,7 +151,7 @@ def audit_bug_log(get: Getter, owner: str, name: str) -> Result:
     pages = [e["path"] for e in tree.get("tree") or [] if e.get("type") == "blob" and BUG_LOG_RE.match(e["path"])]
     if pages:
         return Result(name, "Bug log page in docs/", "ok", ", ".join(pages))
-    detail = "no docs/**/*bug_log*.md" + (" (tree truncated)" if tree.get("truncated") else "")
+    detail = "no docs/**/*bug_log*.md or docs/**/*bug_log*/*.md" + (" (tree truncated)" if tree.get("truncated") else "")
     return Result(name, "Bug log page in docs/", "fail", detail)
 
 

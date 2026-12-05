@@ -27,7 +27,7 @@ on:
         description: "Extended regex of the bug log pages' paths; empty turns the bug-log check off"
         required: false
         type: string
-        default: '^docs/(.*/)?[^/]*bug_log[^/]*\.md$'
+        default: '^docs/(.*/)?[^/]*bug_log[^/]*(/[^/]+)?\.md$'
 
 permissions:
   contents: read
