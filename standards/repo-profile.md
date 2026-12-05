@@ -28,6 +28,7 @@ implicit-geometry-kernel:
     setup: pip install "shapely==2.2.0"  # dependencies not on PyPI, before every install
     install: pip install -c requirements/ci.txt -e ".[dev]"  # default: pip install -e ".[dev]"
     coverage: false                # default true (newest Python)
+    coverage-floor: 78             # lowest total coverage a full run accepts; default 0 (none)
     core-install-skip: [implicit_geometry_kernel.plotting]  # modules of optional extras
 ```
 

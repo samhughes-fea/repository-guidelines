@@ -17,6 +17,12 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `tests`: the shared test workflow takes a `coverage-floor` (repos.yml
+  `tests.coverage-floor`, default none), held on full runs only, since the fast
+  lane runs part of the suite; the geometry kernel keeps its 78 % floor.
+  shell-fem and anisotropic-section-model install their sibling packages from
+  their own `requirements/` files, so each pin has one home (#49).
+
 - `ci`: `conventional / authorship` is a required check; a repository not yet on
   the shared `tests.yml` requires its own test jobs. `github-settings`: the
   `main` ruleset needs 0 approvals while there is one maintainer and allows

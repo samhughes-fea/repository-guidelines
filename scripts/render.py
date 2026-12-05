@@ -217,6 +217,7 @@ def plan(repo: str, target: Path) -> Plan:
         "tests_install": json.dumps(tests.get("install", 'pip install -e ".[dev]"')),
         "coverage": "false" if tests.get("coverage") is False else "true",
         "core_install_skip": " ".join(tests.get("core-install-skip", [])),
+        "coverage_floor": str(tests.get("coverage-floor", 0)),
     }
     files: dict[Path, str] = {}
     # Rendered from the standard first, so their links' @@guide_url@@ is filled
