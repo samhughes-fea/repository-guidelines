@@ -17,6 +17,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `ci`: when Actions cannot run a pull request's tests, the maintainer may run
+  the whole suite locally on its head commit with `scripts/local_result.py`,
+  which posts `tests / result` = success if it passes; required checks accept
+  any source (G-0027, `github-settings`, #PR).
 - A repository not in `repos.yml` (a private one) keeps its values in its own
   `.github/standard.yml` and renders its files with `render.py --values`, in
   place of writing them by hand; with `private: true` it gets no `codeql.yml`

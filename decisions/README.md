@@ -34,3 +34,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0023](G-0023-strip-tooling-attribution.md) | The shared PR check deletes the lines agent tooling adds to a pull request body | 2026-12-04 |
 | [G-0024](G-0024-local-and-global-verification-and-validation.md) | Verification and validation is local in tools and global in orchestrators; one adapter, owned by the tool, per external program | 2026-12-04 |
 | [G-0025](G-0025-private-repository-values-file.md) | A private repository keeps its values in its own file and renders its thin files from it | 2026-12-05 |
+| [G-0027](G-0027-local-tests-result-fallback.md) | A local test run can meet `tests / result` when Actions cannot | 2026-12-05 |
