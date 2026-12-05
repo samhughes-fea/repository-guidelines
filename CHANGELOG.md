@@ -17,6 +17,9 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `ci`: the local `tests / result` fallback builds its environment as CI does,
+  installs the `system-packages` equivalent off Linux, and sets `PYTHONUTF8=1`
+  on Windows (#PR).
 - Bug logging is enforced: shared agent rule 14 logs a bug in the D manual
   when it is found, the pull request checklist asks for its Fixed entry, the
   new `conventional / bug-log` check fails a `bug` pull request that changes no
