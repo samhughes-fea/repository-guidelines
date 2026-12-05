@@ -35,7 +35,9 @@ counts as public input, and its published numbers are a published benchmark
 (reference type 2 above). Its files stay in the reference-design database, the
 only home of reference design data: the tool never copies them into its own
 tree and never fetches them from elsewhere. The case reads them from a database
-checkout found through an environment variable, is skipped when there is none,
+checkout found by the lookup the database's own rules define (its environment
+variable first, then its folder in the consumer's root), is skipped when there
+is none,
 and may commit the numbers it produced, with provenance naming the database tag
 or commit.
 

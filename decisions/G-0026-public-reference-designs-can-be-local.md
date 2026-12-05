@@ -6,8 +6,9 @@ which check is which. A check that needs one tool and at most one external
 program, and compares with a published number of a public reference design (a
 section stiffness, a frequency, a deflection), is local and stays in the tool.
 The design's files stay in the reference-design database, the only home of
-reference design data: the tool reads them from a database checkout named by an
-environment variable, skips the case when there is none, and never copies the
+reference design data: the tool reads them from a database checkout found by the
+lookup the database's own rules define (its environment variable, then its
+folder in the consumer's root), skips the case when there is none, and never copies the
 files into its tree or fetches them from another source. A check that needs
 private data, several tools, or a whole-design study stays global.
 
