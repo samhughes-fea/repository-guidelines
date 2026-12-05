@@ -49,7 +49,7 @@ repos:
 
   gci:
     profile: python-package
-    layer: 1 # imports no sibling; every tool and orchestrator that runs a mesh convergence study uses it (G-0025)
+    layer: 1 # imports no sibling; every tool and orchestrator that runs a mesh convergence study uses it (G-0028)
     package: gci
     python: ["3.11", "3.12", "3.13"]
     pypi: false
