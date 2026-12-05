@@ -29,6 +29,7 @@ repos:
       setup: pip install "shapely==2.2.0" # libgeos_c from the Shapely wheel
       install: pip install -c requirements/ci.txt -e ".[dev]"
       core-install-skip: [implicit_geometry_kernel.plotting, implicit_geometry_kernel.catalogue.system_layout]
+      coverage-floor: 78
 
   bem:
     profile: python-package
@@ -90,9 +91,7 @@ repos:
       verification: Benchmarks and verification cases (verification/)
     tests:
       system-packages: [calculix-ccx, libglu1-mesa, libgeos-dev]
-      setup: |
-        pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.7"
-        pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.2.0"
+      setup: pip install -r requirements/geometry.txt -r requirements/suite.txt # the pins live in the repository
 
   anisotropic-section-model:
     profile: python-package
@@ -107,10 +106,7 @@ repos:
       benchmarks: Published and cross-code section benchmarks (benchmarks/)
     tests:
       system-packages: [libgeos-dev]
-      setup: |
-        pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.3.0"
-        pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.7"
-        pip install --no-deps "shell-fem @ git+https://github.com/samhughes-fea/shell-fem@944dcc188a45529e36c9498b1c6bf1b6dfdea60e"
+      setup: pip install -r requirements/geometry.txt -r requirements/suite.txt # the pins live in the repository
 
   1d-fem:
     profile: python-package

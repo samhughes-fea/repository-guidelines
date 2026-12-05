@@ -36,7 +36,7 @@ A repository meets these conventions so the commands work unchanged:
 | Job | Runs | The repository provides |
 |---|---|---|
 | `lint` | `pip install -r requirements/lint.txt`, `ruff check .`, `mypy` | `requirements/lint.txt` with ruff, mypy and whatever mypy needs to import; ruff and mypy settings in `pyproject.toml` |
-| `pytest` | `pytest -n auto`, in the lane below; coverage on the newest Python | a `dev` extra with the test dependencies; `testpaths` in `pyproject.toml` |
+| `pytest` | `pytest -n auto`, in the lane below; coverage on the newest Python, held to the `coverage-floor` on a full run | a `dev` extra with the test dependencies; `testpaths` in `pyproject.toml` |
 | `core-install` | build sdist and wheel, `twine check`, install the wheel alone, import every module | runtime dependencies complete in `pyproject.toml` |
 | `examples` | `python examples/run_all.py` | that script, if the repository has examples ([testing](testing.md#examples)) |
 
