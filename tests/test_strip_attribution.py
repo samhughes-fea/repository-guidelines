@@ -36,6 +36,23 @@ def strip(body: str, tmp_path: Path) -> str:
     return (tmp_path / "clean.md").read_bytes().decode()
 
 
+# The header as the tooling writes it in other projects and threads: any login,
+# several requesters, a thread query on the link, trailing spaces.
+HEADERS = [
+    HEADER,
+    '<!-- claude-projects-attribution: {"github_login":"someone-else"} -->\n'
+    "_Requested by **Owner** · [project thread](https://claude.ai/code/project/chan_01AAAA?thread=cmsg_01BBBB)_\n",
+    '<!-- claude-projects-attribution: {"github_login":"owner","x":[1]} -->  \n'
+    "_Requested by **Owner**, **Other** · [project thread](https://claude.ai/code/project/chan_01AAAA)_  \n\n",
+]
+
+
+@pytest.mark.parametrize("header", HEADERS)
+def test_header_variants_are_removed(header: str, tmp_path: Path) -> None:
+    assert strip(header + BODY, tmp_path) == BODY
+    assert strip(header + BODY + FOOTERS[0], tmp_path) == BODY
+
+
 @pytest.mark.parametrize("footer", FOOTERS)
 def test_header_and_footer_are_removed(footer: str, tmp_path: Path) -> None:
     assert strip(HEADER + BODY + footer, tmp_path) == BODY
