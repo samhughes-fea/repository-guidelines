@@ -64,3 +64,38 @@ against them.
 - **Allowed by the program's terms.** For a licensed program, check the terms
   allow its results to be published and cite it as they ask
   ([licensed programs](external-codes.md#licensed-programs)).
+
+## Mesh convergence
+
+A study that estimates discretisation error by refining the mesh or grid, where no
+exact solution is known: an observed order of convergence, a Richardson
+extrapolation or a grid convergence index (GCI). Recorded in
+[G-0025](../../decisions/G-0025-one-gci-implementation.md).
+
+- **One implementation.** Compute the order, the extrapolated value and the GCI
+  with [convergence_verification_program](https://github.com/samhughes-fea/convergence_verification_program):
+  `grid_convergence_index` for one result on three meshes, `ConvergenceStudy` for
+  a longer sequence. Never copy the formulae into a tool, a script or a test.
+  Why: the method is subtle (three meshes, a fixed-point order, oscillation,
+  converged results), and one tested copy can't drift from another.
+- **Pinned like a sibling.** Install it by release tag
+  ([releasing](../releasing.md#pinning)). A tool whose public API runs a
+  convergence study takes it as an optional extra named `convergence` and
+  imports it at the call site ([architecture](../architecture.md#inside-a-repository));
+  a tool that only uses it in tests, scripts or examples lists it in its
+  `dev` extra. It is a layer 1 tool, so every tool and orchestrator above it may
+  use it.
+- **The method is Celik et al. (2008).** "Procedure for estimation and reporting
+  of uncertainty due to discretization in CFD applications", J. Fluids Eng.
+  130(7), 078001, as adopted by ASME V&V 20. Use at least three systematically
+  refined meshes with refinement ratio r above 1.3, and the safety factor 1.25
+  with an observed order (3 with an assumed one).
+- **What the V manual page reports.** For each quantity: the three mesh sizes,
+  the three values, r21 and r32, the observed order p, the extrapolated value,
+  GCI_fine and the asymptotic ratio, and whether the result oscillates. It cites
+  Celik et al. (2008), links the program's documentation and names the tag used.
+- **Not for an exact reference.** A convergence check against a closed form (the
+  error falls at the formal rate) is an ordinary local test and needs no GCI.
+
+An orchestrator's mesh convergence study follows the same rules
+([global](global.md#how-it-is-kept)).

@@ -17,6 +17,12 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `standards`: every mesh convergence study (observed order, Richardson
+  extrapolation, GCI) uses convergence_verification_program, pinned by tag, as
+  an optional `convergence` extra or a `dev` dependency, with the method of
+  Celik et al. (2008) and a fixed list of what the V manual page reports
+  (G-0025) (#PR).
+
 - `tests`: the shared test workflow takes a `coverage-floor` (repos.yml
   `tests.coverage-floor`, default none), held on full runs only, since the fast
   lane runs part of the suite; the geometry kernel keeps its 78 % floor.
