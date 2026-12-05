@@ -82,6 +82,9 @@ changelogs: [framework](framework/CHANGELOG.md),
   the layer order and supersedes G-0010 (#45).
 - `documentation`: every repository carries an MIT `LICENSE` in the maintainer's
   name; this repository now has one (#37).
+- `documentation`: package metadata names the MIT licence: `license = "MIT"` and
+  `license-files` in `pyproject.toml`, `"license": "MIT"` in `package.json`; this
+  repository's packages switch from `UNLICENSED` to MIT (#38).
 - Labels from one source (G-0021), following the geometry kernel's use of
   them: area labels are made from each repository's `scopes` in `repos.yml`, which
   now give each scope its description, plus its own `labels` there if any; the

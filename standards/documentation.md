@@ -207,6 +207,11 @@ settings audit reports a repository with no bug log page.
 | `docs/README.md` | Map of the docs tree |
 | `src/**/README.md` | Ten to thirty lines: purpose, key imports, links |
 
+Package metadata names the same licence. In `pyproject.toml`, use the SPDX form
+`license = "MIT"` with `license-files = ["LICENSE"]` (PEP 639; needs
+`setuptools>=77`), and no `License ::` classifier, which PEP 639 forbids next to
+it. In `package.json`, `"license": "MIT"`, private packages included.
+
 ### README badges
 
 One line of badges sits directly under the README's title, in this order. A
