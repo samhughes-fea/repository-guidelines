@@ -17,6 +17,8 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `conventional / bug-log` and the audit also take a bug log split into a
+  folder of area pages, `docs/**/*bug_log*/<area>.md` (#62).
 - Opening an issue first is enforced: shared agent rule 15, a pull request
   checklist line, the new `conventional / issue` check (the body links an
   existing issue with `Closes`, `Refs`, `Fixes`, `Resolves` or `Part of`;
