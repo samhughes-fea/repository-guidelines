@@ -30,6 +30,22 @@ repos:
       install: pip install -c requirements/ci.txt -e ".[dev]"
       core-install-skip: [implicit_geometry_kernel.plotting, implicit_geometry_kernel.catalogue.system_layout]
 
+  bem:
+    profile: python-package
+    layer: 1 # imports no sibling; reports forces in the kernel's blade frame by convention only
+    package: bem
+    python: ["3.11", "3.12", "3.13"]
+    pypi: false
+    docs-site: true
+    scopes:
+      load: Outer shape, operating point, the load case and the annular balance (load.py)
+      losses: Tip and hub loss and the high-induction correction (losses.py)
+      ning: Ning's guaranteed-convergence fallback (ning.py)
+      rotor: Rotor thrust, torque, power and coefficients (rotor.py)
+      polars: Section polars, extrapolation and XFOIL (polars.py, xfoil.py)
+      pressure: Chordwise pressure coefficient (pressure.py)
+      stage-log: Stage timing log (stage_log.py)
+
   laminate-constitutive-model:
     profile: python-package
     layer: 2
@@ -42,9 +58,26 @@ repos:
       materials: Material cards, library, temperature and hygrothermal properties
       failure: Failure criteria, registry and array exposures
 
+  plybook:
+    profile: python-package
+    layer: 3 # imports laminate-constitutive-model; shell-fem, anisotropic-section-model and 1d-fem take its laminates
+    package: plybook
+    python: ["3.11", "3.12", "3.13"]
+    pypi: false
+    docs-site: true
+    plan-doc: docs/plan.md
+    scopes:
+      book: Ply definitions, materials, angles and stacking (book.py)
+      drops: Ply groups and drop design rules
+      readers: Readers of published layups (windIO layers)
+      binding: Kernel layer keys and thicknesses to laminates
+      reports: Ply table, drop locations and design-rule checks
+    tests:
+      setup: pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.5.0"
+
   shell-fem:
     profile: python-package
-    layer: 3
+    layer: 4
     package: shell_fem
     python: ["3.11", "3.12"]
     pypi: false
@@ -63,7 +96,7 @@ repos:
 
   anisotropic-section-model:
     profile: python-package
-    layer: 4
+    layer: 5
     package: anisotropic_section_model
     python: ["3.11", "3.12"]
     pypi: false
@@ -81,7 +114,7 @@ repos:
 
   1d-fem:
     profile: python-package
-    layer: 5
+    layer: 6
     package: onedfem
     python: ["3.11", "3.12"]
     pypi: false
@@ -99,3 +132,14 @@ repos:
       install: |
         pip install -r requirements/ci.txt -e .
         pip install -r requirements/sections.txt -r requirements/geometry.txt
+
+  rotor-dynamics:
+    profile: python-package
+    layer: 7 # imports no sibling yet; takes 1d-fem's blade modes and bem's loads as arrays
+    package: rotor_dynamics
+    python: ["3.11", "3.12", "3.13"]
+    pypi: false
+    docs-site: true
+    scopes:
+      assemble: Rotor assembly, frequencies, participation and modal response (assemble.py)
+      stage-log: Stage timing log (stage_log.py)

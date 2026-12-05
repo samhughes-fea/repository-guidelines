@@ -57,9 +57,12 @@ of everything below and is not set up from this list.
    with an `Unreleased` section, `docs/decisions/`
    ([repo-profile](repo-profile.md#what-a-repository-carries),
    [agents](agents.md)).
-10. **Area labels** (T, O, D). One `area: <scope>` label per scope in
-    `.github/labels.yml`; `label-sync` applies them and the shared labels on the
-    next push to `main` ([labels](labels.md)).
+10. **Area labels** (T, O, D). One `area: <scope>` label per scope: the
+    repository's `scopes` in `repos.yml`, each with the label's description,
+    which the sync renders into its `label-sync.yml`. A private repository not in
+    `repos.yml` passes them to its `label-sync.yml` caller as the `areas` input.
+    `label-sync` applies them and the shared labels on the next push to `main`
+    ([labels](labels.md)).
 11. **Documentation domain** (T, O). Run the generator's `init` and then
     `sync-manifest` against the latest released manifest; merge the branch it
     commits ([generator](../generator/README.md), [adopters](../adopters/README.md)).
