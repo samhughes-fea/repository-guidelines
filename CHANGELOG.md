@@ -17,6 +17,12 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- Opening an issue first is enforced: shared agent rule 15, a pull request
+  checklist line, the new `conventional / issue` check (the body links an
+  existing issue with `Closes`, `Refs`, `Fixes`, `Resolves` or `Part of`;
+  Dependabot's and the sync's pull requests are exempt; a release pull request
+  refs its release plan issue), and the settings audit lists pull requests
+  merged without one. The trivial-change exemption is gone (#60).
 - `tests`: the `examples` job sets `EXAMPLES_LANE` to `fast` on a pull request
   and `full` otherwise; `run_all.py` may leave out slow examples in the fast lane
   ([testing](standards/testing.md#examples)). A full run's examples get 90
