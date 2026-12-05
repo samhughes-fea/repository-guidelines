@@ -38,7 +38,7 @@ A repository meets these conventions so the commands work unchanged:
 | `lint` | `pip install -r requirements/lint.txt`, `ruff check .`, `mypy` | `requirements/lint.txt` with ruff, mypy and whatever mypy needs to import; ruff and mypy settings in `pyproject.toml` |
 | `pytest` | `pytest -n auto`, in the lane below; coverage on the newest Python, held to the `coverage-floor` on a full run | a `dev` extra with the test dependencies; `testpaths` in `pyproject.toml` |
 | `core-install` | build sdist and wheel, `twine check`, install the wheel alone, import every module | runtime dependencies complete in `pyproject.toml` |
-| `examples` | `python examples/run_all.py` | that script, if the repository has examples ([testing](testing.md#examples)) |
+| `examples` | `python examples/run_all.py`, with `EXAMPLES_LANE` set to `fast` or `full` | that script, if the repository has examples; it may leave out slow examples in the fast lane ([testing](testing.md#examples)) |
 
 Every job installs the `system-packages` and runs `setup` first, so a dependency
 not on PyPI is installed the same way everywhere.

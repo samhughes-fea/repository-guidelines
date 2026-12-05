@@ -3,7 +3,7 @@
   "version": "0.1.2",
   "description": "The code graph and the graphify retrieval API.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "engines": {
     "node": ">=20"

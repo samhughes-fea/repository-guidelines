@@ -23,6 +23,10 @@ changelogs: [framework](framework/CHANGELOG.md),
   Dependabot's and the sync's pull requests are exempt; a release pull request
   refs its release plan issue), and the settings audit lists pull requests
   merged without one. The trivial-change exemption is gone (#60).
+- `tests`: the `examples` job sets `EXAMPLES_LANE` to `fast` on a pull request
+  and `full` otherwise; `run_all.py` may leave out slow examples in the fast lane
+  ([testing](standards/testing.md#examples)). A full run's examples get 90
+  minutes (#53).
 - `ci`: the local `tests / result` fallback builds its environment as CI does,
   installs the `system-packages` equivalent off Linux, and sets `PYTHONUTF8=1`
   on Windows (#58).
@@ -88,6 +92,9 @@ changelogs: [framework](framework/CHANGELOG.md),
   the layer order and supersedes G-0010 (#45).
 - `documentation`: every repository carries an MIT `LICENSE` in the maintainer's
   name; this repository now has one (#37).
+- `documentation`: package metadata names the MIT licence: `license = "MIT"` and
+  `license-files` in `pyproject.toml`, `"license": "MIT"` in `package.json`; this
+  repository's packages switch from `UNLICENSED` to MIT (#38).
 - Labels from one source (G-0021), following the geometry kernel's use of
   them: area labels are made from each repository's `scopes` in `repos.yml`, which
   now give each scope its description, plus its own `labels` there if any; the
@@ -165,6 +172,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Fixed
 
+- `release`: the build and release-notes jobs no longer run `git fetch origin
+  main` after a checkout with `persist-credentials: false`; on a private
+  repository that fetch had no credentials, so the run failed before tagging.
+  The checkout's `fetch-depth: 0` already holds `origin/main` (#55).
 - The authorship check reads the pull request body when it runs, not from the
   event, so re-running it after an attribution line is deleted passes (#46).
 - Private data has generic names: `PRIVATE_DATA_DIR`, a `private_data/` folder
