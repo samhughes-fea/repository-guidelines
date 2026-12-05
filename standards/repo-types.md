@@ -39,7 +39,9 @@ the standards on testing, typing, versioning, releasing and API stability,
 assume it. A tool in another language needs its own profile, added here first.
 
 - **May hold:** `src/<package>/`, its tests, examples, docs and benchmarks built
-  from public or synthetic inputs.
+  from public or synthetic inputs; optional adapters for the external programs
+  its local verification and validation compares against, with their recorded
+  output numbers ([external-codes](verification_and_validation/external-codes.md)).
 - **Must not hold:** confidential data or anything derived from it; a study or
   campaign script; code that names or special-cases a consumer
   ([architecture](architecture.md#across-the-suite)).
@@ -69,13 +71,17 @@ meshes, solver decks, loads, results and reports. It is an installable package
 with a command line, so it gets the same checks as a tool.
 
 - **May hold:** the pipeline and its command line, the input schema for its
-  parameter files, drivers for external programs (meshers, solvers), models
+  parameter files, drivers for external programs that no single tool's checks
+  use (whole-system codes, decks that combine several tools), its global
+  verification and validation
+  ([global](verification_and_validation/global.md)), models
   specific to its application (site conditions, design load cases), the glue
   that maps database records onto tool inputs, and scripts that regenerate its
   figures and reports.
 - **Must not hold:** a generic model or algorithm another repository could use
   (geometry, laminate theory, a general solver): that belongs in a tool, and the
-  orchestrator imports it. A copy of a tool's code or of database files. A gap
+  orchestrator imports it. A copy of a tool's code, of a tool's adapter for an
+  external program, or of database files. A gap
   found here is logged as an issue in the tool or database, not patched locally.
 - **Depends on:** tools, by release tag; databases, by tag or commit; external
   programs, found by an environment variable and their version recorded; the
@@ -101,7 +107,7 @@ with a command line, so it gets the same checks as a tool.
   arrow points into an orchestrator, and no arrow leaves a database or the
   guideline repository.
 - Cycles are not allowed between types or within the tool layers
-  ([G-0010](../decisions/G-0010-suite-layering.md)).
+  ([G-0022](../decisions/G-0022-layer-order-lives-in-repos-yml.md)).
 
 ## Contracts at each boundary
 
@@ -113,7 +119,8 @@ What crosses a boundary is fixed and versioned; nothing else does.
 | guideline -> any | `reusable-*.yml` workflows, called with the consumer's `repos.yml` values as inputs | full commit SHA ([G-0013](../decisions/G-0013-pin-shared-workflows.md)) | the guideline repository, reviewed as a change to every consumer |
 | tool -> tool below | the lower tool's public API ([api-stability](api-stability.md)) | release tag ([releasing](releasing.md#pinning)) | the lower tool, deprecating before removing |
 | orchestrator -> tool | the tool's public API only; no private names (`_x`), no monkey-patching. Back the other way: bug reports ([below](#bugs-flow-back-to-the-tool)) | release tag | the tool; the orchestrator moves its pin |
-| orchestrator -> external program | input decks and output files in the program's own format | the program's version, recorded with every result | the orchestrator |
+| tool -> external program | input and output files in the program's own format, through the tool's optional adapter; used by its local checks only ([external-codes](verification_and_validation/external-codes.md)) | the program's version, recorded with every result and recorded reference file | the tool |
+| orchestrator -> external program | the tool's adapter, imported, or the orchestrator's own for a program no single tool needs | the program's version, recorded with every result | the owner of the adapter |
 | orchestrator or tool tests -> database | data files in the database's documented format, validated by its schema | the database's tag or commit, recorded with every result | the database, bumping the schema version on a breaking change |
 
 Rules that follow:
