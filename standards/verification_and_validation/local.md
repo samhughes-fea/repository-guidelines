@@ -38,8 +38,10 @@ tree and never fetches them from elsewhere. The case reads them from a database
 checkout found by the lookup the database's own rules define (its environment
 variable first, then its folder in the consumer's root), is skipped when there
 is none,
-and may commit the numbers it produced, with provenance naming the database tag
-or commit.
+and compares with the published numbers at run time. Numbers computed from the
+database's files (results, golden values, report tables, figures) are never
+committed: they stay with the checkout's user, like any result from database
+data.
 
 ## Code-to-code cases
 

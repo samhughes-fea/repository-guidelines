@@ -35,7 +35,8 @@ Ask in order; the first yes decides.
    tool against a published number of a public reference design (a published
    section stiffness, a published frequency). The design's files stay in the
    reference-design database, their only home; the tool reads them from a
-   database checkout when one is present and skips the case otherwise
+   database checkout when one is present and skips the case otherwise, and never
+   commits the numbers it computes from them
    ([G-0026](../../decisions/G-0026-public-reference-designs-can-be-local.md)).
 
 Why: a tool's evidence must travel with the tool, so anyone who installs it can

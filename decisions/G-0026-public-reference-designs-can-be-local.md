@@ -21,6 +21,8 @@ every tool and the orchestrator check against the same file.
 
 **Follows.** [verification and validation](../standards/verification_and_validation/README.md#which-one-a-check-is)
 and [local](../standards/verification_and_validation/local.md#where-it-lives)
-own the rule. Such a case is opt-in: it is skipped without a checkout, and the
-numbers it produced may be committed with provenance naming the database tag or
-commit.
+own the rule. Such a case is opt-in: it is skipped without a checkout and
+compares with the published numbers at run time. The numbers it computes from
+the database's files (results, golden values, report tables, figures) are never
+committed (maintainer, 2026-12-09): the code is public, the results stay
+private.

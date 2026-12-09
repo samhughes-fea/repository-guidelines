@@ -20,8 +20,8 @@ changelogs: [framework](framework/CHANGELOG.md),
 - `verification_and_validation` (G-0026): one tool against a published number of
   a public reference design stays local, reading the design from a reference-
   design database checkout (skipped without one, never copied or fetched
-  elsewhere); private data, several tools or a whole-design study stays global
-  (#54).
+  elsewhere; the numbers it computes from them are never committed); private
+  data, several tools or a whole-design study stays global (#54).
 - `repos.yml`: plybook's `tests.setup` installs its own `requirements/suite.txt`, which pins laminate-constitutive-model and the geometry kernel by tag, as the ci standard's sibling-pin rule asks; its layer comment names the kernel it imports (#65).
 - `conventional / bug-log` and the audit also take a bug log split into a
   folder of area pages, `docs/**/*bug_log*/<area>.md` (#62).
