@@ -50,6 +50,18 @@ This list is copied, word for word, into the shared block of every repository's
 13. **Commit as the owner.** Set git's author to the repository owner and add no
     co-author trailer, session link or generated-by line
     ([commits](commits.md#authorship)).
+14. **Log a bug when you find it.** Before fixing a defect, add its entry to the
+    D manual's bug log: next ID, status **Open**, symptom, evidence, issue. The
+    fixing pull request carries the `bug` label, adds a test that fails before
+    the fix, and moves the entry to **Fixed** with its verification and PR; the
+    `conventional / bug-log` check fails a `bug` pull request that leaves the
+    bug log unchanged ([documentation](documentation.md#bug-and-feature-logs)).
+15. **Open an issue first.** Every pull request answers an issue: open it (with
+    the issue form) before the work if none exists, and put `Closes #N`, or
+    `Refs #N` for part of the work, in the pull request body. The
+    `conventional / issue` check fails a body that links no issue; only
+    Dependabot's and the sync's pull requests are exempt
+    ([workflow](workflow.md#1-issue)).
 
 ## Writing for agents
 

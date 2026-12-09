@@ -22,6 +22,31 @@ changelogs: [framework](framework/CHANGELOG.md),
   design database checkout (skipped without one, never copied or fetched
   elsewhere); private data, several tools or a whole-design study stays global
   (#54).
+- `repos.yml`: plybook's `tests.setup` installs its own `requirements/suite.txt`, which pins laminate-constitutive-model and the geometry kernel by tag, as the ci standard's sibling-pin rule asks; its layer comment names the kernel it imports (#65).
+- `conventional / bug-log` and the audit also take a bug log split into a
+  folder of area pages, `docs/**/*bug_log*/<area>.md` (#62).
+- Opening an issue first is enforced: shared agent rule 15, a pull request
+  checklist line, the new `conventional / issue` check (the body links an
+  existing issue with `Closes`, `Refs`, `Fixes`, `Resolves` or `Part of`;
+  Dependabot's and the sync's pull requests are exempt; a release pull request
+  refs its release plan issue), and the settings audit lists pull requests
+  merged without one. The trivial-change exemption is gone (#60).
+- `tests`: the `examples` job sets `EXAMPLES_LANE` to `fast` on a pull request
+  and `full` otherwise; `run_all.py` may leave out slow examples in the fast lane
+  ([testing](standards/testing.md#examples)). A full run's examples get 90
+  minutes (#53).
+- `ci`: the local `tests / result` fallback builds its environment as CI does,
+  installs the `system-packages` equivalent off Linux, and sets `PYTHONUTF8=1`
+  on Windows (#58).
+- Bug logging is enforced: shared agent rule 14 logs a bug in the D manual
+  when it is found, the pull request checklist asks for its Fixed entry, the
+  new `conventional / bug-log` check fails a `bug` pull request that changes no
+  `docs/**/*bug_log*.md` page (`bug-log` input; empty turns it off), and the
+  settings audit reports a repository with no bug log page (#56).
+- `ci`: when Actions cannot run a pull request's tests, the maintainer may run
+  the whole suite locally on its head commit with `scripts/local_result.py`,
+  which posts `tests / result` = success if it passes; required checks accept
+  any source (G-0027, `github-settings`, #57).
 - A repository not in `repos.yml` (a private one) keeps its values in its own
   `.github/standard.yml` and renders its files with `render.py --values`, in
   place of writing them by hand; with `private: true` it gets no `codeql.yml`
@@ -41,6 +66,15 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- G-0020: every tool repository pins the sibling packages it installs once, in
+  its own `requirements/*.txt`, which its workflows, `repos.yml` and other
+  repositories' checks install. Lists a check needs (the kernel's consumers) are
+  committed files too, so no repository variable or secret carries pins or
+  package lists; a variable is only a switch, and a secret goes once nothing
+  reads it (`ci.md`, `github-settings.md`). The audit fails a variable or secret
+  no workflow reads, a variable holding a pin or a list, and a sibling pin below
+  the floor its consumer's `pyproject.toml` declares. Its token needs Variables
+  and Secrets read (`SYNC.md`) (#33).
 - `documentation`: the standard set of README badges, their order, sources and
   when each applies; no vanity badges and no private sources. This repository's
   README shows its own (#36).
@@ -75,6 +109,9 @@ changelogs: [framework](framework/CHANGELOG.md),
   the layer order and supersedes G-0010 (#45).
 - `documentation`: every repository carries an MIT `LICENSE` in the maintainer's
   name; this repository now has one (#37).
+- `documentation`: package metadata names the MIT licence: `license = "MIT"` and
+  `license-files` in `pyproject.toml`, `"license": "MIT"` in `package.json`; this
+  repository's packages switch from `UNLICENSED` to MIT (#38).
 - Labels from one source (G-0021), following the geometry kernel's use of
   them: area labels are made from each repository's `scopes` in `repos.yml`, which
   now give each scope its description, plus its own `labels` there if any; the
@@ -152,6 +189,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Fixed
 
+- `release`: the build and release-notes jobs no longer run `git fetch origin
+  main` after a checkout with `persist-credentials: false`; on a private
+  repository that fetch had no credentials, so the run failed before tagging.
+  The checkout's `fetch-depth: 0` already holds `origin/main` (#55).
 - The authorship check reads the pull request body when it runs, not from the
   event, so re-running it after an attribution line is deleted passes (#46).
 - Private data has generic names: `PRIVATE_DATA_DIR`, a `private_data/` folder

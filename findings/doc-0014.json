@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0014",
+  "module": "scripts/local_result.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path_lint(segment count)",
+      "result": {
+        "segments": [
+          "scripts",
+          "local_result"
+        ],
+        "minimum": 3
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=scripts/local_result.py, max_tokens=8000)",
+    "bundle_hash": "sha256:296d84a8255f00e38942147d48b0c6834321a73e5fe5b6015d7a5b9fc658373b",
+    "tokens": 694,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low",
+  "disposition": "deferred"
+}

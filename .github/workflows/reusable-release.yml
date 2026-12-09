@@ -220,11 +220,13 @@ jobs:
           persist-credentials: false
       # The release commit is checked out only after this job confirms it is on
       # main (protected), so no code from outside main is built or run here.
+      # fetch-depth: 0 already fetched origin/main; no second fetch, since
+      # persist-credentials: false leaves none for it and a private repository
+      # refuses an unauthenticated fetch.
       - name: Check out the release commit
         env:
           SHA: ${{ needs.resolve.outputs.sha }}
         run: |
-          git fetch origin main
           git merge-base --is-ancestor "${SHA}" origin/main || { echo "::error::${SHA} is not on main"; exit 1; }
           git checkout --detach "${SHA}"
       - uses: actions/setup-python@v7
@@ -297,11 +299,13 @@ jobs:
           persist-credentials: false
       # The release commit is checked out only after this job confirms it is on
       # main (protected), so no code from outside main is built or run here.
+      # fetch-depth: 0 already fetched origin/main; no second fetch, since
+      # persist-credentials: false leaves none for it and a private repository
+      # refuses an unauthenticated fetch.
       - name: Check out the release commit
         env:
           SHA: ${{ needs.resolve.outputs.sha }}
         run: |
-          git fetch origin main
           git merge-base --is-ancestor "${SHA}" origin/main || { echo "::error::${SHA} is not on main"; exit 1; }
           git checkout --detach "${SHA}"
       - uses: actions/download-artifact@v8

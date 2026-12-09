@@ -187,6 +187,15 @@ Closed entries are never deleted; a wrong first diagnosis is struck through or
 narrated. A follow-on of the same mechanism updates the same ID; a distinct
 symptom gets a new one. An intended design change is not a bug.
 
+Every tool repository has a bug log from its first release, even an empty one:
+a Markdown page under `docs/` whose file name contains `bug_log`, usually
+`docs/d/D<n>_bug_log.md`; where each area has its own log, its pages sit in a
+folder of that name, such as `docs/d/D7_bug_log/<area>.md`. A pull
+request labelled `bug` changes a bug log page, and the shared check
+`conventional / bug-log` fails it otherwise. A fix to CI or tooling only is not
+a defect in the package: it takes the `maintenance` label, not `bug`. The
+settings audit reports a repository with no bug log page.
+
 ## Repository files
 
 | File | Role |
@@ -198,6 +207,11 @@ symptom gets a new one. An intended design change is not a bug.
 | `SECURITY.md`, `CODE_OF_CONDUCT.md` | Synced community files |
 | `docs/README.md` | Map of the docs tree |
 | `src/**/README.md` | Ten to thirty lines: purpose, key imports, links |
+
+Package metadata names the same licence. In `pyproject.toml`, use the SPDX form
+`license = "MIT"` with `license-files = ["LICENSE"]` (PEP 639; needs
+`setuptools>=77`), and no `License ::` classifier, which PEP 639 forbids next to
+it. In `package.json`, `"license": "MIT"`, private packages included.
 
 ### README badges
 
