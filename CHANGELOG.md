@@ -17,7 +17,7 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
-- `repos.yml`: plybook's `tests.setup` installs its own `requirements/suite.txt`, which pins laminate-constitutive-model and the geometry kernel by tag, as the ci standard's sibling-pin rule asks; its layer comment names the kernel it imports (#PRNUM).
+- `repos.yml`: plybook's `tests.setup` installs its own `requirements/suite.txt`, which pins laminate-constitutive-model and the geometry kernel by tag, as the ci standard's sibling-pin rule asks; its layer comment names the kernel it imports (#65).
 - `conventional / bug-log` and the audit also take a bug log split into a
   folder of area pages, `docs/**/*bug_log*/<area>.md` (#62).
 - Opening an issue first is enforced: shared agent rule 15, a pull request
