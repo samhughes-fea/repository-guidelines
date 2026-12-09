@@ -157,7 +157,10 @@ entry is cited somewhere.
 
 A worked example is a script that solves one problem end to end and checks the
 answer against a reference. Every tool repository has them; they are the
-quickest way into the package and part of its evidence.
+quickest way into the package and part of its evidence. A database may have them
+too, to show how its designs are built through the tools
+([repo-types](repo-types.md#database)); the rules below hold for it as well,
+with its data folders in place of `src/`.
 
 ### Where they live
 

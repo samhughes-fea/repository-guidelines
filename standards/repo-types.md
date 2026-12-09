@@ -55,12 +55,19 @@ assume it. A tool in another language needs its own profile, added here first.
 **For:** input data that several consumers read, kept once, with its provenance.
 
 - **May hold:** data files, a versioned schema for them, a changelog, provenance
-  and data class for each entry, and checks that validate files against the
-  schema.
-- **Must not hold:** analysis or model code; results computed by a tool or
-  orchestrator; code a consumer must import to read it.
+  and data class for each entry, checks that validate files against the schema,
+  and worked examples in `examples/` that build its designs through the tools
+  (a design's geometry and laminates from its definition, drawn and checked;
+  [documentation](documentation.md#worked-examples)).
+- **Must not hold:** analysis or model code of its own; results computed by a
+  tool or orchestrator, outside its examples' folders; code a consumer must import
+  to read it.
 - **Depends on:** nothing in the suite at run time. Its checks may use the
-  guideline repository's shared workflows.
+  guideline repository's shared workflows. Its examples install the tools they
+  call by release tag from `examples/requirements.txt`; reading the data never
+  needs them. Why: the database is where a reader first meets a design, and an
+  example beside it shows the design as the suite builds it, while consumers
+  still read the files with no code.
 - Usually private; a private database is not listed in the public `repos.yml`
   and renders its thin files from its own values file
   ([repo-profile](repo-profile.md#a-repository-not-in-reposyml)).
