@@ -61,7 +61,7 @@ repos:
 
   plybook:
     profile: python-package
-    layer: 3 # imports laminate-constitutive-model; shell-fem, anisotropic-section-model and 1d-fem take its laminates
+    layer: 3 # imports implicit-geometry-kernel and laminate-constitutive-model; shell-fem, anisotropic-section-model and 1d-fem take its laminates
     package: plybook
     python: ["3.11", "3.12", "3.13"]
     pypi: false
@@ -74,7 +74,7 @@ repos:
       binding: Kernel layer keys and thicknesses to laminates
       reports: Ply table, drop locations and design-rule checks
     tests:
-      setup: pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.5.0"
+      setup: pip install -r requirements/suite.txt # the pins live in the repository
 
   shell-fem:
     profile: python-package
