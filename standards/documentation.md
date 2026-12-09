@@ -57,9 +57,10 @@ A reader arrives with a task, not a manual key. Every site gives them a way in:
   to the API entries that implement it; each V document links back to its R
   document; a docstring may cite its R document by key, [R3]. A reader can move
   from theory to evidence to code in one click each way.
-- **Example gallery.** The examples index is a grid of cards, grouped by topic,
-  each with the example's committed figure, a one-line finding and a link. The
-  example READMEs stay the source; the gallery links to them.
+- **Example gallery.** The worked examples part of the site is a grid of cards,
+  grouped as the example folders are, each with the example's committed figure, a
+  one-line finding and a link to its summary page
+  ([worked examples](#worked-examples)).
 - **Notation and glossary.** R0 lists every symbol and also expands every
   abbreviation the manuals use, so a reader can look up a term without searching.
 - **Kinds in the API reference.** Each object in the API reference carries a
@@ -151,6 +152,96 @@ entry is cited somewhere.
 - Never commit generated meshes or large exports (STL, OBJ, VTK); a script makes
   them.
 - Diagrams are mermaid in the Markdown, one diagram per idea.
+
+## Worked examples
+
+A worked example is a script that solves one problem end to end and checks the
+answer against a reference. Every tool repository has them; they are the
+quickest way into the package and part of its evidence. A database may have them
+too, to show how its designs are built through the tools
+([repo-types](repo-types.md#database)); the rules below hold for it as well,
+with its data folders in place of `src/`.
+
+### Where they live
+
+- **`examples/` beside `src/`.** Each group is a subdirectory, and each example a
+  folder in it: `examples/<group>/NN_name/` holding the script, its `README.md`
+  and `figures/`. Shared helpers go in `examples/_shared/`.
+- **One number per example.** `NN` is unique in the repository and never reused.
+  An example that moves to another group keeps its number. One that moves to
+  another repository takes that repository's next number, and the index keeps a
+  line saying where it went. Why: V documents, issues and bug-log entries cite an
+  example by number.
+- **One index.** `examples/README.md` lists every example by group: number, title,
+  what it shows, its reference and what it needs (an optional extra, an external
+  program, a database checkout). The docs site's gallery is built from the same
+  list.
+- **Run order.** `examples/run_all.py` finds the scripts in every group folder
+  ([testing](testing.md#examples)).
+
+### The README
+
+Each example's `README.md` opens with its title and finding, then a
+**Repositories used** table, then the model, the results against the reference
+with the tolerance, how to read the figure, and the limits.
+
+The Repositories used table names every other repository the example needs:
+
+| Repository | Role | Version | What this example takes from it |
+|---|---|---|---|
+| a lower-layer tool | input | its tag | the mesh, laminates or sections it builds |
+| an external program | reference | its version | the results compared against |
+| the reference-design database | data | a tag or commit | the design, by catalogue key |
+
+- **input:** the example cannot run without it; it is a dependency of the package
+  or of its `examples` extra, pinned as the [ci](ci.md) standard says.
+- **reference:** a second model whose results the example compares against.
+- **data:** a database checkout; the example skips without it.
+
+List a name under the repository that owns it, not the module it was imported
+from: a class one tool re-exports from another is listed under the other. A
+test parses each example and its `_shared` helpers and fails when the table
+leaves out a suite repository the code imports, or lists one it does not. Why:
+a reader can tell from the top of the page what else to install and where each
+part of the answer comes from.
+
+An example imports only repositories in lower layers than its own
+([repo-types](repo-types.md)). A number that needs two tools (a beam model
+against a shell model of the same structure) is a cross-tool check: it is
+global and belongs in the orchestrator, not in either tool
+([verification and validation](verification_and_validation/README.md#which-one-a-check-is)).
+
+### Reference designs
+
+An example on a public reference design reads the design from the
+reference-design database by its catalogue key, never by a path written into the
+script. It builds the design the way the suite does: the geometry tool makes the
+geometry and mesh from the design's definition, the ply book tool makes the
+laminates from its layup, and the example's own tool takes both. Files the
+database derived with another program (section properties, a reduced profile)
+are references to compare against, never inputs. Results computed from the
+database's files are never committed
+([local V&V](verification_and_validation/local.md)), so such an example's figure
+and summary show its method and the published numbers, and the computed values
+appear only on the reader's own run. Why: every tool then models the same design
+from the same definition, and a difference between tools is a modelling
+difference, not an input one.
+
+### On the docs site
+
+- **Worked examples.** One summary page per example, grouped as the folders are:
+  the finding, the figure, the result against its reference, the Repositories
+  used table, and a link to the full README and script. A short README may be
+  included whole (a MyST `include`) instead. The summaries sit under the U
+  manual's examples page, which holds the gallery.
+- **V manual.** An example that checks against a reference adds a row to the V
+  document for what it verifies: computed value, reference, tolerance and pass or
+  fail. The numbers come from the example's saved results and are re-checked when
+  the site is built, never typed by hand.
+
+Why: the README is the full walkthrough for someone running the example; the
+summary lets a reader of the manual see the result, and the V row makes the
+example part of the evidence.
 
 ## Docstrings and the API reference
 

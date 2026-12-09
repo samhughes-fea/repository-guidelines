@@ -37,3 +37,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0025](G-0025-private-repository-values-file.md) | A private repository keeps its values in its own file and renders its thin files from it | 2026-12-05 |
 | [G-0026](G-0026-public-reference-designs-can-be-local.md) | A single-tool check on a public reference design, read from a database checkout, is local (amends G-0024) | 2026-12-05 |
 | [G-0027](G-0027-local-tests-result-fallback.md) | A local test run can meet `tests / result` when Actions cannot | 2026-12-05 |
+| [G-0028](G-0028-worked-examples.md) | Worked examples are grouped, state their dependencies and are summarised on the site | 2026-12-09 |

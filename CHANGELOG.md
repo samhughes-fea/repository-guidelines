@@ -17,6 +17,7 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `documentation` (G-0028): worked examples live in `examples/<group>/NN_name/` beside `src/`, open their README with a Repositories used table checked against their imports, build a public reference design through the database, the geometry tool and the ply book tool, and get a summary page on the site and a row in their V document; a database may hold worked examples that build its designs through the tools, pinned by tag (`repo-types`) (#68).
 - `verification_and_validation` (G-0026): one tool against a published number of
   a public reference design stays local, reading the design from a reference-
   design database checkout (skipped without one, never copied or fetched
