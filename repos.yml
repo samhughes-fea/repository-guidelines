@@ -125,9 +125,8 @@ repos:
       sections: The section provider protocol (sections.py)
     tests:
       system-packages: [libgeos-dev]
-      install: |
-        pip install -r requirements/ci.txt -e .
-        pip install -r requirements/sections.txt -r requirements/geometry.txt
+      setup: pip install -r requirements/sections.txt -r requirements/geometry.txt # the pins live in the repository
+      install: pip install -r requirements/ci.txt -e .
 
   rotor-dynamics:
     profile: python-package
