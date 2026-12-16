@@ -49,6 +49,15 @@ each); `main`, the nightly run and `full-ci` set `full` and run them all. Why: a
 few full-size examples (whole blades, convergence studies) take most of an hour,
 which a pull request should not wait for.
 
+When the examples a pull request must run near the job's 30-minute limit, split
+them rather than raise it: set `tests.examples-shards` in `repos.yml` and CI runs
+the examples job that many times in parallel, with `EXAMPLES_SHARD` (from 1) and
+`EXAMPLES_SHARDS` set. `run_all.py` then runs only its share, so every example
+still runs once; it splits by a rough run time per example so the shards finish
+together. Set `examples-shards` only once `run_all.py` reads `EXAMPLES_SHARD`:
+until then CI runs every example in the first shard. Why: the limit catches a hung
+example, and a longer one would only let slow runs wait longer.
+
 ## Private data
 
 Tests that read private data find the checkout through `PRIVATE_DATA_DIR` or a

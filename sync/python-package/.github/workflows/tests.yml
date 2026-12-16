@@ -36,3 +36,4 @@ jobs:
       coverage: @@coverage@@
       core-install-skip: "@@core_install_skip@@"
       coverage-floor: @@coverage_floor@@
+      examples-shards: @@examples_shards@@

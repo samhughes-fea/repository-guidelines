@@ -8,7 +8,9 @@ name: reusable-tests
 #   pytest       the suite, in the fast lane on pull requests (below)
 #   core-install build, twine check, import every module from the wheel alone
 #   examples     python examples/run_all.py (skipped when it does not exist);
-#                EXAMPLES_LANE says fast or full, so it may leave out slow examples
+#                EXAMPLES_LANE says fast or full, so it may leave out slow examples;
+#                with examples-shards > 1 it runs as that many parallel jobs and
+#                EXAMPLES_SHARD / EXAMPLES_SHARDS say which share each one runs
 # Fast lane: a pull request runs the tests not marked slow, in parallel, on the
 # oldest and newest Python. A push to main, the nightly schedule, a manual run
 # and a pull request labelled full-ci run every test on every version.
@@ -47,6 +49,10 @@ on:
         description: Lowest total coverage, in percent, a full run accepts (0 for none). The fast lane runs part of the suite, so it is not held to it.
         type: number
         default: 0
+      examples-shards:
+        description: Parallel jobs the examples run in (1 for one job). Above 1, examples/run_all.py must run only its share, read from EXAMPLES_SHARD (1-based) and EXAMPLES_SHARDS.
+        type: number
+        default: 1
 
 permissions:
   contents: read
@@ -59,13 +65,17 @@ jobs:
       python: ${{ steps.lane.outputs.python }}
       newest: ${{ steps.lane.outputs.newest }}
       marker: ${{ steps.lane.outputs.marker }}
+      shards: ${{ steps.lane.outputs.shards }}
     steps:
       - id: lane
         env:
           PYTHONS: ${{ inputs.python }}
           FAST: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+          SHARDS: ${{ inputs.examples-shards }}
         run: |
           echo "newest=$(jq -r '.[-1]' <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
+          if ! [[ "$SHARDS" =~ ^[1-9][0-9]*$ ]]; then echo "::error::examples-shards must be a whole number of 1 or more, not $SHARDS"; exit 1; fi
+          echo "shards=$(jq -cn --argjson n "$SHARDS" '[range(1; $n + 1)]')" >> "$GITHUB_OUTPUT"
           if [ "$FAST" = "true" ]; then
             echo "python=$(jq -c '[.[0], .[-1]] | unique' <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
             echo "marker=not slow" >> "$GITHUB_OUTPUT"
@@ -197,14 +207,30 @@ jobs:
   examples:
     needs: plan
     runs-on: ubuntu-latest
-    # The fast lane leaves out the examples a repository marks slow.
+    # The fast lane leaves out the examples a repository marks slow. The limit
+    # holds for each shard.
     timeout-minutes: ${{ needs.plan.outputs.marker != '' && 30 || 90 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v7
       - id: has
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ inputs.examples-shards }}
         run: |
-          if [ -f examples/run_all.py ]; then echo "run=true" >> "$GITHUB_OUTPUT"
-          else echo "run=false" >> "$GITHUB_OUTPUT"; echo "No examples/run_all.py: nothing to run." >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ ! -f examples/run_all.py ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "No examples/run_all.py: nothing to run." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$SHARDS" != "1" ] && ! grep -q EXAMPLES_SHARD examples/run_all.py; then
+            # A run_all.py that cannot split would run everything in every shard:
+            # the first shard runs it all, the others stop here.
+            if [ "$SHARD" = "1" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+            echo "::warning::examples-shards is $SHARDS but examples/run_all.py does not read EXAMPLES_SHARD: shard 1 runs every example."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
       - if: steps.has.outputs.run == 'true'
         uses: actions/setup-python@v7
         with:
@@ -235,6 +261,8 @@ jobs:
         if: steps.has.outputs.run == 'true'
         env:
           EXAMPLES_LANE: ${{ needs.plan.outputs.marker != '' && 'fast' || 'full' }}
+          EXAMPLES_SHARD: ${{ matrix.shard }}
+          EXAMPLES_SHARDS: ${{ inputs.examples-shards }}
         run: python examples/run_all.py
 
   result:
