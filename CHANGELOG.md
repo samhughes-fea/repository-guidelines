@@ -17,7 +17,7 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
-- `reusable-tests.yml`: the examples job can run as `tests.examples-shards` parallel jobs, each with `EXAMPLES_SHARD` and `EXAMPLES_SHARDS` set so `run_all.py` runs only its share; default 1, so other repositories run as before. anisotropic-section-model takes 4, its examples having reached 17 to 26 minutes against the 30-minute limit (`testing`, `ci`, `repo-profile`) (#PR).
+- `reusable-tests.yml`: the examples job can run as `tests.examples-shards` parallel jobs, each with `EXAMPLES_SHARD` and `EXAMPLES_SHARDS` set so `run_all.py` runs only its share; default 1, so other repositories run as before. anisotropic-section-model takes 4, its examples having reached 17 to 26 minutes against the 30-minute limit (`testing`, `ci`, `repo-profile`) (#72).
 - `repos.yml`: 1d-fem's `tests.setup` installs its own `requirements/sections.txt` and `requirements/geometry.txt` before onedfem, which now declares its siblings by range as the ci standard's sibling-pin rule asks (samhughes-fea/1d-fem#226) (#70).
 - `documentation` (G-0028): worked examples live in `examples/<group>/NN_name/` beside `src/`, open their README with a Repositories used table checked against their imports, build a public reference design through the database, the geometry tool and the ply book tool, and get a summary page on the site and a row in their V document; a database may hold worked examples that build its designs through the tools, pinned by tag (`repo-types`) (#68).
 - `verification_and_validation` (G-0026): one tool against a published number of
