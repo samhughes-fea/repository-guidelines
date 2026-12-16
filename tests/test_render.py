@@ -178,3 +178,10 @@ def test_version_file_defaults_to_the_package(tmp_path: Path) -> None:
     render.main(["--repo", "bem", "--target", str(tmp_path)])
     release = yaml.safe_load((tmp_path / ".github/workflows/release.yml").read_text())
     assert release["jobs"]["release"]["with"]["version-file"] == "src/bem/__init__.py"
+
+
+def test_examples_shards_default_to_one(tmp_path: Path) -> None:
+    for repo, shards in (("implicit-geometry-kernel", 1), ("anisotropic-section-model", 4)):
+        render.main(["--repo", repo, "--target", str(tmp_path / repo)])
+        tests = yaml.safe_load((tmp_path / repo / ".github/workflows/tests.yml").read_text())
+        assert tests["jobs"]["tests"]["with"]["examples-shards"] == shards

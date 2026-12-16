@@ -107,6 +107,7 @@ repos:
     tests:
       system-packages: [libgeos-dev]
       setup: pip install -r requirements/geometry.txt -r requirements/suite.txt # the pins live in the repository
+      examples-shards: 4 # its examples took 17 to 26 minutes in one job, against the 30-minute limit
 
   1d-fem:
     profile: python-package

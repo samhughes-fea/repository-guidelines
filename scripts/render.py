@@ -255,6 +255,7 @@ def plan(repo: str, target: Path, owner: str | None = None, cfg: dict | None = N
         "coverage": "false" if tests.get("coverage") is False else "true",
         "core_install_skip": " ".join(tests.get("core-install-skip", [])),
         "coverage_floor": str(tests.get("coverage-floor", 0)),
+        "examples_shards": str(tests.get("examples-shards", 1)),
     }
     files: dict[Path, str] = {}
     # Rendered from the standard first, so their links' @@guide_url@@ is filled
