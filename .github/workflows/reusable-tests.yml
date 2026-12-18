@@ -107,7 +107,9 @@ jobs:
   pytest:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The full lane (main, nightly, full-ci) runs the slow tests too, so it gets
+    # the longer limit.
+    timeout-minutes: ${{ needs.plan.outputs.marker != '' && 60 || 90 }}
     strategy:
       fail-fast: false
       matrix:
