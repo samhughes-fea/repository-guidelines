@@ -13,7 +13,9 @@ name: reusable-tests
 #                EXAMPLES_SHARD / EXAMPLES_SHARDS say which share each one runs
 # Fast lane: a pull request runs the tests not marked slow, in parallel, on the
 # oldest and newest Python. A push to main, the nightly schedule, a manual run
-# and a pull request labelled full-ci run every test on every version.
+# and a pull request labelled full-ci run every test on every version. With the
+# input gate-python, a pull request and a push to main run on those versions only,
+# and the nightly schedule, a manual run and full-ci on every version.
 on:
   workflow_call:
     inputs:
@@ -25,6 +27,10 @@ on:
         description: JSON list of Python versions, oldest first.
         type: string
         required: true
+      gate-python:
+        description: JSON list of the versions a pull request and a push to main test, a part of python; the others are tested nightly. Empty for the default (oldest and newest on a pull request, all on main).
+        type: string
+        default: "[]"
       system-packages:
         description: Space-separated apt packages the package needs (gmsh, GEOS, ...).
         type: string
@@ -38,7 +44,7 @@ on:
         type: string
         default: pip install -e ".[dev]"
       coverage:
-        description: Measure coverage on the newest Python version.
+        description: Measure coverage on the newest Python version the run tests.
         type: boolean
         default: true
       core-install-skip:
@@ -64,27 +70,33 @@ jobs:
     outputs:
       python: ${{ steps.lane.outputs.python }}
       newest: ${{ steps.lane.outputs.newest }}
+      coverage: ${{ steps.lane.outputs.coverage }}
       marker: ${{ steps.lane.outputs.marker }}
       shards: ${{ steps.lane.outputs.shards }}
     steps:
       - id: lane
         env:
           PYTHONS: ${{ inputs.python }}
+          GATE: ${{ inputs.gate-python }}
+          EVENT: ${{ github.event_name }}
           FAST: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-ci') }}
           SHARDS: ${{ inputs.examples-shards }}
         run: |
           echo "newest=$(jq -r '.[-1]' <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
           if ! [[ "$SHARDS" =~ ^[1-9][0-9]*$ ]]; then echo "::error::examples-shards must be a whole number of 1 or more, not $SHARDS"; exit 1; fi
           echo "shards=$(jq -cn --argjson n "$SHARDS" '[range(1; $n + 1)]')" >> "$GITHUB_OUTPUT"
+          if ! jq -en --argjson g "$GATE" --argjson p "$PYTHONS" '$g - $p == []' > /dev/null; then echo "::error::gate-python $GATE names a version that is not in python $PYTHONS"; exit 1; fi
           if [ "$FAST" = "true" ]; then
-            echo "python=$(jq -c '[.[0], .[-1]] | unique' <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
+            run=$(jq -cn --argjson g "$GATE" --argjson p "$PYTHONS" 'if $g != [] then $g else [$p[0], $p[-1]] | unique end')
             echo "marker=not slow" >> "$GITHUB_OUTPUT"
-            echo "Fast lane: tests not marked slow, oldest and newest Python. Label the pull request full-ci for the full run." >> "$GITHUB_STEP_SUMMARY"
+            echo "Fast lane: tests not marked slow, on Python $run. Label the pull request full-ci for the full run." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "python=$(jq -c . <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
+            run=$(jq -cn --arg e "$EVENT" --argjson g "$GATE" --argjson p "$PYTHONS" 'if $e == "push" and $g != [] then $g else $p end')
             echo "marker=" >> "$GITHUB_OUTPUT"
-            echo "Full run: every test on every Python version." >> "$GITHUB_STEP_SUMMARY"
+            echo "Full run: every test, on Python $run." >> "$GITHUB_STEP_SUMMARY"
           fi
+          echo "python=$run" >> "$GITHUB_OUTPUT"
+          echo "coverage=$(jq -r '.[-1]' <<< "$run")" >> "$GITHUB_OUTPUT"
 
   lint:
     needs: plan
@@ -145,7 +157,7 @@ jobs:
       - name: Tests
         env:
           MARKER: ${{ needs.plan.outputs.marker }}
-          COVER: ${{ inputs.coverage && matrix.python-version == needs.plan.outputs.newest && inputs.package || '' }}
+          COVER: ${{ inputs.coverage && matrix.python-version == needs.plan.outputs.coverage && inputs.package || '' }}
           FLOOR: ${{ inputs.coverage-floor }}
         run: |
           args=(-q -n auto --durations=15)

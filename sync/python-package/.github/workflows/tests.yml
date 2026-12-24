@@ -2,9 +2,10 @@ name: tests
 
 # The standard checks, the same in every repository (shared): lint and type
 # check, the test suite on the Python matrix, the wheel alone, and the examples.
-# A pull request takes the fast lane (tests not marked slow, oldest and newest
-# Python); main, the nightly run and a pull request labelled full-ci run
-# everything. Checks only this repository needs go in a workflow of its own.
+# A pull request takes the fast lane (tests not marked slow, on the gate-python
+# versions, or the oldest and newest); main runs every test, and the nightly run
+# and a pull request labelled full-ci every test on every version. Checks only
+# this repository needs go in a workflow of its own.
 on:
   push:
     branches: [main]
@@ -30,6 +31,7 @@ jobs:
     with:
       package: "@@package@@"
       python: '@@python@@'
+      gate-python: '@@gate_python@@'
       system-packages: "@@system_packages@@"
       setup: @@tests_setup@@
       install: @@tests_install@@

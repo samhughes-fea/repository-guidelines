@@ -53,6 +53,9 @@ PUBLIC_ONLY = (
     Path(".github/workflows/private-words.yml"),
 )
 
+# Not written where `tests.own-workflow` is set: the repository keeps its own.
+TESTS_WORKFLOW = Path(".github/workflows/tests.yml")
+
 # Paths earlier versions of the standard had each repository carry. A file or
 # directory here is deleted from the target.
 RETIRED = (
@@ -249,6 +252,7 @@ def plan(repo: str, target: Path, owner: str | None = None, cfg: dict | None = N
         "workflows_sha": workflows_sha(),
         # The shared test workflow's inputs (reusable-tests.yml).
         "python": json.dumps(cfg.get("python", [])),
+        "gate_python": json.dumps(tests.get("gate-python", [])),
         "system_packages": " ".join(tests.get("system-packages", [])),
         "tests_setup": json.dumps(tests.get("setup", "")),
         "tests_install": json.dumps(tests.get("install", 'pip install -e ".[dev]"')),
@@ -270,6 +274,8 @@ def plan(repo: str, target: Path, owner: str | None = None, cfg: dict | None = N
             rel = src.relative_to(base)
             if cfg.get("private") and rel in PUBLIC_ONLY:
                 files.pop(rel, None)
+                continue
+            if tests.get("own-workflow") and rel == TESTS_WORKFLOW:
                 continue
             files[rel] = with_header(rel, substitute(src.read_text(), values), version)
 

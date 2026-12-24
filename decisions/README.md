@@ -38,3 +38,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0026](G-0026-public-reference-designs-can-be-local.md) | A single-tool check on a public reference design, read from a database checkout, is local (amends G-0024) | 2026-12-05 |
 | [G-0027](G-0027-local-tests-result-fallback.md) | A local test run can meet `tests / result` when Actions cannot | 2026-12-05 |
 | [G-0028](G-0028-worked-examples.md) | Worked examples are grouped, state their dependencies and are summarised on the site | 2026-12-09 |
+| [G-0029](G-0029-gate-python-and-own-tests-workflow.md) | A repository may gate on fewer Python versions, or keep its own tests workflow (amends G-0014) | 2026-12-24 |
