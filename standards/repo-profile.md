@@ -25,10 +25,13 @@ implicit-geometry-kernel:
     section: One cross-section (section/)
   labels: []                       # the repository's own labels, rare; never a shared one
   tests:                           # environment of the shared tests.yml; all optional
+    gate-python: ["3.11"]          # versions a pull request and main test, the others nightly; default: ci.md#pull-request-fast-lane
+    own-workflow: true             # the repository keeps its own tests.yml and the sync leaves it alone; default false (ci.md#a-tests-workflow-of-its-own)
     system-packages: [libgeos-dev] # apt packages
     setup: pip install "shapely==2.2.0"  # dependencies not on PyPI, before every install; sibling pins stay in the repository's requirements/*.txt (ci.md)
     install: pip install -c requirements/ci.txt -e ".[dev]"  # default: pip install -e ".[dev]"
-    coverage: false                # default true (newest Python)
+    dist: loadgroup                # pytest-xdist's --dist; default worksteal (ci.md#workflow-hygiene)
+    coverage: false                # default true (full runs, newest Python they test)
     coverage-floor: 78             # lowest total coverage a full run accepts; default 0 (none)
     core-install-skip: [implicit_geometry_kernel.plotting]  # modules of optional extras
     examples-shards: 4             # parallel examples jobs; default 1 (testing.md#examples)

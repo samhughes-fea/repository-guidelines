@@ -36,12 +36,22 @@ A repository meets these conventions so the commands work unchanged:
 | Job | Runs | The repository provides |
 |---|---|---|
 | `lint` | `pip install -r requirements/lint.txt`, `ruff check .`, `mypy` | `requirements/lint.txt` with ruff, mypy and whatever mypy needs to import; ruff and mypy settings in `pyproject.toml` |
-| `pytest` | `pytest -n auto`, in the lane below; coverage on the newest Python, held to the `coverage-floor` on a full run | a `dev` extra with the test dependencies; `testpaths` in `pyproject.toml` |
+| `pytest` | `pytest -n auto`, in the lane below; coverage on a full run, on the newest Python it tests, held to the `coverage-floor` | a `dev` extra with the test dependencies; `testpaths` in `pyproject.toml` |
 | `core-install` | build sdist and wheel, `twine check`, install the wheel alone, import every module | runtime dependencies complete in `pyproject.toml` |
 | `examples` | `python examples/run_all.py`, with `EXAMPLES_LANE` set to `fast` or `full`, in `examples-shards` parallel jobs | that script, if the repository has examples; it may leave out slow examples in the fast lane and, when sharded, runs only its share ([testing](testing.md#examples)) |
 
 Every job installs the `system-packages` and runs `setup` first, so a dependency
 not on PyPI is installed the same way everywhere.
+
+### A tests workflow of its own
+
+A repository whose suite is too long for one machine may keep its own `tests.yml`,
+with `tests.own-workflow: true` in `repos.yml`; the sync then leaves that file alone
+([G-0029](../decisions/G-0029-gate-python-and-own-tests-workflow.md)). It runs the
+same checks, keeps a fast lane, runs every test on `main` and every declared Python
+version nightly, and its ruleset requires its own job names instead of
+`tests / result`. Why: the shared `pytest` job runs a version's tests on one
+machine, and splitting them needs the repository's own test timings.
 
 ## Pull request fast lane
 
@@ -50,12 +60,21 @@ before a release can be cut.
 
 | Run | Tests | Python |
 |---|---|---|
-| pull request | not marked `slow`, in parallel (`pytest-xdist`, `-n auto`) | oldest and newest in `python` |
+| pull request | not marked `slow`, without coverage | oldest and newest in `python` |
 | pull request labelled `full-ci` | all | every version |
-| push to `main`, nightly, manual | all | every version |
+| push to `main` | all | every version |
+| nightly, manual | all | every version |
+
+A repository may set `tests.gate-python` in `repos.yml`: a pull request and a push
+to `main` then run on those versions only, and the others run nightly, by hand and
+with `full-ci`. Why: a failure on one version only is rare, and a slow suite should
+not make every change wait for it. The nightly run still tests every version the
+package declares. Every repository of the suite sets it to Python 3.11
+([G-0030](../decisions/G-0030-one-maths-thread-per-test-worker.md)).
 
 - Mark a test `slow` when it takes over about 5 s ([testing](testing.md)); the
-  `--durations` table in each run's log shows the candidates.
+  `--durations` table in each run's log shows the candidates. A repository with many lists them in
+  `tests/slow_tests.txt`, which its `tests/conftest.py` reads.
 - Tests must pass in any order and in parallel. A test that cannot is fixed, not
   run alone.
 - A red nightly or `main` run is fixed before anything else merges, as for any
@@ -74,8 +93,8 @@ few dozen long numerical tests; installs took under a minute.
 [commits](commits.md#authorship)), `tests / result` (every standard check; one
 name, because the matrix differs between lanes), `private-words / scan` in a
 public repository ([data-and-security](data-and-security.md#the-private-words-check)),
-and the docs `build` where there is a docs site. Until a repository runs the
-shared `tests.yml`, it requires its own test jobs by name instead of
+and the docs `build` where there is a docs site. A repository that does not run
+the shared `tests.yml` requires its own test jobs by name instead of
 `tests / result`. A repository adds its own (for example
 `consumers`) in its ruleset. `conventional / labels` (one type label, [labels](labels.md)) and
 `conventional / bug-log` (a `bug` pull request changes the bug log,
@@ -141,7 +160,12 @@ read and write, Pull requests read, Checks read and Contents read, and an expiry
   `cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`.
 - **Timeouts.** Every job sets `timeout-minutes`.
 - **Caching.** `actions/setup-python` with `cache: pip`.
-- **Parallel tests.** `pytest -n auto` (`pytest-xdist`) wherever tests run.
+- **Parallel tests.** `pytest -n auto --dist worksteal` (`pytest-xdist`) wherever
+  tests run, with `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS`
+  set to 1. Why: each worker's maths library otherwise starts a thread per core, and
+  the workers slow each other down several times over; set the same locally. A suite
+  whose tests share an expensive fixture sets `tests.dist: loadgroup` and marks them
+  with one `xdist_group`, so one worker builds it once.
 - **Sibling pins in one file.** A sibling package that is not on PyPI is pinned
   once, in the repository's `requirements/*.txt`. Its workflows, its `tests.setup`
   in `repos.yml` and any other repository's check that installs it (the kernel's

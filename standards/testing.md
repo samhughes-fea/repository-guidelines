@@ -77,6 +77,6 @@ That job pins each consumer's `main`.
 
 ## Coverage
 
-Coverage is measured on one Python version and reported in the job summary. There
+Coverage is measured on full runs, on one Python version, and reported in the job summary. There
 is no fixed threshold; a pull request should not lower coverage of the code it
 touches.

@@ -26,6 +26,7 @@ repos:
       structure: Spanwise members and schemes (structure/)
       mesh: Shell mesh, tables and health (mesh/)
     tests:
+      own-workflow: true # its suite takes about two hours in one process, so its tests.yml splits it over machines (G-0029)
       setup: pip install "shapely==2.2.0" # libgeos_c from the Shapely wheel
       install: pip install -c requirements/ci.txt -e ".[dev]"
       core-install-skip: [implicit_geometry_kernel.plotting, implicit_geometry_kernel.catalogue.system_layout]
@@ -46,6 +47,8 @@ repos:
       polars: Section polars, extrapolation and XFOIL (polars.py, xfoil.py)
       pressure: Chordwise pressure coefficient (pressure.py)
       stage-log: Stage timing log (stage_log.py)
+    tests:
+      gate-python: ["3.11"] # the others run nightly
 
   laminate-constitutive-model:
     profile: python-package
@@ -58,6 +61,8 @@ repos:
       laminate: Plies, laminates, ABD and the kinematic theories
       materials: Material cards, library, temperature and hygrothermal properties
       failure: Failure criteria, registry and array exposures
+    tests:
+      gate-python: ["3.11"] # the others run nightly
 
   plybook:
     profile: python-package
@@ -74,6 +79,7 @@ repos:
       binding: Kernel layer keys and thicknesses to laminates
       reports: Ply table, drop locations and design-rule checks
     tests:
+      gate-python: ["3.11"] # the others run nightly
       setup: pip install -r requirements/suite.txt # the pins live in the repository
 
   shell-fem:
@@ -90,8 +96,10 @@ repos:
       simulation-runner: Analysis drivers and stage log (simulation_runner/)
       verification: Benchmarks and verification cases (verification/)
     tests:
+      gate-python: ["3.11"] # the others run nightly
       system-packages: [calculix-ccx, libglu1-mesa, libgeos-dev]
       setup: pip install -r requirements/geometry.txt -r requirements/suite.txt # the pins live in the repository
+      examples-shards: 6 # one example takes 70 minutes and the rest over two hours, against the 90-minute limit
 
   anisotropic-section-model:
     profile: python-package
@@ -105,6 +113,7 @@ repos:
       thin-walled: Thin-walled and closed-form section models (thin_walled/)
       benchmarks: Published and cross-code section benchmarks (benchmarks/)
     tests:
+      gate-python: ["3.11"] # the others run nightly
       system-packages: [libgeos-dev]
       setup: pip install -r requirements/geometry.txt -r requirements/suite.txt # the pins live in the repository
       examples-shards: 4 # its examples took 17 to 26 minutes in one job, against the 30-minute limit
@@ -125,9 +134,11 @@ repos:
       orchestrator: Workflow orchestration of jobs (workflow_orchestrator/)
       sections: The section provider protocol (sections.py)
     tests:
+      gate-python: ["3.11"] # the others run nightly
       system-packages: [libgeos-dev]
       setup: pip install -r requirements/sections.txt -r requirements/geometry.txt # the pins live in the repository
       install: pip install -r requirements/ci.txt -e .
+      examples-shards: 4 # its examples took 23 to 50 minutes in one job on main
 
   rotor-dynamics:
     profile: python-package
@@ -139,3 +150,5 @@ repos:
     scopes:
       assemble: Rotor assembly, frequencies, participation and modal response (assemble.py)
       stage-log: Stage timing log (stage_log.py)
+    tests:
+      gate-python: ["3.11"] # the others run nightly

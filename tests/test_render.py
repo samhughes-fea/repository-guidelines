@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -181,7 +184,92 @@ def test_version_file_defaults_to_the_package(tmp_path: Path) -> None:
 
 
 def test_examples_shards_default_to_one(tmp_path: Path) -> None:
-    for repo, shards in (("implicit-geometry-kernel", 1), ("anisotropic-section-model", 4)):
+    for repo, shards in (("plybook", 1), ("anisotropic-section-model", 4)):
         render.main(["--repo", repo, "--target", str(tmp_path / repo)])
         tests = yaml.safe_load((tmp_path / repo / ".github/workflows/tests.yml").read_text())
         assert tests["jobs"]["tests"]["with"]["examples-shards"] == shards
+
+
+def test_gate_python_and_dist_defaults(tmp_path: Path) -> None:
+    values = {"repo": "example", "owner": "samhughes-fea", "profile": "python-package",
+              "package": "example", "python": ["3.11", "3.12"], "pypi": False, "docs-site": False,
+              "scopes": {"core": "Core"}}
+    for tests, gate, dist in (({}, "[]", "worksteal"),
+                              ({"gate-python": ["3.11"], "dist": "loadgroup"}, '["3.11"]', "loadgroup")):
+        file = tmp_path / "standard.yml"
+        file.write_text(yaml.safe_dump({**values, "tests": tests}))
+        render.main(["--values", str(file), "--target", str(tmp_path / dist)])
+        rendered = yaml.safe_load((tmp_path / dist / ".github/workflows/tests.yml").read_text())
+        given = rendered["jobs"]["tests"]["with"]
+        assert given["gate-python"] == gate and given["dist"] == dist
+
+
+def test_gate_python_is_part_of_python() -> None:
+    for name, cfg in yaml.safe_load((ROOT / "repos.yml").read_text())["repos"].items():
+        assert set(cfg.get("tests", {}).get("gate-python", [])) <= set(cfg.get("python", [])), name
+
+
+def test_a_repository_may_keep_its_own_tests_workflow(tmp_path: Path) -> None:
+    own = tmp_path / ".github/workflows/tests.yml"
+    own.parent.mkdir(parents=True)
+    own.write_text("name: tests\n")
+    render.main(["--repo", "implicit-geometry-kernel", "--target", str(tmp_path)])
+    assert own.read_text() == "name: tests\n"
+    assert (own.parent / "release.yml").is_file()
+
+
+@pytest.mark.parametrize("event, fast, gate, python, coverage", [
+    ("pull_request", "true", "[]", ["3.11", "3.13"], "3.13"),
+    ("pull_request", "true", '["3.11"]', ["3.11"], "3.11"),
+    ("pull_request", "false", '["3.11"]', ["3.11", "3.12", "3.13"], "3.13"),
+    ("push", "false", "[]", ["3.11", "3.12", "3.13"], "3.13"),
+    ("push", "false", '["3.11"]', ["3.11"], "3.11"),
+    ("schedule", "false", '["3.11"]', ["3.11", "3.12", "3.13"], "3.13"),
+])
+def test_the_lane_picks_the_python_versions(
+    tmp_path: Path, event: str, fast: str, gate: str, python: list[str], coverage: str
+) -> None:
+    result, out = _lane(tmp_path, EVENT=event, FAST=fast, GATE=gate)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(out["python"]) == python and out["coverage"] == coverage
+    assert out["newest"] == "3.13" and out["marker"] == ("not slow" if fast == "true" else "")
+
+
+def test_the_lane_refuses_an_unknown_gate_version(tmp_path: Path) -> None:
+    result, _ = _lane(tmp_path, EVENT="push", FAST="false", GATE='["3.10"]')
+    assert result.returncode == 1 and "3.10" in result.stdout
+
+
+def _lane(tmp_path: Path, **env: str) -> tuple[subprocess.CompletedProcess[str], dict[str, str]]:
+    """Run the plan step of reusable-tests.yml, as Actions would."""
+    workflow = yaml.safe_load((ROOT / ".github/workflows/reusable-tests.yml").read_text())
+    (step,) = workflow["jobs"]["plan"]["steps"]
+    output = tmp_path / "output"
+    output.touch()
+    result = subprocess.run(
+        ["bash", "-e", "-c", step["run"]], capture_output=True, text=True,
+        env={"PATH": os.environ["PATH"], "PYTHONS": '["3.11", "3.12", "3.13"]', "SHARDS": "1",
+             "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"), **env})
+    return result, dict(line.split("=", 1) for line in output.read_text().splitlines())
+
+
+@pytest.mark.parametrize("marker, cover, expected", [
+    ("not slow", "", ["-m", "not slow"]),
+    ("", "pkg", ["-m", "", "--cov=pkg"]),
+])
+def test_the_pytest_arguments(tmp_path: Path, marker: str, cover: str, expected: list[str]) -> None:
+    """The Tests step, with a stand-in ``python`` that prints its arguments."""
+    workflow = yaml.safe_load((ROOT / ".github/workflows/reusable-tests.yml").read_text())
+    (step,) = [s for s in workflow["jobs"]["pytest"]["steps"] if s.get("name") == "Tests"]
+    assert {step["env"][f"{lib}_NUM_THREADS"] for lib in ("OMP", "OPENBLAS", "MKL")} == {"1"}
+    fake = tmp_path / "python"
+    fake.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n")
+    fake.chmod(0o755)
+    out = subprocess.run(
+        ["bash", "-e", "-c", step["run"]], capture_output=True, text=True, check=True,
+        env={"PATH": f"{tmp_path}:{os.environ['PATH']}", "MARKER": marker, "COVER": cover,
+             "DIST": "worksteal", "FLOOR": "0", "GITHUB_STEP_SUMMARY": str(tmp_path / "summary")})
+    args = out.stdout.splitlines()
+    i = args.index("-m", args.index("pytest"))
+    assert args[i:i + len(expected)] == expected
+    assert args[args.index("--dist") + 1] == "worksteal"
