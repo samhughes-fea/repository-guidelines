@@ -156,11 +156,14 @@ jobs:
           pip install pytest-xdist pytest-cov
       - name: Tests
         env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
           MARKER: ${{ needs.plan.outputs.marker }}
           COVER: ${{ inputs.coverage && matrix.python-version == needs.plan.outputs.coverage && inputs.package || '' }}
           FLOOR: ${{ inputs.coverage-floor }}
         run: |
-          args=(-q -n auto --durations=15)
+          args=(-q -n auto --dist worksteal --durations=0 --durations-min=0.5)
           if [ -n "$MARKER" ]; then args+=(-m "$MARKER"); fi
           if [ -n "$COVER" ]; then
             args+=("--cov=$COVER" --cov-report=term "--cov-report=markdown-append:$GITHUB_STEP_SUMMARY")
