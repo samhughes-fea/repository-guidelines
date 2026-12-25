@@ -37,5 +37,6 @@ jobs:
       install: @@tests_install@@
       coverage: @@coverage@@
       core-install-skip: "@@core_install_skip@@"
+      dist: "@@dist@@"
       coverage-floor: @@coverage_floor@@
       examples-shards: @@examples_shards@@

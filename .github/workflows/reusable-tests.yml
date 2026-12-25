@@ -11,8 +11,8 @@ name: reusable-tests
 #                EXAMPLES_LANE says fast or full, so it may leave out slow examples;
 #                with examples-shards > 1 it runs as that many parallel jobs and
 #                EXAMPLES_SHARD / EXAMPLES_SHARDS say which share each one runs
-# Fast lane: a pull request runs the tests not marked slow, in parallel, on the
-# oldest and newest Python. A push to main, the nightly schedule, a manual run
+# Fast lane: a pull request runs the tests not marked slow, in parallel and without
+# coverage, on the oldest and newest Python. A push to main, the nightly schedule, a manual run
 # and a pull request labelled full-ci run every test on every version. With the
 # input gate-python, a pull request and a push to main run on those versions only,
 # and the nightly schedule, a manual run and full-ci on every version.
@@ -44,13 +44,17 @@ on:
         type: string
         default: pip install -e ".[dev]"
       coverage:
-        description: Measure coverage on the newest Python version the run tests.
+        description: Measure coverage in a full run, on the newest Python version it tests.
         type: boolean
         default: true
       core-install-skip:
         description: Space-separated module prefixes the wheel alone need not import (optional extras).
         type: string
         default: ""
+      dist:
+        description: How pytest-xdist hands out the tests (its --dist). loadgroup for a suite that groups the tests sharing an expensive fixture with the xdist_group mark.
+        type: string
+        default: worksteal
       coverage-floor:
         description: Lowest total coverage, in percent, a full run accepts (0 for none). The fast lane runs part of the suite, so it is not held to it.
         type: number
@@ -156,15 +160,24 @@ jobs:
           pip install pytest-xdist pytest-cov
       - name: Tests
         env:
+          # pytest-xdist runs one worker per core, so each worker keeps one maths
+          # thread; the default, one per core in every worker, oversubscribes the
+          # machine and makes the suite two to four times slower.
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
           MARKER: ${{ needs.plan.outputs.marker }}
-          COVER: ${{ inputs.coverage && matrix.python-version == needs.plan.outputs.coverage && inputs.package || '' }}
+          COVER: ${{ inputs.coverage && needs.plan.outputs.marker == '' && matrix.python-version == needs.plan.outputs.coverage && inputs.package || '' }}
+          DIST: ${{ inputs.dist }}
           FLOOR: ${{ inputs.coverage-floor }}
         run: |
-          args=(-q -n auto --durations=15)
-          if [ -n "$MARKER" ]; then args+=(-m "$MARKER"); fi
+          args=(-q -n auto --dist "$DIST" --durations=15)
+          # An empty -m selects every test, also where the repository's addopts leave
+          # the slow ones out of a local run.
+          args+=(-m "$MARKER")
           if [ -n "$COVER" ]; then
             args+=("--cov=$COVER" --cov-report=term "--cov-report=markdown-append:$GITHUB_STEP_SUMMARY")
-            if [ -z "$MARKER" ] && [ "$FLOOR" != "0" ]; then args+=("--cov-fail-under=$FLOOR"); fi
+            if [ "$FLOOR" != "0" ]; then args+=("--cov-fail-under=$FLOOR"); fi
           fi
           python -m pytest "${args[@]}"
 
