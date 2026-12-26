@@ -278,6 +278,8 @@ def test_text_is_the_same_on_every_version() -> None:
     assert public_api.tidy("numpy.ndarray[tuple[Any, ...], numpy.dtype[numpy.float64]]") == "NDArray[numpy.float64]"
     assert public_api.value_text({"b", "a"}) == "set(['a', 'b'])"
     assert public_api.signature(lambda a=frozenset({"b", "a"}): a) == "(a=frozenset(['a', 'b']))"
+    assert public_api.signature(lambda p=Path("/home/me/tool/data.yml"): p) == "(p=Path('data.yml'))"
+    assert public_api.signature(lambda p=Path("data/a.yml"): p) == "(p=Path('data/a.yml'))"
     assert public_api.value_text(list(range(500))) != public_api.value_text(list(range(1, 501)))
 
 

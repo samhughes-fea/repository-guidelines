@@ -17,6 +17,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `repos.yml`: laminate-constitutive-model, plybook and shell-fem take up the public API
+  check (G-0031) (#83).
+- `shared/public_api.py` records a parameter's default path without the folder it is in,
+  so that a record made on one machine holds on another (#83).
 - `repos.yml`: bem and rotor-dynamics take up the public API check (G-0031), each with
   its package as its one public door (#82).
 - `shared/public_api.py`: a deprecated name may move from a door's `__all__` to its
