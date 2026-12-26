@@ -48,6 +48,9 @@ class Point:
     x: float
     y: float = 0.0
 
+    def moved(self, by: float) -> float:
+        return self.x + by
+
 class Failed(ValueError):
     pass
 '''
@@ -144,6 +147,21 @@ def test_an_addition_is_not_a_break(tool: Path, old: str, new: str) -> None:
     edit(tool, old, new)
     assert run(tool, "--update")[0] == 0
     assert run(tool, "--base", "HEAD")[0] == 0
+
+
+def test_a_changed_type_hint_is_shown_and_passes(tool: Path) -> None:
+    edit(tool, "by: float)", "by: complex)")
+    assert run(tool, "--update")[0] == 0
+    code, out = run(tool, "--base", "HEAD")
+    assert code == 0 and "name changed" not in out
+    assert "type hints changed" in out and "toy.Point.moved: (self, by: float) -> float -> (self, by: complex) -> float" in out
+
+
+def test_the_hint_of_a_value_that_is_kept_is_a_break(tool: Path) -> None:
+    edit(tool, "    x: float\n", "    x: complex\n")
+    assert run(tool, "--update")[0] == 0
+    code, out = run(tool, "--base", "HEAD")
+    assert code == 1 and "public name changed: toy.Point: " in out
 
 
 def test_moving_a_class_to_another_file_is_not_a_change(tool: Path) -> None:
@@ -271,6 +289,27 @@ def test_door_problems(tmp_path: Path) -> None:
 ])
 def test_extends(old: str, new: str, fits: bool) -> None:
     assert public_api.extends(old, new) is fits
+
+
+@pytest.mark.parametrize(("old", "new", "fits"), [
+    ("(s: 'State') -> 'Load'", "(s: 'AnyState') -> 'Load'", True),
+    ("(s: 'State')", "(s: 'AnyState', t: 'int' = 0)", True),
+    ("(s: 'Optional[State]' = None)", "(s: 'Optional[AnyState]' = None)", True),
+    ("(*s: 'int', **k: 'int')", "(*s: 'float', **k: 'float')", True),
+    ("(p: 'Path')", "(p: 'str | Path')", True),
+    ("(p)", "(p: 'str')", True),
+    ("(p: 'str | Path')", "(p: 'Path')", False),
+    ("(p: typing.Optional[int] = None)", "(p: int = None)", False),
+    ("(m: \"Literal['a=b', 'c:d']\" = 'c:d')", "(m: \"Literal['c:d']\" = 'c:d')", False),
+    ("(m: 'dict[str, int | None]')", "(m: 'dict[str, float | None]')", True),
+    ("(p: 'int' = 1)", "(p: 'float' = 2)", False),
+    ("(p: 'int')", "(q: 'int')", False),
+    ("(a: 'int', b: 'int')", "(b: 'int', a: 'int')", False),
+    ("(p: 'int') -> 'int'", "(p: 'int') -> 'float'", False),
+    ("(kept: 'int')", "(kept: 'int | None')", False),
+])
+def test_only_a_parameters_hint_may_change(old: str, new: str, fits: bool) -> None:
+    assert public_api.extends(old, public_api.with_old_hints(old, new, {"kept"})) is fits
 
 
 def test_text_is_the_same_on_every_version() -> None:

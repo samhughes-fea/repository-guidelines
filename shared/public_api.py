@@ -20,7 +20,8 @@ values from repos.yml here (they need PyYAML); the third is the shared workflow
 - With --base, a name that is removed or changed since that commit fails unless
   --labels holds `breaking` (public names, and inner ones with them) or
   `internal-breaking` (inner names only). Adding a name, a member or an optional
-  last parameter is not a break.
+  last parameter is not a break. A parameter whose type hint alone changes is not one
+  either, but is shown for the reviewer to read (see `with_old_hints`).
 - pyproject.toml may hold, in [tool.public-api], `provisional` (patterns of
   `module.name` that may still change without a label) and `independent` (a
   directory's siblings that must not import each other).
@@ -36,6 +37,7 @@ import hashlib
 import importlib
 import inspect
 import json
+import os
 import re
 import subprocess
 import sys
@@ -275,8 +277,8 @@ def compute(source: Path, package: str, doors: Sequence[str], provisional: Seque
 # Breaks ---------------------------------------------------------------------
 
 
-def split_top(text: str) -> list[str]:
-    """Split at the commas that are not inside brackets or quotes."""
+def split_top(text: str, separator: str = ",") -> list[str]:
+    """Split at the separators that are not inside brackets or quotes."""
     parts, depth, quote, start = [], 0, "", 0
     for i, ch in enumerate(text):
         if quote:
@@ -288,7 +290,7 @@ def split_top(text: str) -> list[str]:
             depth += 1
         elif ch in ")]}":
             depth -= 1
-        elif ch == "," and depth == 0:
+        elif ch == separator and depth == 0:
             parts.append(text[start:i].strip())
             start = i + 1
     return [p for p in [*parts, text[start:].strip()] if p]
@@ -303,6 +305,52 @@ def parameters(text: str) -> tuple[str, list[str], str] | None:
         if start >= 0 and depth == 0:
             return text[:start], split_top(text[start + 1 : i]), text[i + 1 :]
     return None
+
+
+def parameter(text: str) -> tuple[str, str, str]:
+    """A parameter as (name with its stars, type hint, default), "" for what it lacks."""
+    head, *default = split_top(text, "=")
+    name, *hint = split_top(head, ":")
+    return name, ":".join(hint), "=".join(default)
+
+
+def alternatives(hint: str) -> set[str]:
+    """The types a hint lists: the members of a union, and each value of a `Literal`."""
+    hint = re.sub(r"\btyping\.", "", hint.strip())
+    if hint[:1] in ("'", '"') and hint.endswith(hint[0]):
+        return alternatives(hint[1:-1])
+    parts = split_top(hint, "|")
+    if len(parts) == 1:
+        found = re.fullmatch(r"(Optional|Union|Literal)\[(.*)\]", hint)
+        if found is None:
+            return {hint}
+        parts = split_top(found[2])
+        if found[1] == "Literal":
+            return {f"Literal[{p}]" for p in parts}
+        if found[1] == "Optional":
+            parts.append("None")
+    return set().union(*map(alternatives, parts))
+
+
+def with_old_hints(old: str, new: str, read_back: Collection[str] = ()) -> str:
+    """`new` with the type hints of `old` put back where a parameter's hint may change.
+
+    A wider hint accepts every call that worked, but a hint is only text here: an alias or
+    a class does not say what it accepts, so whether it is wider is for the reviewer. The
+    new hint stays, and so counts as a break, where it leaves out alternatives and adds
+    none, and for a parameter in `read_back`: a user reads its value from the object too."""
+    a, b = parameters(old), parameters(new)
+    if a is None or b is None:
+        return new
+    before = {parameter(text)[0]: text for text in a[1]}
+    out = []
+    for text in b[1]:
+        name, hint, default = parameter(text)
+        was = before.get(name, text)
+        _, old_hint, old_default = parameter(was)
+        narrower = bool(hint and old_hint) and alternatives(hint) < alternatives(old_hint)
+        out.append(was if default == old_default and not narrower and name not in read_back else text)
+    return f"{b[0]}({', '.join(out)}){b[2]}"
 
 
 def extends(old: str, new: str) -> bool:
@@ -327,6 +375,17 @@ def extends(old: str, new: str) -> bool:
     return all("=" in p or p.startswith("*") or p in old_rest for p in added)
 
 
+def signatures(name: str, old: dict[str, Any], new: dict[str, Any]) -> list[tuple[str, str, str, str]]:
+    """The signatures that `old` and `new` both have, each as (its name, the old text,
+    the new one, the new one with the old hints)."""
+    kept = {key for key, text in new.get("members", {}).items() if text.startswith("property")}
+    kept.update(new.get("attributes", ()))
+    pairs = [(name, old.get("signature", ""), new.get("signature", ""), kept)]
+    members = new.get("members", {})
+    pairs += [(f"{name}.{key}", text, members[key], set()) for key, text in old.get("members", {}).items() if key in members]
+    return [(label, was, now, with_old_hints(was, now, read_back)) for label, was, now, read_back in pairs]
+
+
 def entry_breaks(name: str, old: dict[str, Any], new: dict[str, Any]) -> list[str]:
     if old["kind"] != new["kind"]:
         return [f"{name}: {old['kind']} -> {new['kind']}"]
@@ -335,18 +394,14 @@ def entry_breaks(name: str, old: dict[str, Any], new: dict[str, Any]) -> list[st
         out.append(f"{name}: stable -> {new['tier']}")
     if old.get("value") != new.get("value"):
         out.append(f"{name}: value {old.get('value')} -> {new.get('value')}")
-    if not extends(old.get("signature", ""), new.get("signature", "")):
-        out.append(f"{name}: {old.get('signature')} -> {new.get('signature')}")
+    out += [f"{label}: {was} -> {now}" for label, was, now, eased in signatures(name, old, new) if not extends(was, eased)]
     out += [f"{name}: no longer a {b}" for b in old.get("bases", ()) if b not in new.get("bases", ())]
     for key, value in old.get("values", {}).items():
         if new.get("values", {}).get(key) != value:
             out.append(f"{name}.{key}: value {value} -> {new.get('values', {}).get(key, 'removed')}")
     members, attributes = new.get("members", {}), new.get("attributes", [])
     for key, text in old.get("members", {}).items():
-        if key in members:
-            if not extends(text, members[key]):
-                out.append(f"{name}.{key}: {text} -> {members[key]}")
-        elif not (key in attributes and text.startswith("property")):
+        if key not in members and not (key in attributes and text.startswith("property")):
             out.append(f"{name}.{key}: removed")
     for key in old.get("attributes", ()):
         if key not in attributes and not members.get(key, "").startswith("property"):
@@ -358,12 +413,13 @@ class Breaks(NamedTuple):
     public: list[str]
     inner: list[str]
     provisional: list[str]
+    hints: list[str]  # not breaks: type hints for the reviewer to read
 
 
 def breaks(old: dict[str, Any], new: dict[str, Any]) -> Breaks:
     """The names of each part of the record that broke since `old`. A name that
     several doors offer is reported where it is described, not at each door."""
-    out = Breaks([], [], [])
+    out = Breaks([], [], [], [])
     was, now = ({**record["public"], **record["inner"]} for record in (old, new))
 
     def broken(name: str, entry: dict[str, Any]) -> list[str]:
@@ -380,6 +436,12 @@ def breaks(old: dict[str, Any], new: dict[str, Any]) -> Breaks:
             out.provisional.extend(found)
         else:
             (out.public if name in old["public"] else out.inner).extend(found)
+        if not home and name in now and "same as" not in now[name]:
+            out.hints.extend(
+                f"{label}: {was_text} -> {now_text}"
+                for label, was_text, now_text, eased in signatures(name, entry, now[name])
+                if eased != now_text and extends(was_text, eased)
+            )
     return out
 
 
@@ -408,9 +470,15 @@ def compare_with_base(target: Path, ref: str, record: dict[str, Any], found: lis
     else:
         old = json.loads(text)
         since = breaks(old, record)
-        for part in Breaks._fields:
+        for part in ("public", "inner", "provisional"):
             for line in getattr(since, part):
                 print(f"{part} name changed: {line}")
+        if since.hints:
+            print("type hints changed; check that each still accepts what it did:")
+            print("\n".join(f"  {line}" for line in since.hints))
+            if os.environ.get("GITHUB_ACTIONS"):  # a note on the pull request itself
+                note = "%0A".join(line.replace("%", "%25") for line in since.hints)
+                print(f"::warning file={RECORD},title=Type hints changed::Check that each still accepts what it did.%0A{note}")
         if since.public and "breaking" not in labels:
             failures.append(
                 f"{len(since.public)} public name(s) changed: deprecate first, then label the pull request `breaking`"

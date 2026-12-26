@@ -17,6 +17,8 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `shared/public_api.py`: a parameter whose type hint alone changes no longer needs a
+  label; the check lists each one for the reviewer (`api-stability`, G-0031) (#PRNUM).
 - `repos.yml`: laminate-constitutive-model, plybook and shell-fem take up the public API
   check (G-0031) (#83).
 - `shared/public_api.py` records a parameter's default path without the folder it is in,

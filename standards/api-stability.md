@@ -63,6 +63,18 @@ Making a stable name provisional is itself a break.
    title, a `BREAKING CHANGE:` footer, a line under "Removed" in `CHANGELOG.md` and
    an entry in `MIGRATING.md`.
 
+## Changing a type hint
+
+Correcting the type hint of a parameter so that it accepts more breaks no caller: it
+needs no label or deprecation, for public and inner names alike. The check passes and
+lists each change; the reviewer sees that the new hint still accepts everything the old
+one did. If it does not, the pull request needs the label of a changed name.
+
+The check still fails when the new hint only leaves out some of the old one's types
+(`str | Path` to `Path`), and when the parameter belongs to a constructor and its value
+is an attribute of the object, as in a dataclass, because users read that value too. A
+changed return type is always a changed name.
+
 ## Changing an inner name
 
 An inner name's users are all in the same repository, so it needs no deprecation: one
