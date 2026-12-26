@@ -12,6 +12,7 @@ result before pushing.
 | `release.yml` | push to `main`, manual | tag and release on a release commit ([releasing](releasing.md)) | python-package | synced |
 | `codeql.yml` | push, PR, weekly | code scanning | python-package | synced |
 | `tests.yml` | push to `main`, every PR, nightly | lint, type check, tests on the Python matrix (fast lane on PRs, below), build and core install, examples | python-package | synced |
+| `api.yml` | push to `main`, every PR | the public names against their record and against `main`, and the directory doors ([api-stability](api-stability.md#checks)) | python-package with an `api` value | synced |
 | `docs.yml` | push to `main`, PRs | `sphinx-build -W`, link check, deploy to Pages from `main` | python-package with a docs site | local |
 | `tool-drift.yml` | weekly | lint and type check with the newest ruff and mypy, not blocking | python-package | local |
 | data checks | push, PR | catalogue schema and file checks | data-repo | local |
@@ -93,7 +94,8 @@ few dozen long numerical tests; installs took under a minute.
 [commits](commits.md#authorship)), `tests / result` (every standard check; one
 name, because the matrix differs between lanes), `private-words / scan` in a
 public repository ([data-and-security](data-and-security.md#the-private-words-check)),
-and the docs `build` where there is a docs site. A repository that does not run
+the docs `build` where there is a docs site, and `api / public-names` where the
+repository has an `api` value. A repository that does not run
 the shared `tests.yml` requires its own test jobs by name instead of
 `tests / result`. A repository adds its own (for example
 `consumers`) in its ruleset. `conventional / labels` (one type label, [labels](labels.md)) and

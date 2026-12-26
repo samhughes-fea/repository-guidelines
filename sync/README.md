@@ -12,7 +12,8 @@ synced text links to them by full URL.
 | `blocks/` | every repository | only the text between `guidelines:start` and `guidelines:end` markers in the target file; the rest of the file is the repository's |
 
 The workflows here are thin callers of `.github/workflows/reusable-*.yml` in
-this repository; the steps live there. Each call is pinned to
+this repository; the steps live there. `api.yml` is written only for a repository
+with an `api` value. Each call is pinned to
 `@@workflows_sha@@`, the last commit that changed a shared workflow or
 `shared/`, so rendering needs the git history. `shared/` holds files those workflows
 read at run time (the base labels), which are not copied either.

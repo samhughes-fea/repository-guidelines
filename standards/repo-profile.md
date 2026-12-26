@@ -23,6 +23,8 @@ implicit-geometry-kernel:
   scopes:                          # Conventional Commit scopes = area labels
     sdf: Signed distance fields and CSG (sdf/)   # the area label's description
     section: One cross-section (section/)
+  api:                             # turns on the public API check (api-stability.md#checks); omit until the repository has taken it up
+    doors: [implicit_geometry_kernel, implicit_geometry_kernel.blade]  # its public modules; default the package
   labels: []                       # the repository's own labels, rare; never a shared one
   tests:                           # environment of the shared tests.yml; all optional
     gate-python: ["3.11"]          # versions a pull request and main test, the others nightly; default: ci.md#pull-request-fast-lane
@@ -43,6 +45,7 @@ implicit-geometry-kernel:
 |---|---|---|
 | `.github/workflows/pr-title.yml`, `label-sync.yml` | GitHub runs only workflows in the repository; each is a few lines calling the shared `reusable-*.yml` | the sync |
 | `.github/workflows/release.yml`, `codeql.yml`, `tests.yml` (python-package) | as above, with the repository's values as inputs | the sync |
+| `.github/workflows/api.yml` (python-package with an `api` value) | as above | the sync |
 | `.github/ISSUE_TEMPLATE/`, the pull request template | GitHub reads them only from the repository (or a public `.github` repository) | the sync |
 | `.github/dependabot.yml` | GitHub reads it only from the repository | the sync |
 | `CODE_OF_CONDUCT.md`, `SECURITY.md` | community files GitHub shows from the repository | the sync (`SECURITY.md`: its shared block) |
@@ -59,7 +62,7 @@ Each [repository type](repo-types.md) maps to one profile.
 
 | Profile | Types | Gets |
 |---|---|---|
-| `python-package` | tool, orchestrator | the common files, plus `release.yml`, `codeql.yml`, `tests.yml` and Dependabot for Actions and `requirements/` |
+| `python-package` | tool, orchestrator | the common files, plus `release.yml`, `codeql.yml`, `tests.yml`, `api.yml` (with an `api` value) and Dependabot for Actions and `requirements/` |
 | `data-repo` | database | the common files, plus Dependabot for Actions |
 
 The guideline repository has no profile: it is the source of the sync.
@@ -78,6 +81,9 @@ The guideline repository has no profile: it is the source of the sync.
 - `version-file` is needed only where the package folder is not
   `src/<package>/` (a `package-dir` mapping); `release.yml` reads `__version__`
   there.
+- `api.doors` lists the modules other repositories may import from. It is here, not in
+  the repository, because the check of every other repository reads it
+  ([api-stability](api-stability.md#doors)).
 - `python` and `tests` are the inputs of the shared `tests.yml`; nothing else about
   the checks varies between repositories ([ci](ci.md#the-standard-checks)).
 

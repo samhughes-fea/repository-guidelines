@@ -1,0 +1,33 @@
+name: api
+
+# The public API is what its record says, a public name changes only with the
+# `breaking` label, and other tools and directories are entered through their
+# doors. The check is shared (standards/api-stability.md#checks).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  # A label other than breaking gets a group of its own, so it cancels nothing.
+  group: api-${{ github.ref }}${{ endsWith(github.event.action, 'labeled') && github.event.label.name != 'breaking' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  api:
+    # A label other than breaking starts no new run.
+    if: ${{ !endsWith(github.event.action, 'labeled') || github.event.label.name == 'breaking' }}
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-api.yml@@@workflows_sha@@ # pinned by the sync
+    with:
+      guidelines-ref: "@@workflows_sha@@"
+      package: "@@package@@"
+      doors: '@@api_doors@@'
+      siblings: '@@api_siblings@@'
+      python: '@@python@@'
+      system-packages: "@@system_packages@@"
+      setup: @@tests_setup@@
+      install: @@tests_install@@

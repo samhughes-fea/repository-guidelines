@@ -40,3 +40,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0028](G-0028-worked-examples.md) | Worked examples are grouped, state their dependencies and are summarised on the site | 2026-12-09 |
 | [G-0029](G-0029-gate-python-and-own-tests-workflow.md) | A repository may gate on fewer Python versions, or keep its own tests workflow (amends G-0014) | 2026-12-24 |
 | [G-0030](G-0030-one-maths-thread-per-test-worker.md) | Test workers get one maths thread each, and every repository gates on Python 3.11 (amends G-0014, G-0029) | 2026-12-25 |
+| [G-0031](G-0031-public-api-and-doors.md) | One shared check of the public API and of directory doors, scaled by a tool's size (extends G-0009) | 2026-12-26 |

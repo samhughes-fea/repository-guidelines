@@ -8,12 +8,17 @@
 - **Extras are not layers.** Optional dependencies (plots, CAD, Gmsh, YAML) are
   imported lazily at the call site, so a core install imports every non-plotting
   module. Core code never imports matplotlib.
-- **Size.** At most three levels: package / subpackage / module. Modules stay
-  under about 400 lines and subpackages under about 12 modules; split inside the
-  owning folder. The documentation convention's layout detector measures the
-  depth; with the `src/` layout this limit is `layout.depth_max: 3` in the
-  repository's `.docs-policy.yml`
+- **Size.** At most three levels: package / subpackage / module; a repository that
+  needs a fourth somewhere records why in its own decision. Aim for modules under
+  about 400 lines and subpackages under about 12 modules; split inside the owning
+  folder. A module never passes 1,000 lines, not counting lines that are only a
+  comment ([G-0031](../decisions/G-0031-public-api-and-doors.md)); the
+  [API check](api-stability.md#checks) measures that. The documentation
+  convention's layout detector measures the depth; with the `src/` layout this
+  limit is `layout.depth_max: 3` in the repository's `.docs-policy.yml`
   ([G-0018](../decisions/G-0018-standard-chooses-convention-measures.md)).
+- **Doors.** A directory is entered through the `__all__` of its `__init__.py`
+  ([api-stability](api-stability.md#doors)).
 - **Mirrors.** `docs/`, `tests/` and `examples/` mirror `src/<package>/` where they
   exist.
 - **One way to do a thing.** A computation has one implementation; others call it.
