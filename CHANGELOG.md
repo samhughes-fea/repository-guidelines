@@ -23,7 +23,7 @@ changelogs: [framework](framework/CHANGELOG.md),
   needs the `breaking` label), and find imports that go past a directory's or
   another tool's door. On only for a repository with an `api` value in `repos.yml`;
   none has one yet, so no repository changes. A module may hold up to 1,000 lines, 400
-  staying the aim (`api-stability`, `architecture`, `ci`, `repo-profile`) (#PRNUM).
+  staying the aim (`api-stability`, `architecture`, `ci`, `repo-profile`) (#80).
 
 ### Changed
 
