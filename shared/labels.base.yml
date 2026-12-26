@@ -28,6 +28,9 @@
 - name: breaking
   color: "e99695"
   description: Removes or changes a public name after its deprecation release
+- name: internal-breaking
+  color: "e99695"
+  description: Removes or changes a name that an inner directory offers
 - name: golden-change
   color: "e99695"
   description: Moves golden numbers on purpose; reason in the changelog

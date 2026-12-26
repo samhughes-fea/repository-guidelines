@@ -1,0 +1,98 @@
+name: reusable-api
+
+# Called by the api.yml of each repository that sets `api` in repos.yml: checks
+# its public API and its doors (standards/api-stability.md#checks). On a pull
+# request it also compares with the commit the pull request would merge into, and
+# asks for a label when a name was removed or changed: `breaking` for a public one,
+# `internal-breaking` for one that only an inner directory offers. The check is shared/public_api.py here.
+on:
+  workflow_call:
+    inputs:
+      guidelines-ref:
+        description: Ref of the guidelines repository to read the check from.
+        type: string
+        default: main
+      package:
+        description: The import name.
+        type: string
+        required: true
+      doors:
+        description: JSON list of the public modules.
+        type: string
+        required: true
+      siblings:
+        description: JSON object of other tools' packages to their public modules.
+        type: string
+        default: "{}"
+      python:
+        description: JSON list of Python versions, oldest first; the check runs on the oldest.
+        type: string
+        required: true
+      system-packages:
+        description: Space-separated apt packages the package needs.
+        type: string
+        default: ""
+      setup:
+        description: Shell commands that install dependencies not on PyPI.
+        type: string
+        default: ""
+      install:
+        description: Installs the package and its test dependencies.
+        type: string
+        default: pip install -e ".[dev]"
+
+permissions:
+  contents: read
+
+jobs:
+  public-names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # a pull request's merge commit and its first parent, the base
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ fromJSON(inputs.python)[0] }}
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements/*.txt
+      - name: Install system packages
+        if: inputs.system-packages != ''
+        env:
+          PACKAGES: ${{ inputs.system-packages }}
+        run: |
+          sudo apt-get update
+          # shellcheck disable=SC2086 # one word per package
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+      - name: Install
+        env:
+          SETUP: ${{ inputs.setup }}
+          INSTALL: ${{ inputs.install }}
+        run: |
+          if [ -n "$SETUP" ]; then bash -euo pipefail -c "$SETUP"; fi
+          bash -euo pipefail -c "$INSTALL"
+      - uses: actions/checkout@v7
+        with:
+          repository: samhughes-fea/repository-guidelines
+          ref: ${{ inputs.guidelines-ref }}
+          path: .guidelines
+          sparse-checkout: |
+            shared/public_api.py
+            shared/api_doors.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check the public names and the doors
+        env:
+          PACKAGE: ${{ inputs.package }}
+          DOORS: ${{ inputs.doors }}
+          SIBLINGS: ${{ inputs.siblings }}
+          PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          args=(--package "$PACKAGE" --doors "$DOORS" --siblings "$SIBLINGS")
+          if [ "$PULL_REQUEST" = "true" ]; then args+=(--base "HEAD^1" --labels "$LABELS"); fi
+          python .guidelines/shared/public_api.py . "${args[@]}"

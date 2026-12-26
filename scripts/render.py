@@ -56,6 +56,10 @@ PUBLIC_ONLY = (
 # Not written where `tests.own-workflow` is set: the repository keeps its own.
 TESTS_WORKFLOW = Path(".github/workflows/tests.yml")
 
+# Written only where `api` is set: the repository has taken up the public API
+# check (standards/api-stability.md#checks).
+API_WORKFLOW = Path(".github/workflows/api.yml")
+
 # Paths earlier versions of the standard had each repository carry. A file or
 # directory here is deleted from the target.
 RETIRED = (
@@ -69,6 +73,11 @@ BLOCK_RE = re.compile(
     r"<!-- guidelines:start[^>]*-->\n.*?<!-- guidelines:end -->\n?", re.DOTALL
 )
 PLACEHOLDER_RE = re.compile(r"@@([a-z_]+)@@")
+
+
+# The check itself says which doors a repository has, for a run by hand too.
+sys.path.insert(0, str(ROOT / "shared"))
+from public_api import doors_of, siblings_of  # noqa: E402
 
 
 def standard_version() -> str:
@@ -260,6 +269,9 @@ def plan(repo: str, target: Path, owner: str | None = None, cfg: dict | None = N
         "core_install_skip": " ".join(tests.get("core-install-skip", [])),
         "dist": tests.get("dist", "worksteal"),
         "coverage_floor": str(tests.get("coverage-floor", 0)),
+        # The public API check's inputs (reusable-api.yml).
+        "api_doors": json.dumps(doors_of(cfg)) if cfg.get("package") else "[]",
+        "api_siblings": json.dumps(siblings_of(cfg, load_repos()["repos"])),
         "examples_shards": str(tests.get("examples-shards", 1)),
     }
     files: dict[Path, str] = {}
@@ -277,6 +289,8 @@ def plan(repo: str, target: Path, owner: str | None = None, cfg: dict | None = N
                 files.pop(rel, None)
                 continue
             if tests.get("own-workflow") and rel == TESTS_WORKFLOW:
+                continue
+            if "api" not in cfg and rel == API_WORKFLOW:
                 continue
             files[rel] = with_header(rel, substitute(src.read_text(), values), version)
 

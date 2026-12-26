@@ -1,0 +1,295 @@
+"""Checks of shared/public_api.py and shared/api_doors.py on small packages."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "shared"), str(ROOT / "scripts")]
+import api_doors  # noqa: E402
+import public_api  # noqa: E402
+import render  # noqa: E402
+
+THING = '''
+from dataclasses import dataclass
+
+LIMITS = {"low": 1.0}
+_SECRET = 1
+
+def area(b, h=1.0, *, scale=1.0) -> float:
+    return b * h * scale
+
+class _Shared:
+    def inherited(self, x):
+        return x
+
+class Beam(_Shared):
+    def __init__(self, length):
+        self.length = length
+        self._private = 0
+
+    @property
+    def mass(self) -> float:
+        return 1.0
+
+    @classmethod
+    def unit(cls):
+        return cls(1.0)
+
+@dataclass
+class Point:
+    x: float
+    y: float = 0.0
+
+class Failed(ValueError):
+    pass
+'''
+
+
+def write(root: Path, files: dict[str, str]) -> Path:
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    return root
+
+
+@pytest.fixture
+def tool(tmp_path: Path) -> Path:
+    """A tool with one public door and one inner directory, committed."""
+    names = ["Beam", "Failed", "LIMITS", "Point", "area"]
+    write(tmp_path, {
+        "pyproject.toml": "[project]\nname = 'toy'\n",
+        "src/toy/__init__.py": f"from .inner import {', '.join(names)}\n__all__ = {names}\n",
+        "src/toy/inner/__init__.py": f"from .thing import {', '.join(names)}\n__all__ = {names}\n",
+        "src/toy/inner/thing.py": THING,
+    })
+    assert run(tmp_path, "--update")[0] == 0
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    commit(tmp_path)
+    return tmp_path
+
+
+def commit(root: Path) -> None:
+    for args in (["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "x"]):
+        subprocess.run(["git", *args], cwd=root, check=True)
+
+
+def run(root: Path, *args: str) -> tuple[int, str]:
+    """The check in a process of its own, so each run imports the code afresh."""
+    done = subprocess.run(
+        [sys.executable, "-B", str(ROOT / "shared/public_api.py"), ".", "--package", "toy", "--doors", '["toy"]', *args],
+        cwd=root, env={"PYTHONPATH": "src", "PATH": "/usr/bin:/bin"}, capture_output=True, text=True,
+    )
+    return done.returncode, done.stdout + done.stderr
+
+
+def edit(root: Path, old: str, new: str, file: str = "src/toy/inner/thing.py") -> None:
+    path = root / file
+    assert old in path.read_text()
+    path.write_text(path.read_text().replace(old, new))
+
+
+def test_the_record_holds_what_a_caller_can_use(tool: Path) -> None:
+    record = json.loads((tool / public_api.RECORD).read_text())
+    beam = record["public"]["toy.Beam"]
+    assert beam["signature"] == "(length)"
+    assert beam["members"] == {"inherited": "(self, x)", "mass": "property -> float", "unit": "classmethod (cls)"}
+    assert beam["attributes"] == ["length"]
+    assert record["public"]["toy.LIMITS"]["value"] == "{'low': 1.0}"
+    assert record["public"]["toy.Point"]["attributes"] == ["x", "y"]
+    assert "ValueError" in record["public"]["toy.Failed"]["bases"]
+    assert record["inner"]["toy.inner.Beam"] == {"same as": "toy.Beam"}
+    assert record["inner"]["toy.inner.LIMITS"]["value"] == "{'low': 1.0}"
+    assert run(tool, "--base", "HEAD")[0] == 0
+
+
+@pytest.mark.parametrize(("old", "new", "said"), [
+    ("def area(b, h=1.0,", "def area(b,", "toy.area"),
+    ("h=1.0,", "h=2.0,", "toy.area"),
+    ("def area(b, h=1.0,", "def area(b, t=0.0, h=1.0,", "toy.area"),  # h moves for a positional call
+    ("scale=1.0)", "scale=1.0, shear)", "toy.area"),
+    ("def inherited(self, x)", "def renamed(self, x)", "toy.Beam.inherited: removed"),
+    ("self.length = length", "self.span = length", "toy.Beam.length: removed"),
+    ("def mass(self) -> float", "def mass(self) -> tuple", "toy.Beam.mass"),
+    ("    @property\n", "", "toy.Beam.mass"),
+    ('"low": 1.0', '"low": 2.0', "toy.LIMITS: value"),
+    ("Failed(ValueError)", "Failed(RuntimeError)", "toy.Failed: no longer a ValueError"),
+])
+def test_a_break_needs_the_label(tool: Path, old: str, new: str, said: str) -> None:
+    edit(tool, old, new)
+    code, out = run(tool)
+    assert code == 1 and "out of date" in out
+    assert run(tool, "--update")[0] == 0
+    code, out = run(tool, "--base", "HEAD")
+    assert code == 1 and f"public name changed: {said}" in out
+    assert run(tool, "--base", "HEAD", "--labels", '["internal-breaking"]')[0] == 1
+    code, out = run(tool, "--base", "HEAD", "--labels", '["breaking"]')
+    assert code == 0 and said in out
+
+
+@pytest.mark.parametrize(("old", "new"), [
+    ("h=1.0, *,", "h=1.0, t=0.0, *,"),
+    ("scale=1.0)", "scale=1.0, shear=0.0)"),
+    ("class Beam(_Shared):", "class Beam(_Shared):\n    def extra(self):\n        pass\n"),
+])
+def test_an_addition_is_not_a_break(tool: Path, old: str, new: str) -> None:
+    edit(tool, old, new)
+    assert run(tool, "--update")[0] == 0
+    assert run(tool, "--base", "HEAD")[0] == 0
+
+
+def test_moving_a_class_to_another_file_is_not_a_change(tool: Path) -> None:
+    (tool / "src/toy/inner/thing.py").rename(tool / "src/toy/inner/moved.py")
+    edit(tool, "from .thing", "from .moved", "src/toy/inner/__init__.py")
+    assert run(tool, "--base", "HEAD")[0] == 0
+
+
+def test_an_inner_name_is_frozen_too(tool: Path) -> None:
+    offer = "from .thing import helper\n__all__ += ['helper']\n"
+    edit(tool, "'area']\n", f"'area']\n{offer}", "src/toy/inner/__init__.py")
+    edit(tool, "_SECRET = 1\n", "_SECRET = 1\n\ndef helper(a):\n    return a\n")
+    run(tool, "--update")
+    assert run(tool, "--base", "HEAD")[0] == 0  # added
+    commit(tool)
+    edit(tool, "def helper(a)", "def helper(a, b)")
+    run(tool, "--update")
+    code, out = run(tool, "--base", "HEAD")
+    assert code == 1 and "inner name changed: toy.inner.helper: (a) -> (a, b)" in out and "public name" not in out
+    for label in ("internal-breaking", "breaking"):
+        assert run(tool, "--base", "HEAD", "--labels", f'["{label}"]')[0] == 0
+
+
+def test_a_name_leaving_one_of_two_doors_breaks_only_there(tool: Path) -> None:
+    edit(tool, "'area']", "]", "src/toy/__init__.py")
+    run(tool, "--update")
+    out = run(tool, "--base", "HEAD")[1]
+    assert "public name changed: toy.area: removed" in out and "toy.inner.area" not in out
+
+
+def test_a_door_has_what_it_lists(tool: Path) -> None:
+    edit(tool, "'area']", "'area', 'gone']", "src/toy/inner/__init__.py")
+    code, out = run(tool)
+    assert code == 1 and "toy.inner lists gone" in out
+
+
+def test_a_provisional_name_may_change(tool: Path) -> None:
+    write(tool, {"pyproject.toml": "[tool.public-api]\nprovisional = ['toy.area']\n"})
+    run(tool, "--update")
+    code, out = run(tool, "--base", "HEAD")
+    assert code == 1 and "toy.area: stable -> provisional" in out
+    write(tool, {"pyproject.toml": "[tool.public-api]\nprovisional = ['toy.gone']\n"})
+    code, out = run(tool)
+    assert code == 1 and "matches no recorded name" in out
+
+
+def test_door_exceptions_only_shrink(tool: Path) -> None:
+    write(tool, {"src/toy/other.py": "from .inner.thing import area\n"})
+    code, out = run(tool)
+    assert code == 1 and "new problem: past-door other.py -> inner.thing" in out
+    assert run(tool, "--update")[0] == 0
+    commit(tool)
+    write(tool, {"src/toy/third.py": "from .inner.thing import area\n"})
+    run(tool, "--update")
+    code, out = run(tool, "--base", "HEAD")
+    assert code == 1 and "the list only shrinks" in out
+    (tool / "src/toy/third.py").unlink()
+    edit(tool, "from .inner.thing", "from .inner", "src/toy/other.py")
+    code, out = run(tool)
+    assert code == 1 and "delete its line" in out
+
+
+def test_a_public_door_lists_its_names(tool: Path) -> None:
+    write(tool, {"src/toy/__init__.py": "x = 1\n__all__ = [n for n in dir()]\n"})
+    code, out = run(tool)
+    assert code == 1 and "computes its __all__" in out
+
+
+def test_an_unknown_base_fails(tool: Path) -> None:
+    code, out = run(tool, "--base", "nowhere")
+    assert code == 1 and "not a commit" in out
+
+
+def test_door_problems(tmp_path: Path) -> None:
+    source = write(tmp_path / "toy", {
+        "__init__.py": "from .a import one\n__all__ = ['one']\n",
+        "common.py": "_hidden = 1\n",
+        "a/__init__.py": "from .deep import one\n__all__ = ['one', 'deep']\n",
+        "a/deep.py": "from ..common import _hidden\nfrom ..b import two\nfrom ..a import one\none = 1\n",
+        "b/__init__.py": "__all__ = ['two']\n__all__ += ['three']\ntwo = 1\n",
+        "b/use.py": "from ..a import one, _x\nfrom ..a.deep import one as o\nfrom ..a import deep\n",
+        "c/__init__.py": "",
+        "c/lib.py": "from lam import Ply, _q, Hidden\nfrom lam.inner import z\nfrom lam import tables\nimport numpy\n",
+        "d/__init__.py": "__all__ = sorted(globals())\n",
+        "d/long.py": "# note\n" * 900 + "x = 1\n" * 1001,
+    })
+    siblings = {"lam": {"lam": ["Ply"], "lam.tables": None}}
+    assert api_doors.problems(source, "toy", {".": ["a", "b"]}, siblings) == [
+        "computed-door d",
+        "dependent .: a -> b",
+        "dependent .: b -> a",
+        "long-file d/long.py",
+        "no-door c",
+        "past-door b/use.py -> a.deep",
+        "private b/use.py -> a:_x",
+        "sibling c/lib.py -> lam.inner",
+        "sibling c/lib.py -> lam:Hidden",
+        "sibling c/lib.py -> lam:_q",
+        "two-way .: a <-> b",
+    ]
+
+
+@pytest.mark.parametrize(("old", "new", "fits"), [
+    ("(a, b=1)", "(a, b=1, *, c=2)", True),
+    ("(a, *, b)", "(a, *, c=1, b)", True),
+    ("(a, *args)", "(a, b=1, *args)", False),
+    ("(a, *, b)", "(a, *, b, c)", False),
+    ("(a) -> int", "(a) -> str", False),
+    ("(self)", "classmethod (self)", False),
+    ("(a='x, y')", "(a='x, y', b=(1, 2))", True),
+    ("(a, **k)", "(a)", False),
+    ("", "", True),
+])
+def test_extends(old: str, new: str, fits: bool) -> None:
+    assert public_api.extends(old, new) is fits
+
+
+def test_text_is_the_same_on_every_version() -> None:
+    assert public_api.tidy("(p: pathlib._local.Path = <f at 0x7f1>)") == "(p: pathlib.Path = <f>)"
+    assert public_api.tidy("numpy.ndarray[tuple[Any, ...], numpy.dtype[numpy.float64]]") == "NDArray[numpy.float64]"
+    assert public_api.value_text({"b", "a"}) == "set(['a', 'b'])"
+    assert public_api.signature(lambda a=frozenset({"b", "a"}): a) == "(a=frozenset(['a', 'b']))"
+    assert public_api.value_text(list(range(500))) != public_api.value_text(list(range(1, 501)))
+
+
+def test_the_workflow_reaches_only_repositories_with_api(tmp_path: Path) -> None:
+    values = {"profile": "python-package", "package": "toy", "python": ["3.11"], "scopes": {"a": "A"}}
+    caller = render.API_WORKFLOW
+    assert caller not in render.plan("toy", tmp_path, "samhughes-fea", values).files
+    text = render.plan("toy", tmp_path, "samhughes-fea", {**values, "api": {"doors": ["toy", "toy.io"]}}).files[caller]
+    job = yaml.safe_load(text)["jobs"]["api"]
+    assert json.loads(job["with"]["doors"]) == ["toy", "toy.io"]
+    assert isinstance(json.loads(job["with"]["siblings"]), dict)
+    shared = yaml.safe_load((ROOT / ".github/workflows/reusable-api.yml").read_text())
+    assert job["with"].keys() <= shared[True]["workflow_call"]["inputs"].keys()  # YAML reads `on` as True
+    assert re.fullmatch(r".*/reusable-api\.yml@[0-9a-f]{40}", job["uses"])
+
+
+def test_siblings_are_the_other_repositories_with_api() -> None:
+    repos = {"a": {"package": "a", "api": {}}, "b": {"package": "b"}, "c": {"package": "c", "api": {"doors": ["c.x"]}}}
+    assert public_api.siblings_of(repos["b"], repos) == {"a": ["a"], "c": ["c.x"]}
+    assert public_api.siblings_of(repos["a"], repos) == {"c": ["c.x"]}
+
+
+def test_api_doors_belong_to_the_package() -> None:
+    repos = yaml.safe_load((ROOT / "repos.yml").read_text())["repos"]
+    for name, cfg in repos.items():
+        for door in public_api.doors_of(cfg) if "api" in cfg else []:
+            assert door.split(".")[0] == cfg["package"], f"{name}: {door}"

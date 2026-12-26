@@ -27,7 +27,7 @@ say why.
 | [testing](testing.md) | Test layout, markers, golden numbers, examples, private data skips |
 | [documentation](documentation.md) | The manual (U, R, V, D), derivations, figures, docstrings, Pages |
 | [verification and validation](verification_and_validation/README.md) | Local V&V in tools, global V&V in orchestrators, external-program adapters and licensed programs |
-| [api-stability](api-stability.md) | What is public; deprecate before removing |
+| [api-stability](api-stability.md) | What is public; stable names at every directory level; deprecate before removing |
 | [typing](typing.md) | mypy levels and the typing roadmap |
 | [architecture](architecture.md) | Down-only imports, extras, module size, dependencies |
 | [data-and-security](data-and-security.md) | Private data, secrets, vulnerability reports |

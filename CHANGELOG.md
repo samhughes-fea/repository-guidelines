@@ -15,6 +15,18 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ## Unreleased
 
+### Added
+
+- The API is stable at every directory level (G-0031): `shared/public_api.py`,
+  `reusable-api.yml` and the synced `api.yml` compare the names of a tool's public
+  doors, and of every directory's own `__all__`, with their record and with `main`. A
+  removed or changed name needs the `breaking` label, or the new `internal-breaking`
+  label where only an inner directory offers it. The check also finds imports that go
+  past a directory's or another tool's door. On only for a repository with an `api`
+  value in `repos.yml`; none has one yet, so other repositories get only the new
+  label. A module may hold up to 1,000 lines, 400 staying the aim (`api-stability`,
+  `architecture`, `ci`, `labels`, `repo-profile`) (#80).
+
 ### Changed
 
 - `reusable-tests.yml` (G-0030): the pytest job gives each worker one maths thread and hands tests out with `--dist worksteal` (`tests.dist` in `repos.yml` changes it), measures coverage on full runs only, and passes `-m ""` on a full run, so a repository whose `addopts` leave out the slow tests runs them there. Every repository gates on Python 3.11, and 1d-fem's examples run in 4 shards. anisotropic-section-model's whole suite goes from 58 to 79 minutes to 19 (`ci`, `testing`, `repo-profile`) (#78).
