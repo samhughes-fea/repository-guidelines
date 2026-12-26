@@ -56,7 +56,9 @@ Making a stable name provisional is itself a break.
 2. Keep the old name working for **at least one release** with a
    `DeprecationWarning` that names the replacement and the release it goes in.
    Label the pull request `deprecation` and add a row to the repository's
-   "Currently deprecated" table. The name stays in `__all__` until it is removed.
+   "Currently deprecated" table. The name stays in `__all__`, or moves to the door's
+   `__deprecated__` (a mapping of the name to its replacement), where the check still
+   holds it.
 3. Remove it in a later release, with the `breaking` label, `!` in the commit
    title, a `BREAKING CHANGE:` footer, a line under "Removed" in `CHANGELOG.md` and
    an entry in `MIGRATING.md`.
@@ -92,6 +94,9 @@ python ../repository-guidelines/shared/public_api.py . --repo <repo>           #
 python ../repository-guidelines/shared/public_api.py . --repo <repo> --update  # rewrite both files
 ```
 
+A repository that is not in `repos.yml` keeps its `api` value in its own
+`.github/standard.yml` and gives `--values .github/standard.yml` instead of `--repo`.
+
 What changes with the code stays with the code, in the tool's `pyproject.toml`; both
 are optional:
 
@@ -113,8 +118,9 @@ not render fails CI.
    already have an `api` value.
 2. Run the script with `--update`, commit the two files, and delete the tool's own
    snapshot script, its record and its test.
-3. Add `api` to its entry in `repos.yml` once that is merged. The sync brings the
-   workflow.
+3. Add `api` to its entry in `repos.yml`, and commit the `api.yml` that
+   `scripts/render.py` then writes in the same pull request as step 2, so the check
+   runs there first. Merge the `repos.yml` change after it.
 4. Shorten `doors.txt` in later pull requests, a directory at a time, from the
    bottom up. A directory listed there as `no-door` or `computed-door` has no frozen
    names yet, so those lines go first.

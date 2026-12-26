@@ -12,7 +12,8 @@ values from repos.yml here (they need PyYAML); the third is the shared workflow
   door, and of every other directory of the package ("inner"): a function's
   signature; a class's signature, methods, properties with their types, attributes
   and base classes, those inherited inside the package included; a constant's
-  value. The check fails when the record is not what the code gives.
+  value. A name in a door's `__deprecated__` (a list, or a mapping to its replacement)
+  has left `__all__` but still works, and is recorded too. The check fails when the record is not what the code gives.
 - tests/golden/doors.txt lists the door problems (api_doors.py) that existed when
   the tool took up the check. A new problem fails, and so does a line that is
   fixed and still listed. With --base, the list may not grow for any kind.
@@ -239,11 +240,14 @@ def compute(source: Path, package: str, doors: Sequence[str], provisional: Seque
         door = ".".join([package, *directory.relative_to(source).parts])
         # a door that is missing or computed is a listed problem, not a record
         listed.setdefault(door, api_doors.door_names(directory / "__init__.py") or [])
+    leaving = {
+        door: api_doors.door_names(api_doors.module_file(source, door), "__deprecated__") or [] for door in listed
+    }
     record: dict[str, dict[str, Any]] = {"public": {}, "inner": {}}
     first: dict[int, str] = {}  # a class or function that several doors offer is described once
     for door, names in listed.items():
         part = record["public" if door in doors else "inner"]
-        for name in names:
+        for name in [*names, *(n for n in leaving[door] if n not in names)]:
             obj, full = offered(door, name), f"{door}.{name}"
             if door not in doors and id(obj) in first:
                 part[full] = {"same as": first[id(obj)]}
@@ -251,6 +255,8 @@ def compute(source: Path, package: str, doors: Sequence[str], provisional: Seque
             part[full] = describe(obj, name, package, public)
             if inspect.isclass(obj) or inspect.isroutine(obj):
                 first.setdefault(id(obj), full)
+            if name in leaving[door]:
+                part[full]["deprecated"] = True
             if any(fnmatchcase(full, pattern) for pattern in provisional):
                 part[full]["tier"] = "provisional"
     known = [*record["public"], *record["inner"]]
@@ -467,14 +473,16 @@ def sibling_doors(siblings: dict[str, list[str]]) -> dict[str, dict[str, list[st
     return out
 
 
-def values(repo: str) -> tuple[str, list[str], dict[str, list[str]]]:
-    """A listed repository's package, doors and siblings with doors, from repos.yml."""
+def values(repo: str | None, file: Path | None) -> tuple[str, list[str], dict[str, list[str]]]:
+    """A repository's package, doors and siblings with doors, from its entry in
+    repos.yml or, for one that is not listed there, from its own values file."""
     import yaml  # the shared workflow passes the values instead
 
     repos = yaml.safe_load((Path(__file__).resolve().parents[1] / "repos.yml").read_text())["repos"]
-    if repo not in repos:
-        raise SystemExit(f"{repo} is not in repos.yml; give --package and --doors")
-    return repos[repo]["package"], doors_of(repos[repo]), siblings_of(repos[repo], repos)
+    if file is None and repo not in repos:
+        raise SystemExit(f"{repo} is not in repos.yml; give --values, its .github/standard.yml")
+    cfg = yaml.safe_load(file.read_text()) if file else repos[repo]
+    return cfg["package"], doors_of(cfg), siblings_of(cfg, repos)
 
 
 def doors_of(cfg: dict[str, Any]) -> list[str]:
@@ -491,6 +499,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("target", type=Path, help="the tool's checkout; its package must be installed")
     ap.add_argument("--repo", help="take the values below from this repository's entry in repos.yml")
+    ap.add_argument("--values", type=Path, help="the values file of a repository not listed there")
     ap.add_argument("--package", help="the import name")
     ap.add_argument("--doors", type=json.loads, help="JSON list of the public modules (default: the package)")
     ap.add_argument("--siblings", type=json.loads, default={}, help="JSON object of other tools' packages to their doors")
@@ -498,9 +507,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base", help="also compare with this commit")
     ap.add_argument("--labels", type=json.loads, default=[], help="JSON list of the pull request's labels")
     args = ap.parse_args(argv)
-    if bool(args.repo) == bool(args.package):
-        ap.error("give --repo or --package")
-    package, doors, siblings = values(args.repo) if args.repo else (args.package, args.doors, args.siblings)
+    if sum(map(bool, (args.repo, args.values, args.package))) != 1:
+        ap.error("give one of --repo, --values and --package")
+    listed = args.repo or args.values
+    package, doors, siblings = values(args.repo, args.values) if listed else (args.package, args.doors, args.siblings)
     target = args.target.resolve()
     source = Path(importlib.import_module(package).__file__ or "").resolve().parent
     if not source.is_relative_to(target):

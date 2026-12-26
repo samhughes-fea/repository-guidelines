@@ -174,6 +174,18 @@ def test_a_name_leaving_one_of_two_doors_breaks_only_there(tool: Path) -> None:
     assert "public name changed: toy.area: removed" in out and "toy.inner.area" not in out
 
 
+def test_a_deprecated_name_leaves_all_without_a_break(tool: Path) -> None:
+    edit(tool, "'area']", "]\n__deprecated__ = {'area': 'toy.Beam'}", "src/toy/__init__.py")
+    run(tool, "--update")
+    assert json.loads((tool / public_api.RECORD).read_text())["public"]["toy.area"]["deprecated"] is True
+    assert run(tool, "--base", "HEAD")[0] == 0
+    commit(tool)
+    edit(tool, "'area': 'toy.Beam'", "", "src/toy/__init__.py")
+    run(tool, "--update")
+    code, out = run(tool, "--base", "HEAD")
+    assert code == 1 and "public name changed: toy.area: removed" in out
+
+
 def test_a_door_has_what_it_lists(tool: Path) -> None:
     edit(tool, "'area']", "'area', 'gone']", "src/toy/inner/__init__.py")
     code, out = run(tool)
@@ -286,6 +298,16 @@ def test_siblings_are_the_other_repositories_with_api() -> None:
     repos = {"a": {"package": "a", "api": {}}, "b": {"package": "b"}, "c": {"package": "c", "api": {"doors": ["c.x"]}}}
     assert public_api.siblings_of(repos["b"], repos) == {"a": ["a"], "c": ["c.x"]}
     assert public_api.siblings_of(repos["a"], repos) == {"c": ["c.x"]}
+
+
+def test_values_of_a_repository_not_listed(tmp_path: Path) -> None:
+    file = tmp_path / "standard.yml"
+    file.write_text("repo: toy\npackage: toy\napi: {doors: [toy, toy.io]}\n")
+    package, doors, siblings = public_api.values(None, file)
+    assert (package, doors) == ("toy", ["toy", "toy.io"]) and "bem" in siblings
+    assert public_api.values("bem", None)[:2] == ("bem", ["bem"])
+    with pytest.raises(SystemExit, match="--values"):
+        public_api.values("toy", None)
 
 
 def test_api_doors_belong_to_the_package() -> None:
