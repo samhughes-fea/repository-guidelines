@@ -1,4 +1,4 @@
-# G-0031. One shared check of the public API and of directory doors
+# G-0031. The API is stable at every directory level, checked by one script
 
 **Decision.** A directory's door is the `__all__` of its `__init__.py`: what is
 outside the directory imports only names its door lists. The same holds one level
@@ -8,10 +8,13 @@ up, where a tool's public doors are all that another tool imports. One script he
 1. Every tool has a public door, a record of its public names, and a comparison
    with `main`: a public name that is removed or changed needs the `breaking`
    label.
-2. A tool with subdirectories also has its directory doors checked, against a list
-   of exceptions that only shrinks, and the names they offer recorded.
-3. A tool with more than about 300 public names may mark some *provisional*. Those
-   change without the label.
+2. In a tool with subdirectories, every directory has a door, and the names it lists
+   are recorded and compared in the same way. One that is removed or changed needs
+   the `internal-breaking` label; no deprecation, because every use is in the
+   repository and changes in the same pull request. Imports past a door are
+   checked against a list of exceptions that only shrinks.
+3. A tool with more than about 300 names may mark some *provisional*. Those change
+   without a label.
 
 A module holds at most 1,000 lines, not counting lines that are only a comment;
 400 stays what to aim for. The three-level limit stays; a repository that needs a
@@ -20,7 +23,8 @@ fourth level somewhere records why in a decision of its own.
 A repository takes the check up by adding `api` to its `repos.yml` entry. Without
 it nothing changes.
 
-**Why.** The maintainer chose the shared rule (2026-12-26), after a review of the
+**Why.** The maintainer asked for stable APIs at every directory level of the tools
+(2026-12-26), and chose one shared rule after a review of the
 geometry kernel's own version of it and of the other tools. Every tool kept a
 record of its public names, but only the kernel compared it with `main`, so
 elsewhere one commit could break a name and rewrite the record. Eight copies of

@@ -72,10 +72,14 @@ def tool(tmp_path: Path) -> Path:
         "src/toy/inner/thing.py": THING,
     })
     assert run(tmp_path, "--update")[0] == 0
-    for args in (["init", "-q"], ["add", "."],
-                 ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "base"]):
-        subprocess.run(["git", *args], cwd=tmp_path, check=True)
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    commit(tmp_path)
     return tmp_path
+
+
+def commit(root: Path) -> None:
+    for args in (["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "x"]):
+        subprocess.run(["git", *args], cwd=root, check=True)
 
 
 def run(root: Path, *args: str) -> tuple[int, str]:
@@ -102,7 +106,8 @@ def test_the_record_holds_what_a_caller_can_use(tool: Path) -> None:
     assert record["public"]["toy.LIMITS"]["value"] == "{'low': 1.0}"
     assert record["public"]["toy.Point"]["attributes"] == ["x", "y"]
     assert "ValueError" in record["public"]["toy.Failed"]["bases"]
-    assert record["directories"] == {"inner": ["Beam", "Failed", "LIMITS", "Point", "area"]}
+    assert record["inner"]["toy.inner.Beam"] == {"same as": "toy.Beam"}
+    assert record["inner"]["toy.inner.LIMITS"]["value"] == "{'low': 1.0}"
     assert run(tool, "--base", "HEAD")[0] == 0
 
 
@@ -125,7 +130,8 @@ def test_a_break_needs_the_label(tool: Path, old: str, new: str, said: str) -> N
     assert run(tool, "--update")[0] == 0
     code, out = run(tool, "--base", "HEAD")
     assert code == 1 and f"public name changed: {said}" in out
-    code, out = run(tool, "--base", "HEAD", "--breaking")
+    assert run(tool, "--base", "HEAD", "--labels", '["internal-breaking"]')[0] == 1
+    code, out = run(tool, "--base", "HEAD", "--labels", '["breaking"]')
     assert code == 0 and said in out
 
 
@@ -146,6 +152,34 @@ def test_moving_a_class_to_another_file_is_not_a_change(tool: Path) -> None:
     assert run(tool, "--base", "HEAD")[0] == 0
 
 
+def test_an_inner_name_is_frozen_too(tool: Path) -> None:
+    offer = "from .thing import helper\n__all__ += ['helper']\n"
+    edit(tool, "'area']\n", f"'area']\n{offer}", "src/toy/inner/__init__.py")
+    edit(tool, "_SECRET = 1\n", "_SECRET = 1\n\ndef helper(a):\n    return a\n")
+    run(tool, "--update")
+    assert run(tool, "--base", "HEAD")[0] == 0  # added
+    commit(tool)
+    edit(tool, "def helper(a)", "def helper(a, b)")
+    run(tool, "--update")
+    code, out = run(tool, "--base", "HEAD")
+    assert code == 1 and "inner name changed: toy.inner.helper: (a) -> (a, b)" in out and "public name" not in out
+    for label in ("internal-breaking", "breaking"):
+        assert run(tool, "--base", "HEAD", "--labels", f'["{label}"]')[0] == 0
+
+
+def test_a_name_leaving_one_of_two_doors_breaks_only_there(tool: Path) -> None:
+    edit(tool, "'area']", "]", "src/toy/__init__.py")
+    run(tool, "--update")
+    out = run(tool, "--base", "HEAD")[1]
+    assert "public name changed: toy.area: removed" in out and "toy.inner.area" not in out
+
+
+def test_a_door_has_what_it_lists(tool: Path) -> None:
+    edit(tool, "'area']", "'area', 'gone']", "src/toy/inner/__init__.py")
+    code, out = run(tool)
+    assert code == 1 and "toy.inner lists gone" in out
+
+
 def test_a_provisional_name_may_change(tool: Path) -> None:
     write(tool, {"pyproject.toml": "[tool.public-api]\nprovisional = ['toy.area']\n"})
     run(tool, "--update")
@@ -153,7 +187,7 @@ def test_a_provisional_name_may_change(tool: Path) -> None:
     assert code == 1 and "toy.area: stable -> provisional" in out
     write(tool, {"pyproject.toml": "[tool.public-api]\nprovisional = ['toy.gone']\n"})
     code, out = run(tool)
-    assert code == 1 and "matches no public name" in out
+    assert code == 1 and "matches no recorded name" in out
 
 
 def test_door_exceptions_only_shrink(tool: Path) -> None:
@@ -161,8 +195,7 @@ def test_door_exceptions_only_shrink(tool: Path) -> None:
     code, out = run(tool)
     assert code == 1 and "new problem: past-door other.py -> inner.thing" in out
     assert run(tool, "--update")[0] == 0
-    subprocess.run(["git", "add", "."], cwd=tool, check=True)
-    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "x"], cwd=tool, check=True)
+    commit(tool)
     write(tool, {"src/toy/third.py": "from .inner.thing import area\n"})
     run(tool, "--update")
     code, out = run(tool, "--base", "HEAD")
@@ -232,6 +265,7 @@ def test_text_is_the_same_on_every_version() -> None:
     assert public_api.tidy("(p: pathlib._local.Path = <f at 0x7f1>)") == "(p: pathlib.Path = <f>)"
     assert public_api.tidy("numpy.ndarray[tuple[Any, ...], numpy.dtype[numpy.float64]]") == "NDArray[numpy.float64]"
     assert public_api.value_text({"b", "a"}) == "set(['a', 'b'])"
+    assert public_api.signature(lambda a=frozenset({"b", "a"}): a) == "(a=frozenset(['a', 'b']))"
     assert public_api.value_text(list(range(500))) != public_api.value_text(list(range(1, 501)))
 
 

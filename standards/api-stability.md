@@ -1,5 +1,9 @@
 # API stability
 
+Every directory of a tool has a stable API, not only its top level: the names its
+`__all__` lists. A public name is a promise to users; an inner name is a promise to
+the tool's other directories. Both change only on purpose, and visibly.
+
 ## What is public
 
 - Names in the `__all__` of a tool's **public doors**: its top-level package, and
@@ -11,13 +15,15 @@
 A public door lists its names one by one, never by a computation: a name is public
 because somebody chose it. The API reference documents each one.
 
-Everything else is internal: modules not re-exported, names starting with `_`,
-attributes reached only for tests. Internal names can change in any release.
+A name that only an inner directory's door lists is an **inner name**: not public, but
+frozen too ([below](#changing-an-inner-name)). Everything else is internal: names no
+door lists, names starting with `_`, attributes reached only for tests. Internal names
+can change in any release.
 
 ## Doors
 
-A directory's **door** is the `__all__` of its `__init__.py`
-([G-0031](../decisions/G-0031-public-api-and-doors.md)).
+A directory's **door** is the `__all__` of its `__init__.py`, and every directory
+with modules has one ([G-0031](../decisions/G-0031-public-api-and-doors.md)).
 
 - **Between tools.** A tool imports another only through that tool's public doors,
   never by the path of a module behind one. A name it needs that no door lists is a
@@ -31,20 +37,17 @@ A directory's **door** is the `__all__` of its `__init__.py`
   imports it back. Two that check each other's results do not import each other at
   all; the tool declares them `independent` (below).
 
-What an inner door offers is recorded but not frozen: a name may leave it in any
-release, in a pull request whose diff of the record shows it.
-
 ## What each tool needs
 
-| Tool | Public record, compared with `main` | Directory doors | Tiers |
+| Tool | Public names frozen | Every directory's door checked and its names frozen | Tiers |
 |---|---|---|---|
 | every tool | must | - | - |
 | with subdirectories | must | must | - |
-| with more than about 300 public names | must | must | may |
+| with more than about 300 names | must | must | may |
 
-With tiers, a public name is **stable** unless the tool marks it **provisional**: it
-is public but still moving, and may change without the `breaking` label after one
-release of warning. A smaller tool leaves a name out of the door until it is ready.
+With tiers, a name is **stable** unless the tool marks it **provisional**: it is still
+moving, and may change without a label; a public one still gets one release of
+warning. A smaller tool leaves a name out of the door until it is ready.
 Making a stable name provisional is itself a break.
 
 ## Changing a public name
@@ -58,6 +61,15 @@ Making a stable name provisional is itself a break.
    title, a `BREAKING CHANGE:` footer, a line under "Removed" in `CHANGELOG.md` and
    an entry in `MIGRATING.md`.
 
+## Changing an inner name
+
+An inner name's users are all in the same repository, so it needs no deprecation: one
+pull request changes the name and every use of it, and carries the `internal-breaking`
+label ([labels](labels.md)). Adding is free here too. Moving a file behind its door
+changes no name and needs no label.
+
+## Changed results
+
 A bug fix that changes results is not a deprecation; it is listed in the
 changelog with its bug log entry.
 
@@ -69,7 +81,7 @@ guidelines repository. The tool commits two files, both written by the script:
 
 | File | Holds | The check fails when |
 |---|---|---|
-| `tests/golden/public-api.json` | every public name with its signature, members, attributes, base classes or value, and the names each inner door offers | it is not what the code gives; or a stable name was removed or changed since `main` and the pull request has no `breaking` label |
+| `tests/golden/public-api.json` | every name of every door, public and inner, with its signature, members, attributes, base classes or value | it is not what the code gives; or a stable name was removed or changed since `main` and the pull request has no `breaking` label (public) or `internal-breaking` label (inner; `breaking` covers these too) |
 | `tests/golden/doors.txt` | the door problems still to fix; no file when there are none | the code has a problem that is not listed; a listed one is fixed; or there are more of a kind than on `main` |
 
 From the tool's folder, in its environment on its oldest Python:
@@ -103,7 +115,9 @@ not render fails CI.
    snapshot script, its record and its test.
 3. Add `api` to its entry in `repos.yml` once that is merged. The sync brings the
    workflow.
-4. Shorten `doors.txt` in later pull requests, a directory at a time.
+4. Shorten `doors.txt` in later pull requests, a directory at a time, from the
+   bottom up. A directory listed there as `no-door` or `computed-door` has no frozen
+   names yet, so those lines go first.
 
 A tool that has not taken it up keeps its own snapshot test, which compares the
 signatures of its public names with a golden file.

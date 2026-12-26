@@ -37,6 +37,7 @@ in two of these places; the label sync fails if it does.
 | `deprecation` | Retires a public name; adds the warning and the stability table row |
 | `golden-change` | Moves golden numbers on purpose; the changelog says why |
 | `breaking` | Removes or changes a public name (after the deprecation release) |
+| `internal-breaking` | Removes or changes a name that only an inner directory offers ([api-stability](api-stability.md#changing-an-inner-name)) |
 | `full-ci` | Run every test on every Python version on this pull request ([fast lane](ci.md#pull-request-fast-lane)) |
 | `release` | The release pull request, or the release plan issue |
 | `needs-decision` | Waiting on the maintainer; only the maintainer removes it |

@@ -17,13 +17,15 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
-- One shared check of the public API and of directory doors (G-0031):
-  `shared/public_api.py`, `reusable-api.yml` and the synced `api.yml` compare a
-  tool's public names with its record and with `main` (a removed or changed name
-  needs the `breaking` label), and find imports that go past a directory's or
-  another tool's door. On only for a repository with an `api` value in `repos.yml`;
-  none has one yet, so no repository changes. A module may hold up to 1,000 lines, 400
-  staying the aim (`api-stability`, `architecture`, `ci`, `repo-profile`) (#80).
+- The API is stable at every directory level (G-0031): `shared/public_api.py`,
+  `reusable-api.yml` and the synced `api.yml` compare the names of a tool's public
+  doors, and of every directory's own `__all__`, with their record and with `main`. A
+  removed or changed name needs the `breaking` label, or the new `internal-breaking`
+  label where only an inner directory offers it. The check also finds imports that go
+  past a directory's or another tool's door. On only for a repository with an `api`
+  value in `repos.yml`; none has one yet, so other repositories get only the new
+  label. A module may hold up to 1,000 lines, 400 staying the aim (`api-stability`,
+  `architecture`, `ci`, `labels`, `repo-profile`) (#80).
 
 ### Changed
 

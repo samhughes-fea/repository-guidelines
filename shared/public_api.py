@@ -2,26 +2,26 @@
 
     python ../repository-guidelines/shared/public_api.py . --repo bem           # check
     python ../repository-guidelines/shared/public_api.py . --repo bem --update  # rewrite
-    python shared/public_api.py . --package bem --doors '["bem"]' --base HEAD^1 [--breaking]
+    python shared/public_api.py . --package bem --doors '["bem"]' --base HEAD^1 --labels '[]'
 
 The first two forms run in a tool's environment, from its folder, and take the
 values from repos.yml here (they need PyYAML); the third is the shared workflow
 (reusable-api.yml). standards/api-stability.md has the rules. In the tool:
 
 - tests/golden/public-api.json records every name in the `__all__` of each public
-  door: a function's signature; a class's signature, methods, properties with
-  their types, attributes and base classes, those inherited inside the package
-  included; a constant's value. It also lists the names every directory's own
-  door offers. The check fails when the record is not what the code gives.
+  door, and of every other directory of the package ("inner"): a function's
+  signature; a class's signature, methods, properties with their types, attributes
+  and base classes, those inherited inside the package included; a constant's
+  value. The check fails when the record is not what the code gives.
 - tests/golden/doors.txt lists the door problems (api_doors.py) that existed when
   the tool took up the check. A new problem fails, and so does a line that is
   fixed and still listed. With --base, the list may not grow for any kind.
-- With --base, a public name that is removed or changed since that commit fails
-  unless --breaking says the pull request carries the `breaking` label. Adding a
-  name, a member or an optional last parameter is not a break. A change to what
-  an inner directory offers is printed and does not fail.
+- With --base, a name that is removed or changed since that commit fails unless
+  --labels holds `breaking` (public names, and inner ones with them) or
+  `internal-breaking` (inner names only). Adding a name, a member or an optional
+  last parameter is not a break.
 - pyproject.toml may hold, in [tool.public-api], `provisional` (patterns of
-  `module.name` that may still change without the label) and `independent` (a
+  `module.name` that may still change without a label) and `independent` (a
   directory's siblings that must not import each other).
 """
 
@@ -45,7 +45,7 @@ from collections import Counter
 from collections.abc import Collection, Sequence
 from fnmatch import fnmatchcase
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import api_doors  # noqa: E402
@@ -69,11 +69,31 @@ def tidy(text: str) -> str:
     return re.sub(r"\b([A-Za-z]\w*)(?:\.[a-z_]\w*)+\.([A-Z]\w*)", r"\1.\2", text)
 
 
+class Text:
+    """A value that prints as the given text."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def __repr__(self) -> str:
+        return self.text
+
+
 def signature(obj: Any) -> str:
     try:
-        return tidy(str(inspect.signature(obj)))
+        found = inspect.signature(obj)
     except (TypeError, ValueError):
         return ""
+    # a set prints in another order on every run
+    params = [
+        p.replace(default=Text(set_text(p.default))) if isinstance(p.default, (set, frozenset)) else p
+        for p in found.parameters.values()
+    ]
+    return tidy(str(found.replace(parameters=params)))
+
+
+def set_text(value: set[Any] | frozenset[Any]) -> str:
+    return f"{type(value).__name__}({sorted(value, key=repr)!r})"
 
 
 def is_plain(value: Any) -> bool:
@@ -91,7 +111,7 @@ def value_text(value: Any) -> str:
     if not is_plain(value):
         return kind
     if isinstance(value, (set, frozenset)):
-        text = f"{kind}({sorted(value, key=repr)!r})"
+        text = set_text(value)
     else:
         text = repr(value)
     if len(text) <= LONG:
@@ -190,8 +210,23 @@ def describe(obj: Any, name: str, package: str, public: Collection[str]) -> dict
     return {"kind": "constant", "value": value_text(obj)}
 
 
+def offered(door: str, name: str) -> Any:
+    """What a door gives for a name of its `__all__`; the name may be a module that
+    nothing has imported yet."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        try:
+            return getattr(importlib.import_module(door), name)
+        except AttributeError:
+            try:
+                return importlib.import_module(f"{door}.{name}")
+            except ModuleNotFoundError:
+                raise SystemExit(f"{door} lists {name} in its __all__ but does not have it") from None
+
+
 def compute(source: Path, package: str, doors: Sequence[str], provisional: Sequence[str] = ()) -> dict[str, Any]:
-    """The record of `package`, which is importable and whose folder is `source`."""
+    """The record of `package`, which is importable and whose folder is `source`:
+    the names of its public doors, then those of every other directory's door."""
     listed: dict[str, list[str]] = {}
     for door in doors:
         names = api_doors.door_names(api_doors.module_file(source, door))
@@ -199,26 +234,30 @@ def compute(source: Path, package: str, doors: Sequence[str], provisional: Seque
             why = "has no __all__" if names is not None else "computes its __all__"
             raise SystemExit(f"{door} {why}: a public door lists its names one by one")
         listed[door] = names
-    everything = {name for names in listed.values() for name in names}
-    public: dict[str, Any] = {}
+    public = {name for names in listed.values() for name in names}
+    for directory in api_doors.directories(source):
+        door = ".".join([package, *directory.relative_to(source).parts])
+        # a door that is missing or computed is a listed problem, not a record
+        listed.setdefault(door, api_doors.door_names(directory / "__init__.py") or [])
+    record: dict[str, dict[str, Any]] = {"public": {}, "inner": {}}
+    first: dict[int, str] = {}  # a class or function that several doors offer is described once
     for door, names in listed.items():
-        module = importlib.import_module(door)
+        part = record["public" if door in doors else "inner"]
         for name in names:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", DeprecationWarning)
-                entry = describe(getattr(module, name), name, package, everything)
-            if any(fnmatchcase(f"{door}.{name}", pattern) for pattern in provisional):
-                entry["tier"] = "provisional"
-            public[f"{door}.{name}"] = entry
-    unused = [p for p in provisional if not any(fnmatchcase(name, p) for name in public)]
+            obj, full = offered(door, name), f"{door}.{name}"
+            if door not in doors and id(obj) in first:
+                part[full] = {"same as": first[id(obj)]}
+                continue
+            part[full] = describe(obj, name, package, public)
+            if inspect.isclass(obj) or inspect.isroutine(obj):
+                first.setdefault(id(obj), full)
+            if any(fnmatchcase(full, pattern) for pattern in provisional):
+                part[full]["tier"] = "provisional"
+    known = [*record["public"], *record["inner"]]
+    unused = [p for p in provisional if not any(fnmatchcase(name, p) for name in known)]
     if unused:
-        raise SystemExit(f"[tool.public-api] provisional matches no public name: {', '.join(unused)}")
-    inner = {
-        api_doors.label(d, source): sorted(api_doors.door_names(d / "__init__.py") or [])
-        for d in api_doors.directories(source)
-        if ".".join([package, *d.relative_to(source).parts]) not in doors
-    }
-    return {"public": dict(sorted(public.items())), "directories": inner}
+        raise SystemExit(f"[tool.public-api] provisional matches no recorded name: {', '.join(unused)}")
+    return {part: dict(sorted(names.items())) for part, names in record.items()}
 
 
 # Breaks ---------------------------------------------------------------------
@@ -303,24 +342,33 @@ def entry_breaks(name: str, old: dict[str, Any], new: dict[str, Any]) -> list[st
     return out
 
 
-def breaks(old: dict[str, Any], new: dict[str, Any]) -> tuple[list[str], list[str]]:
-    """Breaks of the public names since `old`: (stable ones, provisional ones)."""
-    stable: list[str] = []
-    provisional: list[str] = []
-    for name, entry in old["public"].items():
-        found = entry_breaks(name, entry, new["public"][name]) if name in new["public"] else [f"{name}: removed"]
-        (provisional if entry.get("tier") else stable).extend(found)
-    return stable, provisional
+class Breaks(NamedTuple):
+    public: list[str]
+    inner: list[str]
+    provisional: list[str]
 
 
-def inner_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
-    """Names an inner directory's door no longer offers."""
-    return [
-        f"{directory}: {name}"
-        for directory, names in old["directories"].items()
-        for name in names
-        if name not in new["directories"].get(directory, ())
-    ]
+def breaks(old: dict[str, Any], new: dict[str, Any]) -> Breaks:
+    """The names of each part of the record that broke since `old`. A name that
+    several doors offer is reported where it is described, not at each door."""
+    out = Breaks([], [], [])
+    was, now = ({**record["public"], **record["inner"]} for record in (old, new))
+
+    def broken(name: str, entry: dict[str, Any]) -> list[str]:
+        if name not in now:
+            return [f"{name}: removed"]
+        return entry_breaks(name, entry, now.get(now[name].get("same as"), now[name]))
+
+    for name, entry in was.items():
+        home = entry.get("same as")
+        found = broken(name, was.get(home, entry))
+        if home and name in now and broken(home, was[home]):
+            continue
+        if was.get(home, entry).get("tier"):
+            out.provisional.extend(found)
+        else:
+            (out.public if name in old["public"] else out.inner).extend(found)
+    return out
 
 
 # The check ------------------------------------------------------------------
@@ -339,7 +387,7 @@ def at_commit(target: Path, ref: str, path: str) -> str | None:
     return shown.stdout if shown.returncode == 0 else None
 
 
-def compare_with_base(target: Path, ref: str, record: dict[str, Any], found: list[str], breaking: bool) -> list[str]:
+def compare_with_base(target: Path, ref: str, record: dict[str, Any], found: list[str], labels: Collection[str]) -> list[str]:
     """What fails because of the change since `ref`; the rest is printed."""
     failures: list[str] = []
     text = at_commit(target, ref, RECORD)
@@ -347,16 +395,17 @@ def compare_with_base(target: Path, ref: str, record: dict[str, Any], found: lis
         print(f"{ref} has no {RECORD}: this change adds it, so there are no breaks to look for")
     else:
         old = json.loads(text)
-        stable, provisional = breaks(old, record)
-        for line in inner_changes(old, record):
-            print(f"no longer offered inside the package: {line}")
-        for line in provisional:
-            print(f"provisional name changed: {line}")
-        for line in stable:
-            print(f"public name changed: {line}")
-        if stable and not breaking:
+        since = breaks(old, record)
+        for part in Breaks._fields:
+            for line in getattr(since, part):
+                print(f"{part} name changed: {line}")
+        if since.public and "breaking" not in labels:
             failures.append(
-                f"{len(stable)} public name(s) changed: deprecate first, then label the pull request `breaking`"
+                f"{len(since.public)} public name(s) changed: deprecate first, then label the pull request `breaking`"
+            )
+        if since.inner and not {"breaking", "internal-breaking"} & set(labels):
+            failures.append(
+                f"{len(since.inner)} inner name(s) changed: change every use, then label the pull request `internal-breaking`"
             )
     text = at_commit(target, ref, EXCEPTIONS)
     if text is not None:
@@ -370,8 +419,8 @@ def check(target: Path, record: dict[str, Any], found: list[str]) -> list[str]:
     """Where the tool's two committed files differ from its code."""
     failures = []
     path = target / RECORD
-    recorded = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"public": {}, "directories": {}}
-    for part in ("public", "directories"):
+    recorded = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"public": {}, "inner": {}}
+    for part in ("public", "inner"):
         names = recorded[part].keys() | record[part].keys()
         for name in sorted(n for n in names if recorded[part].get(n) != record[part].get(n)):
             print(f"not as recorded: {name}")
@@ -395,7 +444,7 @@ def check(target: Path, record: dict[str, Any], found: list[str]) -> list[str]:
 def update(target: Path, record: dict[str, Any], found: list[str]) -> None:
     (target / RECORD).parent.mkdir(parents=True, exist_ok=True)
     (target / RECORD).write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"{RECORD}: {len(record['public'])} public names, {len(record['directories'])} inner directories")
+    print(f"{RECORD}: {len(record['public'])} public names, {len(record['inner'])} inner names")
     path = target / EXCEPTIONS
     if found:
         head = "# Door problems still to fix (the development standard, api-stability). This list only shrinks.\n"
@@ -447,7 +496,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--siblings", type=json.loads, default={}, help="JSON object of other tools' packages to their doors")
     ap.add_argument("--update", action="store_true", help="rewrite the two files")
     ap.add_argument("--base", help="also compare with this commit")
-    ap.add_argument("--breaking", action="store_true", help="the pull request carries the `breaking` label")
+    ap.add_argument("--labels", type=json.loads, default=[], help="JSON list of the pull request's labels")
     args = ap.parse_args(argv)
     if bool(args.repo) == bool(args.package):
         ap.error("give --repo or --package")
@@ -464,11 +513,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     failures = check(target, record, found)
     if args.base:
-        failures += compare_with_base(target, args.base, record, found, args.breaking)
+        failures += compare_with_base(target, args.base, record, found, args.labels)
     for line in failures:
         print(f"FAILED: {line}")
     if not failures:
-        print(f"{len(record['public'])} public names as recorded, {len(found)} listed door problems")
+        print(f"{len(record['public'])} public and {len(record['inner'])} inner names as recorded, {len(found)} listed door problems")
     return 1 if failures else 0
 
 

@@ -12,7 +12,7 @@ result before pushing.
 | `release.yml` | push to `main`, manual | tag and release on a release commit ([releasing](releasing.md)) | python-package | synced |
 | `codeql.yml` | push, PR, weekly | code scanning | python-package | synced |
 | `tests.yml` | push to `main`, every PR, nightly | lint, type check, tests on the Python matrix (fast lane on PRs, below), build and core install, examples | python-package | synced |
-| `api.yml` | push to `main`, every PR | the public names against their record and against `main`, and the directory doors ([api-stability](api-stability.md#checks)) | python-package with an `api` value | synced |
+| `api.yml` | push to `main`, every PR | every directory's names against their record and against `main`, and the imports past a door ([api-stability](api-stability.md#checks)) | python-package with an `api` value | synced |
 | `docs.yml` | push to `main`, PRs | `sphinx-build -W`, link check, deploy to Pages from `main` | python-package with a docs site | local |
 | `tool-drift.yml` | weekly | lint and type check with the newest ruff and mypy, not blocking | python-package | local |
 | data checks | push, PR | catalogue schema and file checks | data-repo | local |

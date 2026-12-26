@@ -3,8 +3,8 @@ name: reusable-api
 # Called by the api.yml of each repository that sets `api` in repos.yml: checks
 # its public API and its doors (standards/api-stability.md#checks). On a pull
 # request it also compares with the commit the pull request would merge into, and
-# asks for the `breaking` label when a public name was removed or changed. The
-# check is shared/public_api.py here.
+# asks for a label when a name was removed or changed: `breaking` for a public one,
+# `internal-breaking` for one that only an inner directory offers. The check is shared/public_api.py here.
 on:
   workflow_call:
     inputs:
@@ -91,9 +91,8 @@ jobs:
           DOORS: ${{ inputs.doors }}
           SIBLINGS: ${{ inputs.siblings }}
           PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
-          BREAKING: ${{ contains(github.event.pull_request.labels.*.name, 'breaking') }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: |
           args=(--package "$PACKAGE" --doors "$DOORS" --siblings "$SIBLINGS")
-          if [ "$PULL_REQUEST" = "true" ]; then args+=(--base "HEAD^1"); fi
-          if [ "$BREAKING" = "true" ]; then args+=(--breaking); fi
+          if [ "$PULL_REQUEST" = "true" ]; then args+=(--base "HEAD^1" --labels "$LABELS"); fi
           python .guidelines/shared/public_api.py . "${args[@]}"
