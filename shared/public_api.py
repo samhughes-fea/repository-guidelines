@@ -45,7 +45,7 @@ import warnings
 from collections import Counter
 from collections.abc import Collection, Sequence
 from fnmatch import fnmatchcase
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import Any, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -85,12 +85,18 @@ def signature(obj: Any) -> str:
         found = inspect.signature(obj)
     except (TypeError, ValueError):
         return ""
-    # a set prints in another order on every run
-    params = [
-        p.replace(default=Text(set_text(p.default))) if isinstance(p.default, (set, frozenset)) else p
-        for p in found.parameters.values()
-    ]
+    params = [p.replace(default=steady(p.default)) for p in found.parameters.values()]
     return tidy(str(found.replace(parameters=params)))
+
+
+def steady(default: Any) -> Any:
+    """A parameter's default, as text where Python prints it another way elsewhere: a
+    set in another order on every run, a full path with the folder it is in."""
+    if isinstance(default, (set, frozenset)):
+        return Text(set_text(default))
+    if isinstance(default, PurePath):
+        return Text(f"Path({default.name!r})" if default.is_absolute() else f"Path({default.as_posix()!r})")
+    return default
 
 
 def set_text(value: set[Any] | frozenset[Any]) -> str:
