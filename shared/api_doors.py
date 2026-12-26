@@ -39,9 +39,10 @@ def parse(path: Path) -> ast.Module:
     return ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
 
 
-def door_names(path: Path) -> list[str] | None:
+def door_names(path: Path, variable: str = "__all__") -> list[str] | None:
     """The names of a file's `__all__` when it is a plain list; an empty list when
-    there is no `__all__` (or it is empty), None when it is computed."""
+    there is no `__all__` (or it is empty), None when it is computed. `variable` may
+    be `__deprecated__` instead, a list or a mapping of name to replacement."""
     names: list[str] | None = []
     if not path.is_file():
         return names
@@ -51,7 +52,7 @@ def door_names(path: Path) -> list[str] | None:
             targets = node.targets
         elif isinstance(node, (ast.AugAssign, ast.AnnAssign)):
             targets = [node.target]
-        if not any(isinstance(t, ast.Name) and t.id == "__all__" for t in targets):
+        if not any(isinstance(t, ast.Name) and t.id == variable for t in targets):
             continue
         try:
             value = ast.literal_eval(node.value)  # type: ignore[attr-defined]

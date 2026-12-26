@@ -56,7 +56,9 @@ Making a stable name provisional is itself a break.
 2. Keep the old name working for **at least one release** with a
    `DeprecationWarning` that names the replacement and the release it goes in.
    Label the pull request `deprecation` and add a row to the repository's
-   "Currently deprecated" table. The name stays in `__all__` until it is removed.
+   "Currently deprecated" table. The name stays in `__all__`, or moves to the door's
+   `__deprecated__` (a mapping of the name to its replacement), where the check still
+   holds it.
 3. Remove it in a later release, with the `breaking` label, `!` in the commit
    title, a `BREAKING CHANGE:` footer, a line under "Removed" in `CHANGELOG.md` and
    an entry in `MIGRATING.md`.

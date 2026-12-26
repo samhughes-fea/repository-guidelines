@@ -17,8 +17,11 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
-- `repos.yml`: bem, plybook and rotor-dynamics take up the public API check (G-0031), each
-  with its package as its one public door (#82).
+- `repos.yml`: bem and rotor-dynamics take up the public API check (G-0031), each with
+  its package as its one public door (#82).
+- `shared/public_api.py`: a deprecated name may move from a door's `__all__` to its
+  `__deprecated__`, where the check still holds it until it is removed
+  (`api-stability`) (#82).
 - The API is stable at every directory level (G-0031): `shared/public_api.py`,
   `reusable-api.yml` and the synced `api.yml` compare the names of a tool's public
   doors, and of every directory's own `__all__`, with their record and with `main`. A

@@ -12,7 +12,8 @@ values from repos.yml here (they need PyYAML); the third is the shared workflow
   door, and of every other directory of the package ("inner"): a function's
   signature; a class's signature, methods, properties with their types, attributes
   and base classes, those inherited inside the package included; a constant's
-  value. The check fails when the record is not what the code gives.
+  value. A name in a door's `__deprecated__` (a list, or a mapping to its replacement)
+  has left `__all__` but still works, and is recorded too. The check fails when the record is not what the code gives.
 - tests/golden/doors.txt lists the door problems (api_doors.py) that existed when
   the tool took up the check. A new problem fails, and so does a line that is
   fixed and still listed. With --base, the list may not grow for any kind.
@@ -239,11 +240,14 @@ def compute(source: Path, package: str, doors: Sequence[str], provisional: Seque
         door = ".".join([package, *directory.relative_to(source).parts])
         # a door that is missing or computed is a listed problem, not a record
         listed.setdefault(door, api_doors.door_names(directory / "__init__.py") or [])
+    leaving = {
+        door: api_doors.door_names(api_doors.module_file(source, door), "__deprecated__") or [] for door in listed
+    }
     record: dict[str, dict[str, Any]] = {"public": {}, "inner": {}}
     first: dict[int, str] = {}  # a class or function that several doors offer is described once
     for door, names in listed.items():
         part = record["public" if door in doors else "inner"]
-        for name in names:
+        for name in [*names, *(n for n in leaving[door] if n not in names)]:
             obj, full = offered(door, name), f"{door}.{name}"
             if door not in doors and id(obj) in first:
                 part[full] = {"same as": first[id(obj)]}
@@ -251,6 +255,8 @@ def compute(source: Path, package: str, doors: Sequence[str], provisional: Seque
             part[full] = describe(obj, name, package, public)
             if inspect.isclass(obj) or inspect.isroutine(obj):
                 first.setdefault(id(obj), full)
+            if name in leaving[door]:
+                part[full]["deprecated"] = True
             if any(fnmatchcase(full, pattern) for pattern in provisional):
                 part[full]["tier"] = "provisional"
     known = [*record["public"], *record["inner"]]

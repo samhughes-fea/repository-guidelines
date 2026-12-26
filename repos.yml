@@ -73,7 +73,6 @@ repos:
     pypi: false
     docs-site: true
     plan-doc: docs/plan.md
-    api: {doors: [plybook]}
     scopes:
       book: Ply definitions, materials, angles and stacking (book.py)
       drops: Ply groups and drop design rules
