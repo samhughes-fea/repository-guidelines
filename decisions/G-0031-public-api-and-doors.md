@@ -16,6 +16,12 @@ up, where a tool's public doors are all that another tool imports. One script he
 3. A tool with more than about 300 names may mark some *provisional*. Those change
    without a label.
 
+A change to only the type hint of a parameter is not a break and needs no label: the
+check shows it, and the reviewer sees that it still accepts what it did. A hint that
+only leaves out some of its types still fails, and so does the hint of a constructor
+parameter whose value users read back from the object. Names, order, defaults and
+return types stay as strict as before.
+
 A module holds at most 1,000 lines, not counting lines that are only a comment;
 400 stays what to aim for. The three-level limit stays; a repository that needs a
 fourth level somewhere records why in a decision of its own.
@@ -40,6 +46,11 @@ limit that is checked, with 400 as the aim, says what is meant.
 
 The kernel's tiers are not asked of a small tool: with a few dozen names, one
 that is not ready is better left out of the door.
+
+Type hints on inputs were let through later the same day, by the maintainer's decision:
+the first tools to take the check up had hints narrower than what their functions
+accept, and correcting one breaks no caller. The check reads a hint as text and cannot
+tell whether a new type accepts all that the old one did, so a person looks.
 
 **Follows.** [api-stability](../standards/api-stability.md) owns the rule and the
 check, [architecture](../standards/architecture.md) the size limits, and
