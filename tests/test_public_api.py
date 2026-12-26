@@ -300,6 +300,16 @@ def test_siblings_are_the_other_repositories_with_api() -> None:
     assert public_api.siblings_of(repos["a"], repos) == {"c": ["c.x"]}
 
 
+def test_values_of_a_repository_not_listed(tmp_path: Path) -> None:
+    file = tmp_path / "standard.yml"
+    file.write_text("repo: toy\npackage: toy\napi: {doors: [toy, toy.io]}\n")
+    package, doors, siblings = public_api.values(None, file)
+    assert (package, doors) == ("toy", ["toy", "toy.io"]) and "bem" in siblings
+    assert public_api.values("bem", None)[:2] == ("bem", ["bem"])
+    with pytest.raises(SystemExit, match="--values"):
+        public_api.values("toy", None)
+
+
 def test_api_doors_belong_to_the_package() -> None:
     repos = yaml.safe_load((ROOT / "repos.yml").read_text())["repos"]
     for name, cfg in repos.items():

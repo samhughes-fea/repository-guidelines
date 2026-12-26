@@ -473,14 +473,16 @@ def sibling_doors(siblings: dict[str, list[str]]) -> dict[str, dict[str, list[st
     return out
 
 
-def values(repo: str) -> tuple[str, list[str], dict[str, list[str]]]:
-    """A listed repository's package, doors and siblings with doors, from repos.yml."""
+def values(repo: str | None, file: Path | None) -> tuple[str, list[str], dict[str, list[str]]]:
+    """A repository's package, doors and siblings with doors, from its entry in
+    repos.yml or, for one that is not listed there, from its own values file."""
     import yaml  # the shared workflow passes the values instead
 
     repos = yaml.safe_load((Path(__file__).resolve().parents[1] / "repos.yml").read_text())["repos"]
-    if repo not in repos:
-        raise SystemExit(f"{repo} is not in repos.yml; give --package and --doors")
-    return repos[repo]["package"], doors_of(repos[repo]), siblings_of(repos[repo], repos)
+    if file is None and repo not in repos:
+        raise SystemExit(f"{repo} is not in repos.yml; give --values, its .github/standard.yml")
+    cfg = yaml.safe_load(file.read_text()) if file else repos[repo]
+    return cfg["package"], doors_of(cfg), siblings_of(cfg, repos)
 
 
 def doors_of(cfg: dict[str, Any]) -> list[str]:
@@ -497,6 +499,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("target", type=Path, help="the tool's checkout; its package must be installed")
     ap.add_argument("--repo", help="take the values below from this repository's entry in repos.yml")
+    ap.add_argument("--values", type=Path, help="the values file of a repository not listed there")
     ap.add_argument("--package", help="the import name")
     ap.add_argument("--doors", type=json.loads, help="JSON list of the public modules (default: the package)")
     ap.add_argument("--siblings", type=json.loads, default={}, help="JSON object of other tools' packages to their doors")
@@ -504,9 +507,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base", help="also compare with this commit")
     ap.add_argument("--labels", type=json.loads, default=[], help="JSON list of the pull request's labels")
     args = ap.parse_args(argv)
-    if bool(args.repo) == bool(args.package):
-        ap.error("give --repo or --package")
-    package, doors, siblings = values(args.repo) if args.repo else (args.package, args.doors, args.siblings)
+    if sum(map(bool, (args.repo, args.values, args.package))) != 1:
+        ap.error("give one of --repo, --values and --package")
+    listed = args.repo or args.values
+    package, doors, siblings = values(args.repo, args.values) if listed else (args.package, args.doors, args.siblings)
     target = args.target.resolve()
     source = Path(importlib.import_module(package).__file__ or "").resolve().parent
     if not source.is_relative_to(target):

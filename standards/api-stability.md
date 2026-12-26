@@ -94,6 +94,9 @@ python ../repository-guidelines/shared/public_api.py . --repo <repo>           #
 python ../repository-guidelines/shared/public_api.py . --repo <repo> --update  # rewrite both files
 ```
 
+A repository that is not in `repos.yml` keeps its `api` value in its own
+`.github/standard.yml` and gives `--values .github/standard.yml` instead of `--repo`.
+
 What changes with the code stays with the code, in the tool's `pyproject.toml`; both
 are optional:
 
