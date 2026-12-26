@@ -113,8 +113,9 @@ not render fails CI.
    already have an `api` value.
 2. Run the script with `--update`, commit the two files, and delete the tool's own
    snapshot script, its record and its test.
-3. Add `api` to its entry in `repos.yml` once that is merged. The sync brings the
-   workflow.
+3. Add `api` to its entry in `repos.yml`, and commit the `api.yml` that
+   `scripts/render.py` then writes in the same pull request as step 2, so the check
+   runs there first. Merge the `repos.yml` change after it.
 4. Shorten `doors.txt` in later pull requests, a directory at a time, from the
    bottom up. A directory listed there as `no-door` or `computed-door` has no frozen
    names yet, so those lines go first.

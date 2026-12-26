@@ -39,6 +39,7 @@ repos:
     python: ["3.11", "3.12", "3.13"]
     pypi: false
     docs-site: true
+    api: {doors: [bem]}
     scopes:
       load: Outer shape, operating point, the load case and the annular balance (load.py)
       losses: Tip and hub loss and the high-induction correction (losses.py)
@@ -72,6 +73,7 @@ repos:
     pypi: false
     docs-site: true
     plan-doc: docs/plan.md
+    api: {doors: [plybook]}
     scopes:
       book: Ply definitions, materials, angles and stacking (book.py)
       drops: Ply groups and drop design rules
@@ -147,6 +149,7 @@ repos:
     python: ["3.11", "3.12", "3.13"]
     pypi: false
     docs-site: true
+    api: {doors: [rotor_dynamics]}
     scopes:
       assemble: Rotor assembly, frequencies, participation and modal response (assemble.py)
       stage-log: Stage timing log (stage_log.py)

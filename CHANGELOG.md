@@ -17,6 +17,8 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `repos.yml`: bem, plybook and rotor-dynamics take up the public API check (G-0031), each
+  with its package as its one public door (#PRNUM).
 - The API is stable at every directory level (G-0031): `shared/public_api.py`,
   `reusable-api.yml` and the synced `api.yml` compare the names of a tool's public
   doors, and of every directory's own `__all__`, with their record and with `main`. A
