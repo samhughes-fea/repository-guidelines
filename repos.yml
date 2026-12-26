@@ -58,6 +58,7 @@ repos:
     python: ["3.11", "3.12", "3.13"]
     pypi: false
     docs-site: true
+    api: {doors: [laminate_constitutive_model]}
     scopes:
       laminate: Plies, laminates, ABD and the kinematic theories
       materials: Material cards, library, temperature and hygrothermal properties
@@ -73,6 +74,7 @@ repos:
     pypi: false
     docs-site: true
     plan-doc: docs/plan.md
+    api: {doors: [plybook]}
     scopes:
       book: Ply definitions, materials, angles and stacking (book.py)
       drops: Ply groups and drop design rules
@@ -90,6 +92,22 @@ repos:
     python: ["3.11", "3.12"]
     pypi: false
     docs-site: true
+    api:
+      doors: # the front door, and the modules the API reference documents by path
+        - shell_fem
+        - shell_fem.post_processing.plots
+        - shell_fem.pre_processing.load_library.blade_loads
+        - shell_fem.processing.diagnostics.gci
+        - shell_fem.processing.nonlinear
+        - shell_fem.processing.static.results.ply_failure
+        - shell_fem.processing.static.results.section_loads
+        - shell_fem.simulation_runner.blade.blade_static_simulation
+        - shell_fem.simulation_runner.convergence.mesh_convergence_study
+        - shell_fem.verification.blade_benchmarks
+        - shell_fem.verification.buckling_benchmarks
+        - shell_fem.verification.isogeometric_benchmarks
+        - shell_fem.verification.nonlinear_benchmarks
+        - shell_fem.verification.shell_benchmarks
     scopes:
       pre-processing: Model building, meshing, blade builder (pre_processing/)
       processing: Elements, assembly and solvers (processing/)
