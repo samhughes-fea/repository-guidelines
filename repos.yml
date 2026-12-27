@@ -154,6 +154,7 @@ repos:
     python: ["3.11", "3.12"]
     pypi: false
     docs-site: true
+    api: {doors: [onedfem, onedfem.sections]}
     scopes:
       interfaces: Public interfaces and protocols (interfaces/)
       pre-processing: Job input parsing and model building (pre_processing/)
