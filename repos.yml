@@ -127,6 +127,16 @@ repos:
     python: ["3.11", "3.12"]
     pypi: false
     docs-site: true
+    api:
+      doors: # the front door, the section contract, and the engine subpackages (U6)
+        - anisotropic_section_model
+        - anisotropic_section_model.axes
+        - anisotropic_section_model.external
+        - anisotropic_section_model.gbt_alignment
+        - anisotropic_section_model.ply_failure
+        - anisotropic_section_model.section_analysis
+        - anisotropic_section_model.solid
+        - anisotropic_section_model.thin_walled
     scopes:
       solid: 2D finite-element section analysis (solid/)
       thin-walled: Thin-walled and closed-form section models (thin_walled/)
