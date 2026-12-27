@@ -18,7 +18,7 @@ changelogs: [framework](framework/CHANGELOG.md),
 ### Added
 
 - `repos.yml`: anisotropic-section-model takes up the public API check (G-0031), with eight
-  public doors (#PRNUM).
+  public doors (#87).
 - `shared/public_api.py`: a parameter whose type hint alone changes no longer needs a
   label; the check lists each one for the reviewer (`api-stability`, G-0031) (#85).
 - `repos.yml`: laminate-constitutive-model, plybook and shell-fem take up the public API
