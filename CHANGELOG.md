@@ -17,7 +17,8 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
-- `repos.yml`: 1d-fem takes up the public API check (G-0031), with two public doors (#89).
+- `repos.yml`: 1d-fem takes up the public API check (G-0031), with two public doors, and its
+  drawing modules, which need the plot extra, are left out of the core install check (#89).
 - `repos.yml`: anisotropic-section-model takes up the public API check (G-0031), with eight
   public doors (#87).
 - `shared/public_api.py`: a parameter whose type hint alone changes no longer needs a
