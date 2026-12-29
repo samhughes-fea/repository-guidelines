@@ -35,6 +35,31 @@ repository.
 - If private data is committed by mistake: stop, tell the maintainer, and do not
   push further commits on top. Removing it from history is the maintainer's call.
 
+### Numbers for published blades
+
+Where a file of a public repository names a published reference design and gives
+numbers, it says in the same place where they come from, in a comment or in the text:
+
+```text
+blade-numbers: published, <the source, with its table or figure>
+blade-numbers: public-inputs, <the public or synthetic inputs they were computed from>
+```
+
+A published reference value in a test is therefore allowed, with its source beside
+it. A result computed from a private database's files has no such line, because it is
+not published at all. A file that cannot hold a comment (JSON, CSV, a figure) is
+listed in `.github/blade-numbers.txt`, one `path | origin | source` a line.
+
+`rules / blade-results` reports the places without the line, by file and line, never
+by number ([ci](ci.md#rule-checks)). Why ask for the origin: no script can tell a
+computed number from a published one, and a list of the private numbers to look for,
+even hashed, would give them away
+([G-0034](../decisions/G-0034-shared-rule-checks.md)). It is a prompt to the author
+and the reviewer, not a proof: it believes what the line says, knows only the designs
+named in `shared/blade_results.py`, and sees a figure only when its path names the
+design. Run it before pushing, because a pushed number is already public:
+`python ../repository-guidelines/shared/blade_results.py .`
+
 ### The private-words check
 
 Every public repository runs `private-words.yml` (synced; the steps are

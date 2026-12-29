@@ -17,7 +17,7 @@ in [`repos.yml`](repos.yml).
 | [`decisions/`](decisions/README.md) | Cross-repository decision records (G-0001, ...) | No; the standards carry the rules |
 | `.github/workflows/reusable-*.yml` | The shared workflows: PR title, label sync, CodeQL, release | No; each repository calls them |
 | `shared/` | Files the shared workflows read at run time (shared labels and the script that adds a repository's own) | No |
-| [`sync/`](sync/README.md) | Thin workflow callers, issue forms, PR template, Dependabot, community files, the `AGENTS.md` and `SECURITY.md` blocks | Yes, file by file |
+| [`sync/`](sync/README.md) | Thin workflow callers, issue forms, PR template, Dependabot, community files, the `AGENTS.md` and `SECURITY.md` blocks, and the import line in `CLAUDE.md` (written by `scripts/render.py`) | Yes, file by file |
 | `repos.yml` | Each repository's profile and its own values, its scopes and labels included | Rendered into the synced files |
 
 A tool repository carries only what GitHub must find in it; see

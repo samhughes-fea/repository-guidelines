@@ -16,7 +16,8 @@ Writes, relative to the target:
   must find in the repository itself: thin workflows that call the shared ones
   in .github/workflows/reusable-*.yml, issue forms and community files;
 - the block of each file under sync/blocks/ between the guidelines markers of
-  the target file (the file is created with only the block if it is missing).
+  the target file (the file is created with only the block if it is missing);
+- the line `@AGENTS.md` in CLAUDE.md, whose other text is the repository's own.
 
 It deletes the paths in RETIRED: files earlier versions of the standard had
 the repositories carry and whose content now lives in the guidelines
@@ -203,6 +204,50 @@ def merge_block(existing: str | None, block: str, version: str) -> str:
     return wrapped + "\n" + existing
 
 
+# What Claude Code does not read an import from: fenced code, code spans, comments.
+NOT_IMPORTS_RE = re.compile(r"^ *(`{3,}|~{3,}).*?^ *\1[^\n]*$|<!--.*?-->|`[^`\n]*`", re.DOTALL | re.MULTILINE)
+IMPORT_RE = re.compile(r"(?<!\S)@(?:\./)?AGENTS\.md(?![\w/-]|\.\w)")
+
+
+def with_import(existing: str | None) -> str:
+    """CLAUDE.md with a line that imports AGENTS.md, its other text unchanged.
+    Claude Code reads CLAUDE.md instead of AGENTS.md when both are there, and a
+    link in it loads nothing."""
+    if existing is None:
+        return "# CLAUDE.md\n\n@AGENTS.md\n"
+    if IMPORT_RE.search(NOT_IMPORTS_RE.sub("", existing)):
+        return existing
+    first, _, rest = existing.partition("\n")
+    if first.startswith("# "):
+        return f"{first}\n\n@AGENTS.md\n" + (f"\n{rest.lstrip(chr(10))}" if rest.strip() else "")
+    return f"@AGENTS.md\n\n{existing}" if existing.strip() else "# CLAUDE.md\n\n@AGENTS.md\n"
+
+
+def check_modes(private: bool) -> dict[str, str]:
+    """How rules.yml reports each rule, from `checks` in repos.yml."""
+    modes = load_repos()["checks"]
+    if bad := {k: v for k, v in modes.items() if v not in ("warn", "block")}:
+        raise SystemExit(f"repos.yml: a check is `warn` or `block`: {bad}")
+    if private:
+        modes = {**modes, "blade-results": "off"}  # it guards public files
+    return {f"check_{name.replace('-', '_')}": mode for name, mode in modes.items()}
+
+
+def downstream(repo: str) -> list[str]:
+    """The repository and package names no tool may name: every repository in a
+    higher layer and every orchestrator. Nothing is downstream of a repository
+    that is not listed."""
+    data = load_repos()
+    if repo not in data["repos"]:
+        return []
+    layer = data["repos"][repo]["layer"]
+    names = set(data.get("orchestrators", []))
+    for name, cfg in data["repos"].items():
+        if cfg["layer"] > layer:
+            names |= {name, cfg.get("package") or name}
+    return sorted(names)
+
+
 @dataclass
 class Plan:
     files: dict[Path, str]  # path relative to target -> full content
@@ -273,6 +318,9 @@ def plan(repo: str, target: Path, owner: str | None = None, cfg: dict | None = N
         "api_doors": json.dumps(doors_of(cfg)) if cfg.get("package") else "[]",
         "api_siblings": json.dumps(siblings_of(cfg, load_repos()["repos"])),
         "examples_shards": str(tests.get("examples-shards", 1)),
+        # The shared rule checks' inputs (reusable-rules.yml).
+        **check_modes(bool(cfg.get("private"))),
+        "downstream": json.dumps(downstream(repo)),
     }
     files: dict[Path, str] = {}
     # Rendered from the standard first, so their links' @@guide_url@@ is filled
@@ -300,6 +348,9 @@ def plan(repo: str, target: Path, owner: str | None = None, cfg: dict | None = N
         existing = dest.read_text() if dest.is_file() else None
         text = PLACEHOLDER_RE.sub(lambda m: blocks.get(m.group(1), m.group(0)), src.read_text())
         files[rel] = merge_block(existing, substitute(text, values), version)
+
+    claude = target / "CLAUDE.md"
+    files[Path("CLAUDE.md")] = with_import(claude.read_text() if claude.is_file() else None)
 
     gone = RETIRED + (PUBLIC_ONLY if cfg.get("private") else ())
     retire = [rel for rel in gone if (target / rel).exists()]

@@ -1,0 +1,104 @@
+name: reusable-rules
+
+# Called by each tool repository's rules.yml: the rules of the standard that a
+# script can check and no other workflow does (G-0034). Each input is `warn` (a
+# problem is a warning and the job passes), `block` (it fails) or `off`. The sync
+# renders them from `checks` in repos.yml, so one line there turns a warning into
+# a failure everywhere. The scripts are in shared/ here and report by file and
+# line, without quoting the line.
+on:
+  workflow_call:
+    inputs:
+      guidelines-ref:
+        description: "Ref of the guidelines repository to read the scripts from"
+        required: false
+        type: string
+        default: main
+      blade-results:
+        description: "Numbers for a published blade say where they come from (standards/data-and-security.md#numbers-for-published-blades)"
+        required: false
+        type: string
+        default: warn
+      bug-log-fields:
+        description: "New bug log entries carry the required fields (standards/documentation.md#bug-and-feature-logs); pull requests only"
+        required: false
+        type: string
+        default: warn
+      downstream-names:
+        description: "src/ and tests/ name nothing downstream (standards/architecture.md#across-the-suite)"
+        required: false
+        type: string
+        default: warn
+      downstream:
+        description: "JSON list of the repository and package names downstream of the caller"
+        required: false
+        type: string
+        default: "[]"
+
+permissions:
+  contents: read
+
+jobs:
+  blade-results:
+    if: ${{ inputs.blade-results != 'off' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # a pull request's merge commit and its first parent, the base
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: samhughes-fea/repository-guidelines
+          ref: ${{ inputs.guidelines-ref }}
+          path: .guidelines
+          sparse-checkout: shared
+          persist-credentials: false
+      - name: Check
+        env:
+          MODE: ${{ inputs.blade-results }}
+        run: python3 .guidelines/shared/blade_results.py . --mode "$MODE"
+
+  bug-log-fields:
+    if: ${{ inputs.bug-log-fields != 'off' && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # a pull request's merge commit and its first parent, the base
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: samhughes-fea/repository-guidelines
+          ref: ${{ inputs.guidelines-ref }}
+          path: .guidelines
+          sparse-checkout: shared
+          persist-credentials: false
+      - name: Check
+        env:
+          MODE: ${{ inputs.bug-log-fields }}
+        run: python3 .guidelines/shared/bug_log_fields.py . --base "HEAD^1" --mode "$MODE"
+
+  downstream-names:
+    if: ${{ inputs.downstream-names != 'off' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # a pull request's merge commit and its first parent, the base
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: samhughes-fea/repository-guidelines
+          ref: ${{ inputs.guidelines-ref }}
+          path: .guidelines
+          sparse-checkout: shared
+          persist-credentials: false
+      - name: Check
+        env:
+          MODE: ${{ inputs.downstream-names }}
+          NAMES: ${{ inputs.downstream }}
+        run: python3 .guidelines/shared/downstream_names.py . --names "$NAMES" --mode "$MODE"

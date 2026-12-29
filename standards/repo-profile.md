@@ -46,10 +46,12 @@ implicit-geometry-kernel:
 | `.github/workflows/pr-title.yml`, `label-sync.yml` | GitHub runs only workflows in the repository; each is a few lines calling the shared `reusable-*.yml` | the sync |
 | `.github/workflows/release.yml`, `codeql.yml`, `tests.yml` (python-package) | as above, with the repository's values as inputs | the sync |
 | `.github/workflows/api.yml` (python-package with an `api` value) | as above | the sync |
+| `.github/workflows/rules.yml` (python-package) | as above; how each check reports is `checks` in `repos.yml`, one value for all repositories | the sync |
 | `.github/ISSUE_TEMPLATE/`, the pull request template | GitHub reads them only from the repository (or a public `.github` repository) | the sync |
 | `.github/dependabot.yml` | GitHub reads it only from the repository | the sync |
 | `CODE_OF_CONDUCT.md`, `SECURITY.md` | community files GitHub shows from the repository | the sync (`SECURITY.md`: its shared block) |
 | `AGENTS.md` | the entry point for agents ([agents](agents.md)); a short shared block linking these standards, then the repository's own rules | the sync (shared block only) |
+| `CLAUDE.md` | loads `AGENTS.md` into a Claude Code session ([agents](agents.md#files)) | the sync (the import line only) |
 | `SCOPE.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/decisions/`, workflows for checks only it needs | the repository's own | the repository |
 
 A repository does not carry copies of these standards, a `.github/repo.yml` or
@@ -62,7 +64,7 @@ Each [repository type](repo-types.md) maps to one profile.
 
 | Profile | Types | Gets |
 |---|---|---|
-| `python-package` | tool, orchestrator | the common files, plus `release.yml`, `codeql.yml`, `tests.yml`, `api.yml` (with an `api` value) and Dependabot for Actions and `requirements/` |
+| `python-package` | tool, orchestrator | the common files, plus `release.yml`, `codeql.yml`, `tests.yml`, `rules.yml`, `api.yml` (with an `api` value) and Dependabot for Actions and `requirements/` |
 | `data-repo` | database | the common files, plus Dependabot for Actions |
 
 The guideline repository has no profile: it is the source of the sync.
@@ -117,5 +119,7 @@ it when the standard releases a version, as the sync does for the listed ones.
   (code scanning of a private repository needs GitHub Advanced Security) and
   `private-words.yml` (its text is not public); the render deletes them if they
   are there.
+- Its `rules.yml` leaves out the check on published blades, which guards public
+  files.
 - `layer` is not needed: nothing imports a private orchestrator, and the order
   of the tools it pins is theirs.

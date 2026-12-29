@@ -13,6 +13,7 @@ result before pushing.
 | `codeql.yml` | push, PR, weekly | code scanning | python-package | synced |
 | `tests.yml` | push to `main`, every PR, nightly | lint, type check, tests on the Python matrix (fast lane on PRs, below), build and core install, examples | python-package | synced |
 | `api.yml` | push to `main`, every PR | every directory's names against their record and against `main`, and the imports past a door ([api-stability](api-stability.md#checks)) | python-package with an `api` value | synced |
+| `rules.yml` | push to `main`, every PR | the [rule checks](#rule-checks) below | python-package | synced |
 | `docs.yml` | push to `main`, PRs | `sphinx-build -W`, link check, deploy to Pages from `main` | python-package with a docs site | local |
 | `tool-drift.yml` | weekly | lint and type check with the newest ruff and mypy, not blocking | python-package | local |
 | data checks | push, PR | catalogue schema and file checks | data-repo | local |
@@ -85,6 +86,23 @@ package declares. Every repository of the suite sets it to Python 3.11
 
 Why: in late 2026 a pull request waited 10 to 35 minutes, almost all of it in a
 few dozen long numerical tests; installs took under a minute.
+
+## Rule checks
+
+`rules.yml` checks rules of this standard that need no installed package
+([G-0034](../decisions/G-0034-shared-rule-checks.md)).
+
+| Check | Reports |
+|---|---|
+| `rules / blade-results` | numbers for a published blade that do not say where they come from ([data-and-security](data-and-security.md#numbers-for-published-blades)) |
+| `rules / bug-log-fields` | on a pull request, a new bug log entry that leaves out a required field ([documentation](documentation.md#bug-and-feature-logs)) |
+| `rules / downstream-names` | a name of a downstream project in `src/` or `tests/` ([architecture](architecture.md#across-the-suite)) |
+
+`checks` in `repos.yml` sets each to `warn` or `block`, for every repository at once.
+A new check starts at `warn`: it lists what it finds and passes. When every
+repository passes, one pull request sets it to `block`, the sync carries that out,
+and the maintainer adds it to the rulesets. Why: a check that fails from its first day
+would stop unrelated work in every repository that has old problems.
 
 ## Required checks
 

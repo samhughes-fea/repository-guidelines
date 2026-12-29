@@ -17,6 +17,15 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- The sync writes the line `@AGENTS.md` into each `CLAUDE.md`, so that a Claude Code
+  session loads the shared rules; the rest of the file is kept (`agents`,
+  `repo-profile`) (#93).
+- `reusable-rules.yml` and the synced `rules.yml` (G-0034): three checks, each a warning
+  until `checks` in `repos.yml` sets it to `block`. `blade-results` finds numbers for a
+  published blade that do not say where they come from, in a `blade-numbers:` line;
+  `bug-log-fields` finds new bug log entries that leave out a required field;
+  `downstream-names` finds a name of a downstream project in `src/` or `tests/`
+  (`ci`, `data-and-security`, `documentation`, `architecture`, `repo-profile`) (#93).
 - `repos.yml`: 1d-fem takes up the public API check (G-0031), with two public doors, and its
   drawing modules, which need the plot extra, are left out of the core install check (#89).
 - `repos.yml`: anisotropic-section-model takes up the public API check (G-0031), with eight
