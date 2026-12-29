@@ -40,7 +40,7 @@ in two of these places; the label sync fails if it does.
 | `internal-breaking` | Removes or changes a name that only an inner directory offers ([api-stability](api-stability.md#changing-an-inner-name)) |
 | `full-ci` | Run every test on every Python version on this pull request ([fast lane](ci.md#pull-request-fast-lane)) |
 | `release` | The release pull request, or the release plan issue |
-| `needs-decision` | Waiting on the maintainer; only the maintainer removes it |
+| `needs-decision` | Waiting on the maintainer; removed once their answer is recorded ([planning](planning.md#decisions)) |
 | `consumer-gap` | Something a consumer computes, converts or refuses on top of this package; the "gap in a lower package" form sets it, and the fix closes the gap here ([repo-types](repo-types.md#bugs-flow-back-to-the-tool)) |
 | `good first issue` | Small and self-contained, for a new contributor |
 
@@ -51,7 +51,7 @@ in two of these places; the label sync fails if it does.
   uses. A missing area is a new scope in `repos.yml`; a missing kind is a change
   to this page.
 - Agents apply labels when they open an issue or pull request, in the same step,
-  and never remove `needs-decision`.
+  and remove `needs-decision` only after recording the maintainer's answer.
 
 ## Using them
 

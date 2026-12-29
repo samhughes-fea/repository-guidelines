@@ -47,3 +47,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0035](G-0035-merge-when-checks-pass.md) | A pull request is merged when its checks pass; releases, breaking changes and moved results wait for the maintainer | 2026-12-29 |
 | [G-0036](G-0036-what-never-goes-public.md) | One list of what never goes in a public repository; unpublished paper work, its code included, waits for submission | 2026-12-29 |
 | [G-0037](G-0037-split-the-full-test-run.md) | The shared test workflow can split a full run over parallel jobs (amends G-0014, G-0029) | 2026-12-29 |
+| [G-0038](G-0038-numbered-decisions.md) | Every decision has a number, and a yes that names it counts in any project | 2026-12-29 |

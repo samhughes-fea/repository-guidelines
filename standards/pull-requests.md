@@ -53,7 +53,9 @@ snapshot command).
   change that moves a default or a stored result beyond [round-off](testing.md#round-off),
   and a change to this standard. Why: these reach every consumer, and a check cannot
   tell whether they are wanted.
-- `needs-decision` blocks merging until the maintainer removes it.
+  Ask for it by number ([planning](planning.md#decisions)).
+- `needs-decision` blocks merging until the maintainer's answer is recorded and the
+  label removed.
 - **Squash-merge only**, with the PR title as the commit subject and the PR body as
   the commit body.
 - Required checks must be green on a branch that is up to date with `main`. When

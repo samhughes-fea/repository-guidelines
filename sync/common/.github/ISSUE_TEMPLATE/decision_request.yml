@@ -17,11 +17,22 @@ body:
     validations:
       required: true
   - type: textarea
+    id: effect
+    attributes:
+      label: What would change
+      description: >-
+        The effect on results and on other repositories, and the pull request and commit
+        if there is one. Say that private figures exist, never what they are.
+    validations:
+      required: true
+  - type: textarea
     id: recommendation
     attributes:
       label: Recommendation and why
   - type: markdown
     attributes:
       value: |
-        Once decided, the maintainer removes `needs-decision`, and a lasting
-        choice gets a record in docs/decisions/ that links this issue.
+        This issue's number names the decision: give it whenever you ask, and do not
+        edit the request once asked. When the maintainer has answered, record the
+        answer here, then remove `needs-decision`. A lasting choice also gets a record
+        in docs/decisions/ that links this issue.

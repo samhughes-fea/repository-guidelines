@@ -59,6 +59,12 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `planning` (G-0038): every decision for the maintainer has a number, its pull request or
+  issue, and a yes that names the number counts in whichever project it was given. The
+  request is not edited once asked and names its commit. The project that owns the work
+  records the outcome, then removes `needs-decision`, which only the maintainer did
+  before. Shared agent rule 8 and the decision request form say so (`agents`, `labels`,
+  `pull-requests`) (#102).
 - `reusable-tests.yml` measures coverage with the `sysmon` core on Python 3.12 and later,
   which added 4 % to four long tests where the older one added 30 %, with the same total
   (#100).
