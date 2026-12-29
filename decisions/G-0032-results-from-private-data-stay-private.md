@@ -8,6 +8,11 @@ in a private repository kept for results. It replaces the last sentence of
 our own models for any design. Results from public or synthetic inputs alone, and
 numbers quoted from a design's published sources, stay allowed.
 
+A private design never enters a tool's tests or examples, not even a skipped one. They
+may read a published design from a local database checkout. This narrows
+[G-0017](G-0017-boundaries-between-repository-types.md), which let them read a checkout
+without saying which designs.
+
 **Why.** The maintainer ruled it (2026-12-29). G-0006 and the data and security
 page allowed summary results, while
 [G-0026](G-0026-public-reference-designs-can-be-local.md) kept every number

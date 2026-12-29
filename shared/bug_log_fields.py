@@ -6,7 +6,7 @@ An entry is new when its ID is on no bug log page of the base commit. Its status
 says which fields it needs (standards/documentation.md#bug-and-feature-logs):
 any entry says what was found; a Fixed one also says how it was fixed and
 verified; and one whose effect on results is not `none` also says why the tests
-missed it and which check now catches it. When an entry is due is not checked
+missed it, whether similar code has the fault and which check now catches it. When an entry is due is not checked
 here, nor is its release, which is not known before the release is made.
 
 A field is a bold label at the start of a line (`**Symptom.**`, `**Symptom:**`)
@@ -28,7 +28,7 @@ from rule_report import MODES, Problem, report  # noqa: E402
 # Kept equal to the table in standards/documentation.md by the tests.
 FOUND = ("Symptom", "Evidence", "Affected versions", "Effect on results")
 FIXED = ("Root cause", "Fix", "Verification")
-WRONG_RESULT = ("Why the tests missed it", "Check that now catches it")
+WRONG_RESULT = ("Why the tests missed it", "Similar code", "Check that now catches it")
 
 PAGES = r"^docs/(.*/)?[^/]*bug_log[^/]*(/[^/]+)?\.md$"  # as in reusable-pr-title.yml
 ID = r"[A-Z]{1,5}-\d{3,}"

@@ -41,6 +41,7 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0029](G-0029-gate-python-and-own-tests-workflow.md) | A repository may gate on fewer Python versions, or keep its own tests workflow (amends G-0014) | 2026-12-24 |
 | [G-0030](G-0030-one-maths-thread-per-test-worker.md) | Test workers get one maths thread each, and every repository gates on Python 3.11 (amends G-0014, G-0029) | 2026-12-25 |
 | [G-0031](G-0031-public-api-and-doors.md) | The API is stable at every directory level, checked by one script (extends G-0009) | 2026-12-26 |
-| [G-0032](G-0032-results-from-private-data-stay-private.md) | Results computed from private data, summaries included, stay private (amends G-0006) | 2026-12-29 |
+| [G-0032](G-0032-results-from-private-data-stay-private.md) | Results computed from private data, summaries included, stay private; no private design in a tool's tests (amends G-0006, G-0017) | 2026-12-29 |
 | [G-0033](G-0033-five-kinds-of-evidence.md) | Five kinds of evidence; only a comparison with measurements is validation (amends G-0007) | 2026-12-29 |
 | [G-0034](G-0034-shared-rule-checks.md) | Three rules are checked in every repository, as a warning first; numbers for a published blade say where they come from | 2026-12-29 |
+| [G-0035](G-0035-merge-when-checks-pass.md) | A pull request is merged when its checks pass; releases, breaking changes and moved results wait for the maintainer | 2026-12-29 |

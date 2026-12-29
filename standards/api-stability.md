@@ -67,7 +67,7 @@ Making a stable name provisional is itself a break.
 
 Correcting the type hint of a parameter so that it accepts more breaks no caller: it
 needs no label or deprecation, for public and inner names alike. The check passes and
-lists each change; the reviewer sees that the new hint still accepts everything the old
+lists each change; whoever merges sees that the new hint still accepts everything the old
 one did. If it does not, the pull request needs the label of a changed name.
 
 The check still fails when the new hint only leaves out some of the old one's types

@@ -12,14 +12,14 @@ same place that they are `published`, with the source, or computed from
 only.
 
 **Why.** The maintainer asked for it (2026-12-29): the rules were written, but nothing
-showed where a repository did not follow them. Three other ways to find a private
-result were considered and dropped. A list of the private numbers would publish them. Hashes of
-them would too, because a number of a few digits is found by trying them all. A
-secret holding them would need the private results copied into every public
-repository's settings, would miss a rounded number, and gives nothing to a pull
-request from a fork. Asking for the origin needs no private data, lets published
-reference values stay in tests, and puts the claim where a reviewer reads it. Its
-limit is that it believes the claim.
+showed where a repository did not follow them. Three other ways to find a private result
+were considered and dropped. A list of the private numbers would publish them. Hashes of
+them would too, because a number of a few digits is found by trying them all. A secret
+holding them would need the private results copied into every public repository's
+settings, would miss a rounded number, and gives nothing to a pull request from a fork.
+Asking for the origin needs no private data, lets published reference values stay in
+tests, and puts the claim beside the number, where anyone can check it. Its limit is
+that it believes the claim.
 
 **Follows.** [ci](../standards/ci.md#rule-checks) owns how the checks report. The
 rules stay where they were:

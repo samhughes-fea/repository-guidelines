@@ -20,13 +20,17 @@ repository.
   one rule with no exceptions needs no judgement case by case
   ([G-0032](../decisions/G-0032-results-from-private-data-stay-private.md)).
 - **Allowed:** results computed only from public or synthetic inputs, and the
-  numbers a published design's own sources state, quoted with their source.
+  numbers a published design's own sources state, quoted with their source. Public
+  tests may hold those published values and the tolerances set on them.
+- **A private design never enters a tool's tests or examples**, not even one that is
+  skipped. They may read a *published* design's files from a local checkout of a
+  private database, and skip without it.
 - **Private data** lives in a private database repository
   ([repo-types](repo-types.md#database)), which sets its own data classes and
   rules for consumers. A consumer reads it from a checkout outside version
   control: `PRIVATE_DATA_DIR`, or a `private_data/` folder listed in
-  `.gitignore`. `src/` never depends on it; tests and examples skip when it is
-  absent ([testing](testing.md#private-data)).
+  `.gitignore`. `src/` never depends on it
+  ([testing](testing.md#private-data)).
 - **Names are generic.** A public variable, marker, folder or fixture is named
   for what it is (private data), never after the private data set or its
   repository, because the name alone tells a reader what exists.
@@ -45,8 +49,7 @@ blade-numbers: published, <the source, with its table or figure>
 blade-numbers: public-inputs, <the public or synthetic inputs they were computed from>
 ```
 
-A published reference value in a test is therefore allowed, with its source beside
-it. A result computed from a private database's files has no such line, because it is
+A result computed from a private database's files has no such line, because it is
 not published at all. A file that cannot hold a comment (JSON, CSV, a figure) is
 listed in `.github/blade-numbers.txt`, one `path | origin | source` a line.
 
@@ -54,8 +57,8 @@ listed in `.github/blade-numbers.txt`, one `path | origin | source` a line.
 by number ([ci](ci.md#rule-checks)). Why ask for the origin: no script can tell a
 computed number from a published one, and a list of the private numbers to look for,
 even hashed, would give them away
-([G-0034](../decisions/G-0034-shared-rule-checks.md)). It is a prompt to the author
-and the reviewer, not a proof: it believes what the line says, knows only the designs
+([G-0034](../decisions/G-0034-shared-rule-checks.md)). It is a prompt to look,
+not a proof: it believes what the line says, knows only the designs
 named in `shared/blade_results.py`, and sees a figure only when its path names the
 design. Run it before pushing, because a pushed number is already public:
 `python ../repository-guidelines/shared/blade_results.py .`

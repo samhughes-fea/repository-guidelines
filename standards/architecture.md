@@ -32,14 +32,14 @@ the guideline repository depend on each other is in
 A test checks that every sibling a repository installs in CI sits in a lower
 layer.
 
-- A repository never imports one above it.
-- A lower repository stays generic: it never names or special-cases a consumer.
+- **A tool stays generic:** its `src/` and `tests/` never name or special-case a
+  downstream project, meaning a tool in a higher layer or an orchestrator. Tools in a
+  lower layer or the same one don't count.
   Something a consumer has to compute on top of a lower repository is a gap in
   the lower repository, logged there as an issue.
 - `rules / downstream-names` reports such a name in `src/` or `tests/`
-  ([ci](ci.md#rule-checks)). It counts every repository in a higher layer and every
-  public orchestrator (`orchestrators` in `repos.yml`), not one in a lower or the
-  same layer, and leaves out `tests/test_import_boundary.py`, which lists the
+  ([ci](ci.md#rule-checks)). It takes the layers and the public orchestrators from
+  `repos.yml`, and leaves out `tests/test_import_boundary.py`, which lists the
   packages it forbids.
 - Plug-in seams: an upper repository defines a protocol and a lower one provides
   the default implementation, rather than hard-wiring.

@@ -27,7 +27,8 @@ repository**; the rules for tool repositories are in [standards/](standards/READ
    `decisions/`. To change one, add a new record that supersedes it; never edit
    an accepted one except to add the "Superseded by" line.
 6. **The maintainer decides.** Agents propose changes to the standard in pull
-   requests; a new rule is not in force until it is merged.
+   requests; a new rule is not in force until it is merged,
+   and one is merged only on the maintainer's yes.
 
 ## Working conventions
 

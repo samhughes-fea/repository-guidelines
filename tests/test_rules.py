@@ -102,7 +102,7 @@ def test_this_repository_says_where_blade_numbers_come_from() -> None:
 
 FOUND = "**Symptom.** S\n\n**Evidence:** E\n\n**Affected versions.** v0.1.0\n\n**Effect on results.** {effect}\n\nIssue #7.\n\n"
 FIXED = "**Root cause.** C\n\n#### Fix\n\nF\n\n**Verification.** `test_x`\n\nPR #8.\n\n"
-WRONG = "**Why the tests missed it.** W\n\n**Check that now catches it.** `test_x`\n\n"
+WRONG = "**Why the tests missed it.** W\n\n**Similar code.** None\n\n**Check that now catches it.** `test_x`\n\n"
 
 
 def entry(status: str, body: str) -> str:
@@ -117,7 +117,7 @@ def entry(status: str, body: str) -> str:
         (entry("Open", FOUND.format(effect="").replace("Issue #7.", "")), "Effect on results, the issue"),
         (entry("Fixed", FOUND.format(effect="none, a crash") + FIXED), None),
         (entry("Fixed", FOUND.format(effect="none")), "Root cause, Fix, Verification, the pull request"),
-        (entry("Fixed", FOUND.format(effect="2% low") + FIXED), "Why the tests missed it, Check that now catches it"),
+        (entry("Fixed", FOUND.format(effect="2% low") + FIXED), "Why the tests missed it, Similar code, Check that now catches it"),
         (entry("Fixed", FOUND.format(effect="2% low") + FIXED + WRONG), None),
         # A status line in the entry wins over the index.
         (entry("Fixed", "**Status:** Open\n\n" + FOUND.format(effect="none")), None),

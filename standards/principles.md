@@ -11,13 +11,13 @@ The tools are run like a professional software team's: every change is
   See [workflow](workflow.md).
 - Decisions are written down where they were made, as decision records, so they
   are not reopened by accident.
-- Defects are logged when found, with the fix and the test that proves it
+- Every defect has an issue and a log entry, with the fix and the test that proves it
   ([documentation](documentation.md#bug-and-feature-logs)).
 
 ## Maintainable
 
-- One concern per pull request. Refactors leave results unchanged and prove it
-  (golden numbers, snapshots).
+- One concern per pull request. Refactors leave results unchanged to
+  [round-off](testing.md#round-off) and prove it (golden numbers, snapshots).
 - Public names change only after a release of deprecation warnings
   ([api-stability](api-stability.md)).
 - Imports point down only, inside a repository and across the suite

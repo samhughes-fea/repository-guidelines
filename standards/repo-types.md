@@ -47,8 +47,8 @@ assume it. A tool in another language needs its own profile, added here first.
   ([architecture](architecture.md#across-the-suite)).
 - **Depends on:** tools below it, by release tag; the guideline repository's
   shared workflows and standard. Never on an orchestrator. `src/` never depends
-  on a database; tests and examples may read a database checkout and skip when
-  it is absent ([data-and-security](data-and-security.md#private-data)).
+  on a database; tests and examples may read a published design from a
+  database checkout ([data-and-security](data-and-security.md#private-data)).
 
 ## database
 

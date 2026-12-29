@@ -30,8 +30,7 @@ Prefer the strongest reference available, and say which
 - **Examples** may show the comparison as a figure; the figure is committed
   ([G-0008](../../decisions/G-0008-example-figures-committed.md)).
 
-Inputs are public or synthetic. A private design never enters a tool's local
-V&V, not even in a skipped test
+Inputs are public or synthetic, and no private design is among them
 ([data-and-security](../data-and-security.md#private-data)). A public reference
 design (one whose definition is published under a licence that allows reuse)
 counts as public input, and its published numbers are a published benchmark
@@ -40,11 +39,8 @@ only home of reference design data: the tool never copies them into its own
 tree and never fetches them from elsewhere. The case reads them from a database
 checkout found by the lookup the database's own rules define (its environment
 variable first, then its folder in the consumer's root), is skipped when there
-is none,
-and compares with the published numbers at run time. Numbers computed from the
-database's files (results, golden values, report tables, figures) are never
-committed: they stay with the checkout's user, like any result from database
-data.
+is none, and compares with the published numbers at run time. What it computes is not
+committed ([data-and-security](../data-and-security.md#private-data)).
 
 ## Code-to-code cases
 
