@@ -17,6 +17,12 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Added
 
+- `reusable-tests.yml` (G-0037): with `tests.test-shards` in `repos.yml`, a full run splits
+  each Python version's tests over that many parallel jobs, by whole test files
+  (`shared/pytest_shard.py`), and a `coverage` job adds their coverage together. The fast
+  lane is not split and `tests / result` stays the one required check. Default 1, so other
+  repositories run as before; anisotropic-section-model takes 3, its full run on Python 3.12
+  having reached the 90-minute limit (`ci`, `repo-profile`) (#97).
 - The sync writes the line `@AGENTS.md` into each `CLAUDE.md`, so that a Claude Code
   session loads the shared rules; the rest of the file is kept (`agents`,
   `repo-profile`) (#93).

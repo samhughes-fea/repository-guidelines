@@ -318,6 +318,7 @@ def plan(repo: str, target: Path, owner: str | None = None, cfg: dict | None = N
         "api_doors": json.dumps(doors_of(cfg)) if cfg.get("package") else "[]",
         "api_siblings": json.dumps(siblings_of(cfg, load_repos()["repos"])),
         "examples_shards": str(tests.get("examples-shards", 1)),
+        "test_shards": str(tests.get("test-shards", 1)),
         # The shared rule checks' inputs (reusable-rules.yml).
         **check_modes(bool(cfg.get("private"))),
         "downstream": json.dumps(downstream(repo)),

@@ -40,3 +40,5 @@ jobs:
       dist: "@@dist@@"
       coverage-floor: @@coverage_floor@@
       examples-shards: @@examples_shards@@
+      test-shards: @@test_shards@@
+      guidelines-ref: "@@workflows_sha@@"

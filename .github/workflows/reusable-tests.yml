@@ -5,7 +5,10 @@ name: reusable-tests
 # (Python versions, system packages, dependencies not on PyPI), passed as inputs
 # from repos.yml. The commands follow the repository conventions:
 #   lint         pip install -r requirements/lint.txt; ruff check .; mypy
-#   pytest       the suite, in the fast lane on pull requests (below)
+#   pytest       the suite, in the fast lane on pull requests (below); with
+#                test-shards > 1 a full run splits each Python version's tests over
+#                that many parallel jobs (shared/pytest_shard.py), and a coverage job
+#                puts their coverage together
 #   core-install build, twine check, import every module from the wheel alone
 #   examples     python examples/run_all.py (skipped when it does not exist);
 #                EXAMPLES_LANE says fast or full, so it may leave out slow examples;
@@ -63,6 +66,14 @@ on:
         description: Parallel jobs the examples run in (1 for one job). Above 1, examples/run_all.py must run only its share, read from EXAMPLES_SHARD (1-based) and EXAMPLES_SHARDS.
         type: number
         default: 1
+      test-shards:
+        description: Parallel jobs a full run splits each Python version's tests over (1 for one job). The fast lane always runs in one.
+        type: number
+        default: 1
+      guidelines-ref:
+        description: Ref of the guidelines repository to read shared/pytest_shard.py from; used only when test-shards is above 1.
+        type: string
+        default: main
 
 permissions:
   contents: read
@@ -77,6 +88,8 @@ jobs:
       coverage: ${{ steps.lane.outputs.coverage }}
       marker: ${{ steps.lane.outputs.marker }}
       shards: ${{ steps.lane.outputs.shards }}
+      test-shards: ${{ steps.lane.outputs.test-shards }}
+      test-shard-count: ${{ steps.lane.outputs.test-shard-count }}
     steps:
       - id: lane
         env:
@@ -85,10 +98,15 @@ jobs:
           EVENT: ${{ github.event_name }}
           FAST: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-ci') }}
           SHARDS: ${{ inputs.examples-shards }}
+          TEST_SHARDS: ${{ inputs.test-shards }}
         run: |
           echo "newest=$(jq -r '.[-1]' <<< "$PYTHONS")" >> "$GITHUB_OUTPUT"
           if ! [[ "$SHARDS" =~ ^[1-9][0-9]*$ ]]; then echo "::error::examples-shards must be a whole number of 1 or more, not $SHARDS"; exit 1; fi
           echo "shards=$(jq -cn --argjson n "$SHARDS" '[range(1; $n + 1)]')" >> "$GITHUB_OUTPUT"
+          if ! [[ "$TEST_SHARDS" =~ ^[1-9][0-9]*$ ]]; then echo "::error::test-shards must be a whole number of 1 or more, not $TEST_SHARDS"; exit 1; fi
+          if [ "$FAST" = "true" ]; then TEST_SHARDS=1; fi
+          echo "test-shard-count=$TEST_SHARDS" >> "$GITHUB_OUTPUT"
+          echo "test-shards=$(jq -cn --argjson n "$TEST_SHARDS" '[range(1; $n + 1)]')" >> "$GITHUB_OUTPUT"
           if ! jq -en --argjson g "$GATE" --argjson p "$PYTHONS" '$g - $p == []' > /dev/null; then echo "::error::gate-python $GATE names a version that is not in python $PYTHONS"; exit 1; fi
           if [ "$FAST" = "true" ]; then
             run=$(jq -cn --argjson g "$GATE" --argjson p "$PYTHONS" 'if $g != [] then $g else [$p[0], $p[-1]] | unique end')
@@ -121,15 +139,17 @@ jobs:
         run: mypy
 
   pytest:
+    name: pytest (${{ matrix.python-version }}${{ needs.plan.outputs.test-shard-count != '1' && format(', {0}/{1}', matrix.shard, needs.plan.outputs.test-shard-count) || '' }})
     needs: plan
     runs-on: ubuntu-latest
     # The full lane (main, nightly, full-ci) runs the slow tests too, so it gets
-    # the longer limit.
+    # the longer limit. The limit holds for each shard.
     timeout-minutes: ${{ needs.plan.outputs.marker != '' && 60 || 90 }}
     strategy:
       fail-fast: false
       matrix:
         python-version: ${{ fromJSON(needs.plan.outputs.python) }}
+        shard: ${{ fromJSON(needs.plan.outputs.test-shards) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -158,6 +178,23 @@ jobs:
         run: |
           bash -euo pipefail -c "$INSTALL"
           pip install pytest-xdist pytest-cov
+      - name: Fetch the plugin that splits the tests
+        if: needs.plan.outputs.test-shard-count != '1'
+        uses: actions/checkout@v7
+        with:
+          repository: samhughes-fea/repository-guidelines
+          ref: ${{ inputs.guidelines-ref }}
+          path: .guidelines
+          sparse-checkout: shared/pytest_shard.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Move the plugin out of the checkout
+        # A test that scans the repository must not find another one in it.
+        if: needs.plan.outputs.test-shard-count != '1'
+        run: |
+          mkdir "$RUNNER_TEMP/shard"
+          mv .guidelines/shared/pytest_shard.py "$RUNNER_TEMP/shard/"
+          rm -rf .guidelines
       - name: Tests
         env:
           # pytest-xdist runs one worker per core, so each worker keeps one maths
@@ -170,16 +207,69 @@ jobs:
           COVER: ${{ inputs.coverage && needs.plan.outputs.marker == '' && matrix.python-version == needs.plan.outputs.coverage && inputs.package || '' }}
           DIST: ${{ inputs.dist }}
           FLOOR: ${{ inputs.coverage-floor }}
+          PYTEST_SHARD: ${{ matrix.shard }}
+          PYTEST_SHARDS: ${{ needs.plan.outputs.test-shard-count }}
         run: |
           args=(-q -n auto --dist "$DIST" --durations=15)
           # An empty -m selects every test, also where the repository's addopts leave
           # the slow ones out of a local run.
           args+=(-m "$MARKER")
-          if [ -n "$COVER" ]; then
+          if [ "$PYTEST_SHARDS" != "1" ]; then
+            export PYTHONPATH="$RUNNER_TEMP/shard${PYTHONPATH:+:$PYTHONPATH}"
+            export PYTEST_SHARD_TIMES="$RUNNER_TEMP/shard/times-$PYTEST_SHARD.json"
+            args+=(-p pytest_shard)
+          fi
+          if [ -n "$COVER" ] && [ "$PYTEST_SHARDS" != "1" ]; then
+            # One shard's coverage says little: the coverage job reports them together
+            # and holds the total to the floor.
+            export COVERAGE_FILE="$RUNNER_TEMP/shard/coverage-$PYTEST_SHARD"
+            args+=("--cov=$COVER" --cov-report=)
+          elif [ -n "$COVER" ]; then
             args+=("--cov=$COVER" --cov-report=term "--cov-report=markdown-append:$GITHUB_STEP_SUMMARY")
             if [ "$FLOOR" != "0" ]; then args+=("--cov-fail-under=$FLOOR"); fi
           fi
           python -m pytest "${args[@]}"
+      - name: Keep the shard's test times and coverage
+        # The times make tests/shard_weights.json; the coverage job reads the rest.
+        if: needs.plan.outputs.test-shard-count != '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-shard-${{ matrix.python-version }}-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/shard/times-*.json
+            ${{ runner.temp }}/shard/coverage-*
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  coverage:
+    # Puts the shards' coverage together. Runs only when the tests are split and
+    # measured; one job's coverage is reported, and held to the floor, by itself.
+    needs: [plan, pytest]
+    if: needs.plan.outputs.test-shard-count != '1' && inputs.coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ needs.plan.outputs.coverage }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: test-shard-${{ needs.plan.outputs.coverage }}-*
+          path: ${{ runner.temp }}/shards
+          merge-multiple: true
+      - name: Report the coverage of every shard together
+        env:
+          FLOOR: ${{ inputs.coverage-floor }}
+          SHARDS: ${{ needs.plan.outputs.test-shard-count }}
+        run: |
+          pip install coverage
+          files=("$RUNNER_TEMP"/shards/coverage-*)
+          if [ "${#files[@]}" != "$SHARDS" ]; then echo "::error::found the coverage of ${#files[@]} shards, not $SHARDS"; exit 1; fi
+          coverage combine "${files[@]}"
+          coverage report --format=markdown --fail-under=0 >> "$GITHUB_STEP_SUMMARY"
+          coverage report --fail-under="$FLOOR"
 
   core-install:
     # The wheel installs and every module imports with only the declared
@@ -295,13 +385,14 @@ jobs:
   result:
     # The one required check. The pytest matrix differs between lanes, so
     # branch protection requires this job rather than each job by name.
-    needs: [lint, pytest, core-install, examples]
+    # Only the coverage job may be skipped, which it is unless the tests are split.
+    needs: [lint, pytest, coverage, core-install, examples]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - env:
-          RESULTS: ${{ toJSON(needs.*.result) }}
+          RESULTS: ${{ toJSON(needs) }}
         run: |
           echo "$RESULTS"
-          jq -e 'all(. == "success")' <<< "$RESULTS"
+          jq -e 'to_entries | all(.value.result == "success" or (.key == "coverage" and .value.result == "skipped"))' <<< "$RESULTS"
