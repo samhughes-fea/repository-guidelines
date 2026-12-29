@@ -12,16 +12,20 @@ values from repos.yml here (they need PyYAML); the third is the shared workflow
   door, and of every other directory of the package ("inner"): a function's
   signature; a class's signature, methods, properties with their types, attributes
   and base classes, those inherited inside the package included; a constant's
-  value. A name in a door's `__deprecated__` (a list, or a mapping to its replacement)
-  has left `__all__` but still works, and is recorded too. The check fails when the record is not what the code gives.
+  value, and what an array, an object or a mapping holds (`content_of`). A module
+  that a door lists is a door too: the names it offers are recorded with it. A name in
+  a door's `__deprecated__` (a list, or a mapping to its replacement) has left
+  `__all__` but still works, and is recorded too. The check fails when the record is
+  not what the code gives.
 - tests/golden/doors.txt lists the door problems (api_doors.py) that existed when
   the tool took up the check. A new problem fails, and so does a line that is
   fixed and still listed. With --base, the list may not grow for any kind.
 - With --base, a name that is removed or changed since that commit fails unless
   --labels holds `breaking` (public names, and inner ones with them) or
   `internal-breaking` (inner names only). Adding a name, a member or an optional
-  last parameter is not a break. A parameter whose type hint alone changes is not one
-  either, but is shown for the reviewer to read (see `with_old_hints`).
+  last parameter is not a break, nor is content that the old record does not hold. A
+  parameter whose type hint alone changes is not one either, but is shown for the
+  reviewer to read (see `with_old_hints`).
 - pyproject.toml may hold, in [tool.public-api], `provisional` (patterns of
   `module.name` that may still change without a label) and `independent` (a
   directory's siblings that must not import each other).
@@ -31,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import dataclasses
 import enum
 import functools
 import hashlib
@@ -43,9 +48,10 @@ import subprocess
 import sys
 import textwrap
 import tomllib
+import types
 import warnings
 from collections import Counter
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePath
 from typing import Any, NamedTuple
@@ -116,7 +122,9 @@ def is_plain(value: Any) -> bool:
 
 def value_text(value: Any) -> str:
     """A constant's value; its type alone when it is not plain."""
-    kind = tidy(f"{type(value).__module__}.{type(value).__qualname__}").removeprefix("builtins.")
+    kind = type_name(value)
+    if isinstance(value, PurePath):
+        return repr(steady(value))
     if not is_plain(value):
         return kind
     if isinstance(value, (set, frozenset)):
@@ -126,6 +134,82 @@ def value_text(value: Any) -> str:
     if len(text) <= LONG:
         return text
     return f"{kind} of length {len(value)}, sha256 {hashlib.sha256(text.encode()).hexdigest()[:12]}"
+
+
+def content_of(value: Any, package: str) -> str | dict[str, str] | None:
+    """What a constant holds when `value_text` gives its type alone: an object of this
+    package as its public attributes, anything else as one text; None when there is
+    nothing to read."""
+    if is_plain(value) or isinstance(value, PurePath):
+        return None
+    held = attributes_of(value, package)
+    if held is not None:
+        return {name: shortened(held_text(v, package)) for name, v in held.items()} or None
+    text = held_text(value, package)
+    return None if text == type_name(value) else shortened(text)
+
+
+def attributes_of(value: Any, package: str) -> dict[str, Any] | None:
+    """The public attributes of an object whose class this package defines, else None."""
+    if isinstance(value, (type, enum.Enum, Mapping, list, tuple, set, frozenset)) or callable(value):
+        return None
+    if type(value).__module__.split(".")[0] != package:
+        return None  # another package's object: its attributes are not ours to freeze
+    if dataclasses.is_dataclass(value):
+        names = [f.name for f in dataclasses.fields(value) if hasattr(value, f.name)]
+    else:
+        names = sorted(getattr(value, "__dict__", {}))
+    return {name: getattr(value, name) for name in names if not name.startswith("_")}
+
+
+def type_name(value: Any) -> str:
+    return tidy(f"{type(value).__module__}.{type(value).__qualname__}").removeprefix("builtins.")
+
+
+def shortened(text: str) -> str:
+    """A long text as its start and a hash of the whole."""
+    return text if len(text) <= LONG else f"{text[:60]}..., sha256 {hashlib.sha256(text.encode()).hexdigest()[:12]}"
+
+
+def held_text(value: Any, package: str, inside: tuple[int, ...] = ()) -> str:
+    """A value inside a constant, as text that is the same on every machine: numbers to
+    12 digits, because the last ones of a computed number are not."""
+    if id(value) in inside:
+        return "..."
+
+    def text(held: Any) -> str:
+        return held_text(held, package, (*inside, id(value)))
+
+    if isinstance(value, enum.Enum):
+        return f"{type(value).__name__}.{value.name}"
+    if type(value) is float:
+        return repr(float(f"{value:.12g}") + 0.0)  # + 0.0: no negative zero
+    if type(value) is complex:
+        return f"complex({text(value.real)}, {text(value.imag)})"
+    if type(value) in PLAIN:
+        return repr(value)
+    if type(value).__module__ == "numpy" and hasattr(value, "tolist"):  # an array or a scalar
+        return f"{value.dtype} {value.shape} {text(value.tolist())}"
+    if isinstance(value, Mapping):
+        return "{" + ", ".join(f"{text(k)}: {text(v)}" for k, v in value.items()) + "}"
+    if isinstance(value, (set, frozenset)):
+        return f"{type(value).__name__}({', '.join(sorted(map(text, value)))})"
+    if isinstance(value, (list, tuple)):
+        ends = "[]" if isinstance(value, list) else "()"
+        return ends[0] + ", ".join(map(text, value)) + ends[1]
+    if isinstance(value, PurePath):
+        return repr(steady(value))
+    if isinstance(value, types.UnionType):
+        return tidy(repr(value))
+    if inspect.isclass(value):
+        return tidy(f"{value.__module__}.{value.__qualname__}").removeprefix("builtins.")
+    if inspect.isroutine(value):  # by its name when that is public; its door records how to call it
+        name = getattr(value, "__qualname__", "_")
+        return "function" if re.search(r"<|\b_", name) else f"function {name}"
+    held = attributes_of(value, package)
+    if held is None:
+        return type_name(value)
+    return f"{type_name(value)}({', '.join(f'{name}={text(v)}' for name, v in held.items())})"
 
 
 def own_classes(cls: type, package: str) -> list[type]:
@@ -203,7 +287,9 @@ def class_entry(cls: type, package: str, public: Collection[str]) -> dict[str, A
 def describe(obj: Any, name: str, package: str, public: Collection[str]) -> dict[str, Any]:
     """The record of one public name; `public` holds them all."""
     if inspect.ismodule(obj):
-        return {"kind": "module"}
+        # this package's module is recorded by its names, another's by which one it is
+        own = obj.__name__.split(".")[0] == package
+        return {"kind": "module"} if own else {"kind": "module", "content": obj.__name__}
     home = getattr(obj, "__module__", None)
     if (inspect.isclass(obj) or inspect.isroutine(obj)) and home and home.split(".")[0] != package:
         # another package's name offered again here: that package records it
@@ -216,21 +302,61 @@ def describe(obj: Any, name: str, package: str, public: Collection[str]) -> dict
         return {"kind": "type", "value": tidy(repr(obj))}
     if callable(obj):
         return {"kind": "function", "signature": signature(obj)}
-    return {"kind": "constant", "value": value_text(obj)}
+    entry: dict[str, Any] = {"kind": "constant", "value": value_text(obj)}
+    content = content_of(obj, package)
+    return entry if content is None else {**entry, "content": content}
 
 
-def offered(door: str, name: str) -> Any:
+def offered(door: str | types.ModuleType, name: str) -> Any:
     """What a door gives for a name of its `__all__`; the name may be a module that
     nothing has imported yet."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
+        module = importlib.import_module(door) if isinstance(door, str) else door
         try:
-            return getattr(importlib.import_module(door), name)
+            return getattr(module, name)
         except AttributeError:
             try:
-                return importlib.import_module(f"{door}.{name}")
+                return importlib.import_module(f"{module.__name__}.{name}")
             except ModuleNotFoundError:
-                raise SystemExit(f"{door} lists {name} in its __all__ but does not have it") from None
+                raise SystemExit(f"{module.__name__} lists {name} in its __all__ but does not have it") from None
+
+
+def module_names(module: types.ModuleType) -> list[str]:
+    """What a module offers: its `__all__`, or without one the public names it defines
+    itself, so not what it imports."""
+    if hasattr(module, "__all__"):
+        return list(module.__all__)
+
+    def defined(body: list[ast.stmt]) -> Iterator[str]:
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                yield node.name
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                found = (n for target in targets for n in ast.walk(target) if isinstance(n, ast.Name))
+                yield from (n.id for n in found if isinstance(n.ctx, ast.Store))
+            elif isinstance(node, (ast.If, ast.Try)):
+                handlers = [line for h in getattr(node, "handlers", []) for line in h.body]
+                yield from defined([*node.body, *handlers, *node.orelse, *getattr(node, "finalbody", [])])
+
+    names = dict.fromkeys(defined(api_doors.parse(Path(module.__file__ or "")).body))
+    return [n for n in names if not n.startswith("_") and hasattr(module, n)]
+
+
+def listed_modules(door: str, names: Sequence[str], package: str) -> dict[str, types.ModuleType]:
+    """The modules of this package that a door lists, and those that they list."""
+    out: dict[str, types.ModuleType] = {}
+
+    def visit(home: str | types.ModuleType, prefix: str, names: Sequence[str], above: tuple[str, ...]) -> None:
+        for name in names:
+            found = offered(home, name)
+            if inspect.ismodule(found) and found.__name__.split(".")[0] == package and found.__name__ not in above:
+                out[f"{prefix}.{name}"] = found
+                visit(found, f"{prefix}.{name}", module_names(found), (*above, found.__name__))
+
+    visit(door, door, names, (door,))
+    return out
 
 
 def compute(source: Path, package: str, doors: Sequence[str], provisional: Sequence[str] = ()) -> dict[str, Any]:
@@ -243,21 +369,35 @@ def compute(source: Path, package: str, doors: Sequence[str], provisional: Seque
             why = "has no __all__" if names is not None else "computes its __all__"
             raise SystemExit(f"{door} {why}: a public door lists its names one by one")
         listed[door] = names
+    modules: dict[str, types.ModuleType] = {}  # the doors that are a listed module
+
+    def add_modules() -> None:
+        for door, names in [item for item in listed.items() if item[0] not in modules]:
+            for full, module in listed_modules(door, names, package).items():
+                if full not in listed:
+                    listed[full], modules[full] = module_names(module), module
+
+    add_modules()
+    open_doors = set(listed)  # a module that a public door lists is as public as the door
     public = {name for names in listed.values() for name in names}
     for directory in api_doors.directories(source):
         door = ".".join([package, *directory.relative_to(source).parts])
         # a door that is missing or computed is a listed problem, not a record
         listed.setdefault(door, api_doors.door_names(directory / "__init__.py") or [])
+    add_modules()
     leaving = {
-        door: api_doors.door_names(api_doors.module_file(source, door), "__deprecated__") or [] for door in listed
+        door: list(getattr(modules[door], "__deprecated__", ()))
+        if door in modules
+        else api_doors.door_names(api_doors.module_file(source, door), "__deprecated__") or []
+        for door in listed
     }
     record: dict[str, dict[str, Any]] = {"public": {}, "inner": {}}
     first: dict[int, str] = {}  # a class or function that several doors offer is described once
     for door, names in listed.items():
-        part = record["public" if door in doors else "inner"]
+        part = record["public" if door in open_doors else "inner"]
         for name in [*names, *(n for n in leaving[door] if n not in names)]:
-            obj, full = offered(door, name), f"{door}.{name}"
-            if door not in doors and id(obj) in first:
+            obj, full = offered(modules.get(door, door), name), f"{door}.{name}"
+            if door not in open_doors and id(obj) in first:
                 part[full] = {"same as": first[id(obj)]}
                 continue
             part[full] = describe(obj, name, package, public)
@@ -386,6 +526,14 @@ def signatures(name: str, old: dict[str, Any], new: dict[str, Any]) -> list[tupl
     return [(label, was, now, with_old_hints(was, now, read_back)) for label, was, now, read_back in pairs]
 
 
+def content_breaks(name: str, old: str | dict[str, str], new: str | dict[str, str] | None) -> list[str]:
+    """An object may gain an attribute; anything else that is held stays as it was."""
+    if isinstance(old, dict):
+        now = new if isinstance(new, dict) else {}
+        return [f"{name}.{key}: value {text} -> {now.get(key, 'removed')}" for key, text in old.items() if now.get(key) != text]
+    return [] if old == new else [f"{name}: holds {old} -> {new}"]
+
+
 def entry_breaks(name: str, old: dict[str, Any], new: dict[str, Any]) -> list[str]:
     if old["kind"] != new["kind"]:
         return [f"{name}: {old['kind']} -> {new['kind']}"]
@@ -394,6 +542,8 @@ def entry_breaks(name: str, old: dict[str, Any], new: dict[str, Any]) -> list[st
         out.append(f"{name}: stable -> {new['tier']}")
     if old.get("value") != new.get("value"):
         out.append(f"{name}: value {old.get('value')} -> {new.get('value')}")
+    elif "content" in old:  # a record from before content was held has none to compare
+        out += content_breaks(name, old["content"], new.get("content"))
     out += [f"{label}: {was} -> {now}" for label, was, now, eased in signatures(name, old, new) if not extends(was, eased)]
     out += [f"{name}: no longer a {b}" for b in old.get("bases", ()) if b not in new.get("bases", ())]
     for key, value in old.get("values", {}).items():

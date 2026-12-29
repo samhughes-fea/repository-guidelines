@@ -15,6 +15,11 @@ the tool's other directories. Both change only on purpose, and visibly.
 A public door lists its names one by one, never by a computation: a name is public
 because somebody chose it. The API reference documents each one.
 
+A door that lists one of the tool's modules offers that module's names too, so the
+check freezes them with it: the module's `__all__`, or without one every name it
+defines that has no leading underscore. Give such a module an `__all__`, so that its
+helpers stay internal.
+
 A name that only an inner directory's door lists is an **inner name**: not public, but
 frozen too ([below](#changing-an-inner-name)). Everything else is internal: names no
 door lists, names starting with `_`, attributes reached only for tests. Internal names
@@ -95,7 +100,7 @@ guidelines repository. The tool commits two files, both written by the script:
 
 | File | Holds | The check fails when |
 |---|---|---|
-| `tests/golden/public-api.json` | every name of every door, public and inner, with its signature, members, attributes, base classes or value | it is not what the code gives; or a stable name was removed or changed since `main` and the pull request has no `breaking` label (public) or `internal-breaking` label (inner; `breaking` covers these too) |
+| `tests/golden/public-api.json` | every name of every door, public and inner, with its signature, members, attributes, base classes or value, and what an array, an object or a mapping holds | it is not what the code gives; or a stable name was removed or changed since `main` and the pull request has no `breaking` label (public) or `internal-breaking` label (inner; `breaking` covers these too) |
 | `tests/golden/doors.txt` | the door problems still to fix; no file when there are none | the code has a problem that is not listed; a listed one is fixed; or there are more of a kind than on `main` |
 
 From the tool's folder, in its environment on its oldest Python:
@@ -105,6 +110,10 @@ pip install pyyaml
 python ../repository-guidelines/shared/public_api.py . --repo <repo>           # check
 python ../repository-guidelines/shared/public_api.py . --repo <repo> --update  # rewrite both files
 ```
+
+A newer script may record more than the committed file holds. The check then fails until
+the file is rewritten with `--update`, so do that in the pull request that moves the pin
+in `api.yml`. What the old record did not hold is an addition, so it needs no label.
 
 A repository that is not in `repos.yml` keeps its `api` value in its own
 `.github/standard.yml` and gives `--values .github/standard.yml` instead of `--repo`.
@@ -118,9 +127,14 @@ provisional = ["my_tool.plotting.*"]                 # patterns of module.name
 independent = { "integration" = ["area", "boundary"] }  # directory = siblings
 ```
 
+In a constant that is not plain text or numbers, numbers are compared to 12 digits and a
+function by its name. An object of the tool's own classes is compared by its public
+attributes, and may gain one.
+
 The check does not see a module imported by a name built at run time
-(`importlib.import_module`), a private attribute used on an object, or a result that
-changes behind the same signature. Golden numbers catch results that move without a
+(`importlib.import_module`), a private attribute used on an object, what a constant
+keeps in private attributes (a registry's entries, say) or in another package's object,
+or a result that changes behind the same signature. Golden numbers catch results that move without a
 changelog entry. The docs build runs with `-W`, so a public name whose docstring does
 not render fails CI.
 
