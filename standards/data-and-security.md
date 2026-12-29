@@ -10,8 +10,17 @@ repository.
   results) or data extracted from them (tables, meshes, baselines).
 - **Never name** a private project, client or confidential design anywhere in a
   public repository, including commit messages, issues and pull requests.
-- **Allowed:** figures and summary results of our own models for any design, and
-  headline facts of published designs.
+- **Never publish results computed from it.** A result computed from private or
+  commercially sensitive data is as private as the data: tables, figures, golden
+  values, report numbers and summaries (a mass, a frequency, a percentage
+  difference). This holds for a published design too, when the numbers were
+  computed from a private database's files. Such results go in a private
+  repository kept for results, never in a public one, its issues, pull requests,
+  CI logs or docs site. Why: a summary can give away the input it came from, and
+  one rule with no exceptions needs no judgement case by case
+  ([G-0032](../decisions/G-0032-results-from-private-data-stay-private.md)).
+- **Allowed:** results computed only from public or synthetic inputs, and the
+  numbers a published design's own sources state, quoted with their source.
 - **Private data** lives in a private database repository
   ([repo-types](repo-types.md#database)), which sets its own data classes and
   rules for consumers. A consumer reads it from a checkout outside version

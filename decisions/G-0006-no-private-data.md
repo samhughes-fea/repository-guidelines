@@ -11,3 +11,5 @@ are allowed.
 **Why.** The repositories are public and some of the data is confidential.
 
 **Follows.** [data-and-security](../standards/data-and-security.md).
+
+Superseded in part by [G-0032](G-0032-results-from-private-data-stay-private.md) (results of our own models).

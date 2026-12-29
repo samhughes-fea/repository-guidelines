@@ -7,6 +7,8 @@ reference designs and the pins. Which checks are global:
 
 ## What it compares against
 
+Each comparison names its [kind of evidence](README.md#kinds-of-evidence).
+
 - **Published studies of reference designs.** The design's own reports and
   papers, held with the design in its database. Each design is judged on its own
   study's basis (its load cases, safety factors, failure criteria and
@@ -18,10 +20,16 @@ reference designs and the pins. Which checks are global:
   design (a beam model against a shell model of the same structure). These
   need two tools, so they are global even when every input is public.
 
+- **Measurements.** Test data for the whole system or a part of it. Only these
+  comparisons are called validation.
+
 ## How it is kept
 
 - **One script per study, one report.** A study script regenerates every number
   the report quotes; numbers are never typed into the report by hand.
+  A report with results from private data is kept in a private repository, even
+  when the orchestrator is public
+  ([data-and-security](../data-and-security.md#private-data)).
 - **Pinned and recorded.** The study runs the tools at their release tags and
   the database at a tag or commit, and writes them, with each external
   program's version, next to the result

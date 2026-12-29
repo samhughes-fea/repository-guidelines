@@ -29,8 +29,9 @@ This list is copied, word for word, into the shared block of every repository's
    becomes the squash commit.
 3. **Keep the plan doc current.** Update its status in the same pull request as
    the work, so anyone can resume from the repository alone.
-4. **No private data.** Never commit confidential inputs; never name a private
-   project ([data-and-security](data-and-security.md)).
+4. **No private data.** Never commit confidential inputs or results computed
+   from them, summaries included; never name a private project
+   ([data-and-security](data-and-security.md)).
 5. **Generic source.** `src/` and `tests/` never name or special-case a downstream
    project.
 6. **Deprecate before removing** ([api-stability](api-stability.md)).
@@ -51,11 +52,13 @@ This list is copied, word for word, into the shared block of every repository's
     co-author trailer, session link or generated-by line
     ([commits](commits.md#authorship)).
 14. **Log a bug when you find it.** Before fixing a defect, add its entry to the
-    D manual's bug log: next ID, status **Open**, symptom, evidence, issue. The
-    fixing pull request carries the `bug` label, adds a test that fails before
-    the fix, and moves the entry to **Fixed** with its verification and PR; the
-    `conventional / bug-log` check fails a `bug` pull request that leaves the
-    bug log unchanged ([documentation](documentation.md#bug-and-feature-logs)).
+    D manual's bug log: next ID, status **Open**, symptom, evidence, affected
+    versions, effect on results, issue. The fixing pull request carries the `bug`
+    label, adds a test that fails before the fix, and moves the entry to **Fixed**
+    with its verification and PR and, after a wrong result, why the tests missed
+    it and the check that now catches it; the `conventional / bug-log` check fails
+    a `bug` pull request that leaves the bug log unchanged
+    ([documentation](documentation.md#bug-and-feature-logs)).
 15. **Open an issue first.** Every pull request answers an issue: open it (with
     the issue form) before the work if none exists, and put `Closes #N`, or
     `Refs #N` for part of the work, in the pull request body. The

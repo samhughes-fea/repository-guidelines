@@ -11,3 +11,5 @@ the repository are short signposts to the manual.
 separates how to use a tool from why it is right and how it was checked.
 
 **Follows.** [documentation](../standards/documentation.md).
+
+Superseded in part by [G-0033](G-0033-five-kinds-of-evidence.md) (what the V manual is called).

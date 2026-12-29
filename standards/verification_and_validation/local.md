@@ -6,22 +6,25 @@ travels with every release. Which checks are local:
 
 ## What counts as a reference
 
-Prefer the strongest reference available, and say which kind each case uses.
+Prefer the strongest reference available, and say which
+[kind of evidence](README.md#kinds-of-evidence) each case is.
 
 1. **Closed form or limiting case:** an exact solution, a patch test, a
-   convergence rate, a symmetry or a conservation law.
+   convergence rate, a symmetry or a conservation law
+   (equations; a convergence rate is numerics).
 2. **Published benchmark:** a numbered case from a paper, report or standard,
-   cited with the table or figure the number comes from.
+   cited with the table or figure the number comes from (published study, or
+   measurement when the number was measured).
 3. **A proven code on the same model:** an established external program run on
    the same geometry, mesh, materials and loads, so only the formulation differs
-   ([code-to-code](#code-to-code-cases)).
+   (code to code; [how](#code-to-code-cases)).
 
 ## Where it lives
 
 - **The test** keeps the number in CI: `tests/`, with the reference, the
   tolerance and a docstring naming the V manual page
   ([testing](../testing.md#what-every-change-carries)).
-- **The V manual page** explains the case: what it checks, the reference and
+- **The V manual page** explains the case: what it checks, its kind of evidence, the reference and
   its source, the tolerance and why, the result, and the test that keeps it
   ([documentation](../documentation.md#the-four-manuals)).
 - **Examples** may show the comparison as a figure; the figure is committed

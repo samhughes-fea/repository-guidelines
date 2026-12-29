@@ -35,7 +35,7 @@ snapshot.
 - A deliberate change regenerates them with the repository's snapshot command, in
   the same pull request, with the `golden-change` label and the reason in the
   changelog.
-- Golden files never hold private inputs or results extracted from private inputs.
+- Golden files never hold private inputs or results computed from private inputs.
 
 ## Examples
 

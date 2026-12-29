@@ -44,6 +44,17 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `data-and-security` (G-0032): results computed from private or commercially sensitive
+  data, summaries and published designs included, never go in a public repository;
+  they go in a private one kept for results. Shared agent rule 4 says so too
+  (`agents`, `repo-types`, `testing`) (#91).
+- `verification_and_validation` (G-0033): five kinds of evidence (equations, numerics,
+  code to code, published study, measurement), and only a comparison with
+  measurements is called validation. The local and global split is unchanged
+  (`documentation`) (#91).
+- `documentation`: a bug log entry also records affected versions and effect on
+  results and, after a wrong result, why the tests missed it and the check that
+  now catches it. Shared agent rule 14 names the fields (`agents`) (#91).
 - `reusable-tests.yml` (G-0030): the pytest job gives each worker one maths thread and hands tests out with `--dist worksteal` (`tests.dist` in `repos.yml` changes it), measures coverage on full runs only, and passes `-m ""` on a full run, so a repository whose `addopts` leave out the slow tests runs them there. Every repository gates on Python 3.11, and 1d-fem's examples run in 4 shards. anisotropic-section-model's whole suite goes from 58 to 79 minutes to 19 (`ci`, `testing`, `repo-profile`) (#78).
 - `tests.gate-python` and `tests.own-workflow` in `repos.yml` (G-0029): a repository can choose the Python versions a pull request and a push to `main` test, the others running nightly, and can keep its own `tests.yml`, which the sync then leaves alone. shell-fem gates on 3.11 and runs its examples in 6 shards; implicit-geometry-kernel keeps its own workflow, which splits its suite over machines; other repositories run as before (`ci`, `repo-profile`) (#76).
 - `reusable-tests.yml`: the pytest job's limit rises from 45 minutes to 60 in the fast lane and 90 in the full lane, as the examples job already does. anisotropic-section-model's suite reached the 45-minute limit on both lanes (a pull request cancelled at 98% with no failing test, and main after a merge), so its merges were blocked; other repositories run as before (`testing`, `ci`) (#74).
