@@ -44,3 +44,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0032](G-0032-results-from-private-data-stay-private.md) | Results computed from private data, summaries included, stay private; no private design in a tool's tests (amends G-0006, G-0017) | 2026-12-29 |
 | [G-0033](G-0033-five-kinds-of-evidence.md) | Five kinds of evidence; only a comparison with measurements is validation (amends G-0007) | 2026-12-29 |
 | [G-0035](G-0035-merge-when-checks-pass.md) | A pull request is merged when its checks pass; releases, breaking changes and moved results wait for the maintainer | 2026-12-29 |
+| [G-0036](G-0036-what-never-goes-public.md) | One list of what never goes in a public repository; unpublished paper work, its code included, waits for submission | 2026-12-29 |
