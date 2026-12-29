@@ -198,7 +198,9 @@ read and write, Pull requests read, Checks read and Contents read, and an expiry
 - **Concurrency.** Cancel superseded runs on a pull request branch, never on
   `main`, where every push must finish (a release run among them):
   `group: ${{ github.workflow }}-${{ github.ref }}` with
-  `cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`.
+  `cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`. A workflow that also runs
+  on a schedule gives those runs a group of their own. Why: GitHub keeps one waiting run
+  per group, so a push to `main` replaces a nightly run that waits.
 - **Timeouts.** Every job sets `timeout-minutes`.
 - **Caching.** `actions/setup-python` with `cache: pip`.
 - **Parallel tests.** `pytest -n auto --dist worksteal` (`pytest-xdist`) wherever
