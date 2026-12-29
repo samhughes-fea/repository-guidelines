@@ -40,8 +40,11 @@ This list is copied, word for word, into the shared block of every repository's
 6. **Deprecate before removing** ([api-stability](api-stability.md)).
 7. **Golden numbers move only on purpose**, with the `golden-change` label and the
    reason in the changelog ([testing](testing.md#golden-numbers)).
-8. **Never remove `needs-decision`.** Only the maintainer settles a decision.
-   Record a lasting one in `docs/decisions/`.
+8. **Ask for decisions by number.** Only the maintainer settles one. State it on its
+   pull request or issue with `needs-decision`, and give that number whenever you ask.
+   A yes that names the number counts whichever project it was given in. Record it
+   there, and only then remove the label ([planning](planning.md#decisions)). Record a
+   lasting one in `docs/decisions/`.
 9. **Releases follow the workflow.** Agents prepare release pull requests; merging
    one is the release, so it waits for the maintainer's yes
    ([releasing](releasing.md)). Never push or move a tag.
