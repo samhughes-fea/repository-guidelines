@@ -19,8 +19,10 @@ permissions:
   contents: read
 
 concurrency:
-  # A label other than full-ci gets a group of its own, so it cancels nothing.
-  group: tests-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'full-ci' && format('-{0}', github.run_id) || '' }}
+  # A label other than full-ci gets a group of its own, so it cancels nothing. So do
+  # the nightly and manual runs: GitHub keeps one waiting run per group, and a push to
+  # main would replace a nightly run that waits.
+  group: tests-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'full-ci' && format('-{0}', github.run_id) || '' }}${{ contains(fromJSON('["schedule", "workflow_dispatch"]'), github.event_name) && format('-{0}', github.event_name) || '' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:

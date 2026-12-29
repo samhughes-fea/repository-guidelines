@@ -207,6 +207,7 @@ jobs:
           COVER: ${{ inputs.coverage && needs.plan.outputs.marker == '' && matrix.python-version == needs.plan.outputs.coverage && inputs.package || '' }}
           DIST: ${{ inputs.dist }}
           FLOOR: ${{ inputs.coverage-floor }}
+          VERSION: ${{ matrix.python-version }}
           PYTEST_SHARD: ${{ matrix.shard }}
           PYTEST_SHARDS: ${{ needs.plan.outputs.test-shard-count }}
         run: |
@@ -218,6 +219,11 @@ jobs:
             export PYTHONPATH="$RUNNER_TEMP/shard${PYTHONPATH:+:$PYTHONPATH}"
             export PYTEST_SHARD_TIMES="$RUNNER_TEMP/shard/times-$PYTEST_SHARD.json"
             args+=(-p pytest_shard)
+          fi
+          if [ -n "$COVER" ] && [ "$(printf '%s\n' 3.12 "$VERSION" | sort -V | head -n 1)" = "3.12" ]; then
+            # Python 3.12 and later can report each line to coverage once, which costs a few
+            # percent where the older way costs about a third. The lines counted are the same.
+            export COVERAGE_CORE=sysmon
           fi
           if [ -n "$COVER" ] && [ "$PYTEST_SHARDS" != "1" ]; then
             # One shard's coverage says little: the coverage job reports them together
