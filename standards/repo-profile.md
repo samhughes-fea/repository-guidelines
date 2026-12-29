@@ -37,6 +37,7 @@ implicit-geometry-kernel:
     coverage-floor: 78             # lowest total coverage a full run accepts; default 0 (none)
     core-install-skip: [implicit_geometry_kernel.plotting]  # modules of optional extras
     examples-shards: 4             # parallel examples jobs; default 1 (testing.md#examples)
+    test-shards: 3                 # parallel jobs per Python version in a full run; default 1 (ci.md#splitting-the-full-run)
 ```
 
 ## What a repository carries

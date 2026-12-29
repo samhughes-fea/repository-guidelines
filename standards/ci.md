@@ -38,7 +38,7 @@ A repository meets these conventions so the commands work unchanged:
 | Job | Runs | The repository provides |
 |---|---|---|
 | `lint` | `pip install -r requirements/lint.txt`, `ruff check .`, `mypy` | `requirements/lint.txt` with ruff, mypy and whatever mypy needs to import; ruff and mypy settings in `pyproject.toml` |
-| `pytest` | `pytest -n auto`, in the lane below; coverage on a full run, on the newest Python it tests, held to the `coverage-floor` | a `dev` extra with the test dependencies; `testpaths` in `pyproject.toml` |
+| `pytest` | `pytest -n auto`, in the lane below; coverage on a full run, on the newest Python it tests, held to the `coverage-floor`; in `test-shards` parallel jobs per version on a full run ([below](#splitting-the-full-run)) | a `dev` extra with the test dependencies; `testpaths` in `pyproject.toml` |
 | `core-install` | build sdist and wheel, `twine check`, install the wheel alone, import every module | runtime dependencies complete in `pyproject.toml` |
 | `examples` | `python examples/run_all.py`, with `EXAMPLES_LANE` set to `fast` or `full`, in `examples-shards` parallel jobs | that script, if the repository has examples; it may leave out slow examples in the fast lane and, when sharded, runs only its share ([testing](testing.md#examples)) |
 
@@ -52,8 +52,8 @@ with `tests.own-workflow: true` in `repos.yml`; the sync then leaves that file a
 ([G-0029](../decisions/G-0029-gate-python-and-own-tests-workflow.md)). It runs the
 same checks, keeps a fast lane, runs every test on `main` and every declared Python
 version nightly, and its ruleset requires its own job names instead of
-`tests / result`. Why: the shared `pytest` job runs a version's tests on one
-machine, and splitting them needs the repository's own test timings.
+`tests / result`. Length alone is no longer a reason to keep one: the shared
+workflow can [split the full run](#splitting-the-full-run).
 
 ## Pull request fast lane
 
@@ -86,6 +86,27 @@ package declares. Every repository of the suite sets it to Python 3.11
 
 Why: in late 2026 a pull request waited 10 to 35 minutes, almost all of it in a
 few dozen long numerical tests; installs took under a minute.
+
+### Splitting the full run
+
+When a full run nears the job's 90-minute limit, split it rather than raise the limit:
+set `tests.test-shards` in `repos.yml`, and each Python version's tests run in that
+many parallel jobs ([G-0037](../decisions/G-0037-split-the-full-test-run.md)). The fast
+lane stays one job, and `tests / result` stays the one required check: it passes only
+when every part does.
+
+- [`shared/pytest_shard.py`](../shared/pytest_shard.py) makes the split, so the repository
+  needs no code for it. Each test file runs whole in one part, and every test runs in
+  exactly one.
+- Commit `tests/shard_weights.json`, the seconds each test file takes, so that the parts
+  finish together. Without it every file counts the same. To make or refresh it, download the
+  `test-shard-<python>-<part>` artifacts of one full run and merge their times:
+  `python shared/pytest_shard.py times-1.json times-2.json ... > tests/shard_weights.json`.
+  A stale file only makes one part longer; it never leaves a test out.
+- A `coverage` job adds the parts' coverage together and holds the total to the
+  `coverage-floor`.
+- Use as few parts as keep each under about 45 minutes. Why: all the repositories share one
+  account's runners, so every extra job can make another repository's pull request wait.
 
 ## Rule checks
 
