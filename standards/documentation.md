@@ -13,7 +13,7 @@ The site is four manuals, after Code_Aster's U/R/V/D structure.
 |---|---|---|
 | **U**, use | Install, tutorials, how-to guides, API reference, defaults, errors, limits | Derivations (cite R) |
 | **R**, reference | Definitions, assumptions and equation-by-equation derivations of every formula the code evaluates; the implementing function; limits | Usage recipes, evidence |
-| **V**, validation | The code against closed forms, independent computations or published data, with the tolerance and the test that keeps it in CI ([local V&V](verification_and_validation/local.md)) | New theory |
+| **V**, verification and validation | The code against closed forms, independent computations, published studies or measurements, each case naming its [kind of evidence](verification_and_validation/README.md#kinds-of-evidence), with the tolerance and the test that keeps it in CI ([local V&V](verification_and_validation/local.md)) | New theory |
 | **D**, development | Architecture, workflow, testing, CI, releases, decisions, roadmap, bug log, feature log, tracker | User instructions |
 
 Each manual has an index page (`docs/u/index.md`, `docs/r/index.md`, ...) with a
@@ -220,8 +220,8 @@ geometry and mesh from the design's definition, the ply book tool makes the
 laminates from its layup, and the example's own tool takes both. Files the
 database derived with another program (section properties, a reduced profile)
 are references to compare against, never inputs. Results computed from the
-database's files are never committed
-([local V&V](verification_and_validation/local.md)), so such an example's figure
+database's files stay private
+([data-and-security](data-and-security.md#private-data)), so such an example's figure
 and summary show its method and the published numbers, and the computed values
 appear only on the reader's own run. Why: every tool then models the same design
 from the same definition, and a difference between tools is a modelling
@@ -266,13 +266,37 @@ The D manual holds the curated records; GitHub Issues stays the live tracker.
 | Feature log | D manual | `FD-nnn` |
 | Tracker | D manual, generated from Issues at docs build | issue number |
 
-A bug log entry is written **when the defect is found**, not after the patch:
+Every defect gets a numbered issue before its fix
+([workflow](workflow.md#1-issue)). Its bug log entry goes in **with the fix, or within
+a week of the issue**, whichever is sooner. An entry made before the fix is **Open**
+and is filled in as the work goes on; one made with the fix carries every row at once.
 
 | When | Required fields |
 |---|---|
-| Found | Next ID; index row **Open**; **Symptom**; **Evidence** (figure, input, test, metric); issue |
-| Fix in hand | **Root cause**; **Fix** (behaviour and files); tests or figures named |
+| Found | Next ID; index row **Open**; **Symptom**; **Evidence** (figure, input, test, metric); **Affected versions** (as far as known); **Effect on results**; issue |
+| Fix in hand | **Root cause**; **Fix** (behaviour and files); **Affected versions** and **Effect on results** confirmed; tests or figures named |
 | Resolved | Status **Fixed**; **Verification** (the test or figure that proves it); PR; release |
+| Resolved, when the fault gave a wrong result | Also **Why the tests missed it**, **Similar code** and **Check that now catches it** |
+
+- **Affected versions:** the first and last release with the fault, such as
+  `v0.3.0 to v0.5.1`, or `unreleased` when no release has it. Write `not yet
+  known` until the root cause gives the first one.
+- **Effect on results:** which outputs are wrong, for which inputs, by how much and
+  in which direction, or `none` (a crash, a wrong message). Why: someone holding
+  old results can tell from the entry whether to run them again. Give it from
+  public or synthetic inputs, never as a private result
+  ([data-and-security](data-and-security.md#private-data)).
+- **Why the tests missed it:** the gap itself (no test of that input range, a
+  tolerance too wide, a reference with the same mistake), not only "no test".
+- **Similar code:** where else the same mistake could be (a copied formula, a sister
+  element, another tool), and whether it is there. A fault found there gets its own
+  issue.
+- **Check that now catches it:** the test, assertion or CI check by name. It
+  fails on the code before the fix, and covers the gap rather than the one
+  reported input.
+
+New entries carry these fields. Entries made before this rule, open or closed, need not
+be filled in.
 
 Closed entries are never deleted; a wrong first diagnosis is struck through or
 narrated. A follow-on of the same mechanism updates the same ID; a distinct

@@ -4,17 +4,39 @@ How a repository shows its numbers are right, where each check lives, and how
 it drives the external programs it compares against. Recorded in
 [G-0024](../../decisions/G-0024-local-and-global-verification-and-validation.md).
 
-- **Verification:** the code solves its equations correctly (a closed form, a
-  convergence rate, a second code on the same model).
-- **Validation:** the equations describe the real thing well enough (published
-  measurements, a published design study).
+- **Verification:** the code solves its equations correctly.
+- **Validation:** the equations describe the real thing well enough, shown by a
+  comparison with measurements and by nothing else.
 
-Both come in two scopes.
+## Kinds of evidence
+
+Every check is one of five kinds. The V manual page, the report and the example
+that show it name the kind
+([G-0033](../../decisions/G-0033-five-kinds-of-evidence.md)).
+
+| Kind | Compares the result with | Shows | Called |
+|---|---|---|---|
+| **Equations** | a closed form, a limiting case, a patch test, a symmetry or a conservation law | the right equations are coded | verification |
+| **Numerics** | the same model on finer meshes, smaller steps or tighter tolerances | the discretisation and solver error is known and small | verification |
+| **Code to code** | another program on the same model | two implementations of the same model agree | verification |
+| **Published study** | numbers another author computed for a benchmark or a design | the result agrees with accepted work, whose model may differ | comparison with a published study |
+| **Measurement** | measured data, with its uncertainty where it is given | the model describes the real thing | **validation** |
+
+- **Only a comparison with measurements is called validation.** Agreement with
+  another calculation, published or not, can share its assumptions and its errors.
+- **The kind follows where the number came from, not where it was printed.** A
+  measured value quoted in a paper is a measurement; a computed one is a
+  published study.
+
+## Two scopes
+
+Any kind of evidence can be local or global. The scope says where a check lives;
+the kind says what it proves.
 
 | | Local V&V | Global V&V |
 |---|---|---|
 | Checks | one tool's own formulation | the tools chained into a whole design |
-| Against | closed forms, published benchmarks of that subject, proven codes on the same model | published studies of reference designs; whole-system codes |
+| Against | closed forms, published benchmarks of that subject, proven codes on the same model, measurements | published studies of reference designs; whole-system codes; measurements |
 | Lives in | the tool: its tests and its V manual | the orchestrator: its studies and its report |
 | Inputs | public or synthetic | a database's reference designs, which may be private |
 | Page | [local](local.md) | [global](global.md) |
@@ -33,10 +55,8 @@ Ask in order; the first yes decides.
 3. **Can it be rebuilt from the tool alone, with public or synthetic inputs and
    at most one external program?** Local. It lives in the tool. This includes one
    tool against a published number of a public reference design (a published
-   section stiffness, a published frequency). The design's files stay in the
-   reference-design database, their only home; the tool reads them from a
-   database checkout when one is present and skips the case otherwise, and never
-   commits the numbers it computes from them
+   section stiffness, a published frequency). How such a case reads the
+   design is in [local](local.md#where-it-lives)
    ([G-0026](../../decisions/G-0026-public-reference-designs-can-be-local.md)).
 
 Why: a tool's evidence must travel with the tool, so anyone who installs it can
@@ -61,3 +81,6 @@ those are. A public reference design is a published benchmark like any other.
   A tolerance is never widened to pass; the cause of the miss is found first.
 - **Record what produced each number.** Tool tags, database tag or commit, and
   each external program's name and version, next to the result.
+- **Results from private data stay private.** The study's script may be public; the
+  numbers, figures and report it computes from private data are kept in a private
+  repository ([data-and-security](../data-and-security.md#private-data)).

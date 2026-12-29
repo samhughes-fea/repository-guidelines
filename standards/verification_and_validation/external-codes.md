@@ -58,8 +58,9 @@ commercial solver) is used only on machines whose user holds the licence.
   release, an artifact or an issue.
 - **Commit only our own side:** the writer, runner and reader, and the files our
   writer produces from public inputs if the terms allow it.
-- **Results may be public** when the terms allow it: numbers from our own study
-  run with the program may go in a recorded reference file, a V manual page or
+- **Results may be public** when the terms allow it and the inputs are public
+  ([data-and-security](../data-and-security.md#private-data)): numbers from our
+  own study run with the program may go in a recorded reference file, a V manual page or
   a paper, cited as the licence asks
   ([local](local.md#recorded-reference-numbers)).
 - **Block it in `.gitignore`:** the folder the program is installed in, and its

@@ -47,8 +47,8 @@ assume it. A tool in another language needs its own profile, added here first.
   ([architecture](architecture.md#across-the-suite)).
 - **Depends on:** tools below it, by release tag; the guideline repository's
   shared workflows and standard. Never on an orchestrator. `src/` never depends
-  on a database; tests and examples may read a database checkout and skip when
-  it is absent ([data-and-security](data-and-security.md#private-data)).
+  on a database; tests and examples may read a published design from a
+  database checkout ([data-and-security](data-and-security.md#private-data)).
 
 ## database
 
@@ -89,8 +89,10 @@ with a command line, so it gets the same checks as a tool.
 - **Must not hold:** a generic model or algorithm another repository could use
   (geometry, laminate theory, a general solver): that belongs in a tool, and the
   orchestrator imports it. A copy of a tool's code, of a tool's adapter for an
-  external program, or of database files. A gap
-  found here is logged as an issue in the tool or database, not patched locally.
+  external program, or of database files. When the orchestrator is public,
+  results computed from private data
+  ([data-and-security](data-and-security.md#private-data)). A gap found here is
+  logged as an issue in the tool or database, not patched locally.
 - **Depends on:** tools, by release tag; databases, by tag or commit; external
   programs, found by an environment variable and their version recorded; the
   guideline repository. Nothing depends on an orchestrator.
@@ -140,8 +142,9 @@ Rules that follow:
   the tags of the tools, the tag or commit of each database and the version of
   each external program it used.
 - **Private stays behind the boundary.** Data flows from a private database into
-  a private orchestrator, never into a public tool or guideline repository, its
-  CI or its logs ([data-and-security](data-and-security.md)).
+  a private orchestrator or a private repository kept for results, never into a
+  public repository, its CI or its logs, and neither do results computed from it
+  ([data-and-security](data-and-security.md)).
 - **One release order.** Tools release bottom up; an orchestrator moves its pins
   after the tools it uses are released.
 - **Generic code moves down.** When an orchestrator's model would serve another

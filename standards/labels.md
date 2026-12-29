@@ -59,8 +59,9 @@ in two of these places; the label sync fails if it does.
   `label:needs-decision` is the maintainer's queue ([planning](planning.md)),
   `label:consumer-gap` the gaps consumers are waiting on, `label:"area: mesh"`
   one part of the code.
-- **Review by flag.** `breaking`, `deprecation` and `golden-change` tell the
-  reviewer what to check first; `full-ci` widens the test run.
+- **Check by flag.** `breaking`, `deprecation` and `golden-change` say what to look at
+  first, and which changes may need the maintainer's yes
+  ([merging](pull-requests.md#merging)); `full-ci` widens the test run.
 
 ## Colours
 

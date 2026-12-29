@@ -55,3 +55,21 @@ Some repositories also keep a plan doc in the repository (named in
 its profile, [repo-profile](repo-profile.md), and so in its `AGENTS.md`), so the plan travels with the code and an agent can resume
 from the repository alone. Its rows link their issues, so the document and
 GitHub agree; the project board is the overview, the plan doc the detail.
+
+## Weekly report
+
+One page to the maintainer on the week's work, across the repositories it covers. Leave
+a heading in with "none" rather than drop it. A report that quotes a private result
+stays private ([data-and-security](data-and-security.md#private-data)).
+
+```markdown
+# Week of YYYY-MM-DD
+
+**Released and merged:** releases, pull requests, and any result that moved, by how much
+**Bugs:** found, fixed and still open, by number
+**V&V:** evidence added, and the biggest gap left
+**Next:** the work to come, and what it waits on
+**Decisions needed:** each with a recommendation
+**Models used:** which, for what, and any result flagged for a second look
+**One suggestion:** a single improvement
+```

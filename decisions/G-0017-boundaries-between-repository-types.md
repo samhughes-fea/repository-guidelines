@@ -24,3 +24,5 @@ orchestrator finds is filed in the tool or database with a public reproduction;
 the orchestrator works around it on its pinned tag until a fixed release lands. Tools
 release bottom up, then orchestrators move their pins. Extends
 [G-0010](G-0010-suite-layering.md) from the tool layers to all four types.
+
+Superseded in part by [G-0032](G-0032-results-from-private-data-stay-private.md) (which designs a tool's tests may read).
