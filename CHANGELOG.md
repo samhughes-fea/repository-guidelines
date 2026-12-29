@@ -62,9 +62,9 @@ changelogs: [framework](framework/CHANGELOG.md),
 - `shared/public_api.py`: the check saw only the type of a constant that is an array, an
   object or a mapping of functions, and nothing of a module that a door lists, so a
   flipped sign or a removed function passed. It now records what such a constant holds,
-  and takes a listed module's names as names of the door that lists it. Four repositories
-  rewrite their record with `--update` when their pin moves; none needs a label for it
-  (`api-stability`) (#106).
+  and takes a listed module's names as names of the door that lists it. A repository
+  whose record gains from this rewrites it with `--update` when its pin moves, and needs
+  no label for it (`api-stability`) (#106).
 
 ### Changed
 
