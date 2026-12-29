@@ -24,8 +24,9 @@ values from repos.yml here (they need PyYAML); the third is the shared workflow
   --labels holds `breaking` (public names, and inner ones with them) or
   `internal-breaking` (inner names only). Adding a name, a member or an optional
   last parameter is not a break, nor is content that the old record does not hold. A
-  parameter whose type hint alone changes is not one either, but is shown for the
-  reviewer to read (see `with_old_hints`).
+  parameter whose type hint alone changes is not one either, nor is a type written
+  where there was none, but both are shown for the reviewer to read (see
+  `with_old_hints`).
 - pyproject.toml may hold, in [tool.public-api], `provisional` (patterns of
   `module.name` that may still change without a label) and `independent` (a
   directory's siblings that must not import each other).
@@ -473,12 +474,17 @@ def alternatives(hint: str) -> set[str]:
 
 
 def with_old_hints(old: str, new: str, read_back: Collection[str] = ()) -> str:
-    """`new` with the type hints of `old` put back where a parameter's hint may change.
+    """`new` with the type hints of `old` put back where a hint may change.
 
     A wider hint accepts every call that worked, but a hint is only text here: an alias or
     a class does not say what it accepts, so whether it is wider is for the reviewer. The
     new hint stays, and so counts as a break, where it leaves out alternatives and adds
-    none, and for a parameter in `read_back`: a user reads its value from the object too."""
+    none, and for a parameter in `read_back`: a user reads its value from the object too.
+
+    Where `old` has no hint, a parameter's or a return type, it promised none, so a new
+    one is always put back."""
+    if old == "property" and new.startswith("property -> "):
+        return old
     a, b = parameters(old), parameters(new)
     if a is None or b is None:
         return new
@@ -489,8 +495,10 @@ def with_old_hints(old: str, new: str, read_back: Collection[str] = ()) -> str:
         was = before.get(name, text)
         _, old_hint, old_default = parameter(was)
         narrower = bool(hint and old_hint) and alternatives(hint) < alternatives(old_hint)
-        out.append(was if default == old_default and not narrower and name not in read_back else text)
-    return f"{b[0]}({', '.join(out)}){b[2]}"
+        free = not old_hint or (not narrower and name not in read_back)
+        out.append(was if default == old_default and free else text)
+    returns = b[2] if a[2] else ""
+    return f"{b[0]}({', '.join(out)}){returns}"
 
 
 def extends(old: str, new: str) -> bool:
@@ -624,11 +632,11 @@ def compare_with_base(target: Path, ref: str, record: dict[str, Any], found: lis
             for line in getattr(since, part):
                 print(f"{part} name changed: {line}")
         if since.hints:
-            print("type hints changed; check that each still accepts what it did:")
+            print("type hints changed; check that each still accepts what it did, and that a new one is right:")
             print("\n".join(f"  {line}" for line in since.hints))
             if os.environ.get("GITHUB_ACTIONS"):  # a note on the pull request itself
                 note = "%0A".join(line.replace("%", "%25") for line in since.hints)
-                print(f"::warning file={RECORD},title=Type hints changed::Check that each still accepts what it did.%0A{note}")
+                print(f"::warning file={RECORD},title=Type hints changed::Check that each still accepts what it did, and that a new one is right.%0A{note}")
         if since.public and "breaking" not in labels:
             failures.append(
                 f"{len(since.public)} public name(s) changed: deprecate first, then label the pull request `breaking`"

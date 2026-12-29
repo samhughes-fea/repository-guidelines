@@ -302,6 +302,18 @@ def test_a_changed_type_hint_is_shown_and_passes(tool: Path) -> None:
     assert "type hints changed" in out and "toy.Point.moved: (self, by: float) -> float -> (self, by: complex) -> float" in out
 
 
+def test_a_first_type_is_shown_and_passes(tool: Path) -> None:
+    edit(tool, "def mass(self) -> float", "def mass(self)")
+    run(tool, "--update")
+    commit(tool)
+    edit(tool, "def mass(self)", "def mass(self) -> float")
+    edit(tool, "def __init__(self, length)", "def __init__(self, length: float) -> None")
+    run(tool, "--update")
+    code, out = run(tool, "--base", "HEAD")
+    assert code == 0 and "name changed" not in out
+    assert "toy.Beam.mass: property -> property -> float" in out and "toy.Beam: (length) -> (length: float)" in out
+
+
 def test_the_hint_of_a_value_that_is_kept_is_a_break(tool: Path) -> None:
     edit(tool, "    x: float\n", "    x: complex\n")
     assert run(tool, "--update")[0] == 0
@@ -452,8 +464,19 @@ def test_extends(old: str, new: str, fits: bool) -> None:
     ("(a: 'int', b: 'int')", "(b: 'int', a: 'int')", False),
     ("(p: 'int') -> 'int'", "(p: 'int') -> 'float'", False),
     ("(kept: 'int')", "(kept: 'int | None')", False),
+    ("(kept)", "(kept: 'int')", True),
+    ("(kept=1)", "(kept: 'int' = 2)", False),
+    ("(p)", "(p) -> 'int'", True),
+    ("(p)", "(p: 'str', q=1) -> 'int'", True),
+    ("(p)", "(q) -> 'int'", False),
+    ("(p) -> 'int'", "(p)", False),
+    ("classmethod (cls)", "classmethod (cls) -> 'Beam'", True),
+    ("property", "property -> float", True),
+    ("property -> int", "property -> float", False),
+    ("property -> float", "property", False),
+    ("property", "(self) -> float", False),
 ])
-def test_only_a_parameters_hint_may_change(old: str, new: str, fits: bool) -> None:
+def test_which_hints_may_change(old: str, new: str, fits: bool) -> None:
     assert public_api.extends(old, public_api.with_old_hints(old, new, {"kept"})) is fits
 
 
