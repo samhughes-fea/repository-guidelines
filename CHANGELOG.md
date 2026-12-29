@@ -59,6 +59,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `data-and-security`: `PRIVATE_WORDS` is saved as a Dependabot secret too, and a pull request
+  from a fork, which passes unscanned, has its text read before it is merged. This
+  repository's own `checks.yml` now fails, as the shared workflow does, when the list is
+  empty on a pull request that is not from a fork (#104).
 - `planning` (G-0038): every decision for the maintainer has a number, its pull request or
   issue, and a yes that names the number counts in whichever project it was given. The
   request is not edited once asked and names its commit. The project that owns the work
