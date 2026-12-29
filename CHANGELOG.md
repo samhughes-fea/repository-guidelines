@@ -52,9 +52,24 @@ changelogs: [framework](framework/CHANGELOG.md),
   code to code, published study, measurement), and only a comparison with
   measurements is called validation. The local and global split is unchanged
   (`documentation`) (#91).
-- `documentation`: a bug log entry also records affected versions and effect on
-  results and, after a wrong result, why the tests missed it and the check that
-  now catches it. Shared agent rule 14 names the fields (`agents`) (#91).
+- `documentation`: a bug log entry goes in with the fix or within a week of its issue,
+  whichever is sooner. New entries also record affected versions and effect on results
+  and, after a wrong result, why the tests missed it, whether similar code has the
+  fault, and the check that now catches it (`agents` rule 14, `principles`) (#91).
+- `pull-requests` (G-0035): a pull request is merged once its checks pass, with no
+  separate review; a release, a breaking change, a default or stored result that moves
+  beyond round-off, and a change to the standard wait for the maintainer's yes.
+  `testing` defines round-off (`agents`, `workflow`, `releasing`, `api-stability`,
+  `labels`, `principles`) (#91).
+- `data-and-security` (G-0032): a private design never enters a tool's tests or examples,
+  not even a skipped one; a published design may be read from a local checkout, and its
+  published values and their tolerances may be in public tests. `testing`,
+  `repo-types`, `documentation` and `verification_and_validation` link to it instead of
+  repeating it (#91).
+- `architecture`: a downstream project is a tool in a higher layer or an orchestrator, not
+  a tool in the same layer or a lower one (#91).
+- `agents` says which Claude model to use for which work, and `planning` has a one-page
+  weekly report template (#91).
 - `reusable-tests.yml` (G-0030): the pytest job gives each worker one maths thread and hands tests out with `--dist worksteal` (`tests.dist` in `repos.yml` changes it), measures coverage on full runs only, and passes `-m ""` on a full run, so a repository whose `addopts` leave out the slow tests runs them there. Every repository gates on Python 3.11, and 1d-fem's examples run in 4 shards. anisotropic-section-model's whole suite goes from 58 to 79 minutes to 19 (`ci`, `testing`, `repo-profile`) (#78).
 - `tests.gate-python` and `tests.own-workflow` in `repos.yml` (G-0029): a repository can choose the Python versions a pull request and a push to `main` test, the others running nightly, and can keep its own `tests.yml`, which the sync then leaves alone. shell-fem gates on 3.11 and runs its examples in 6 shards; implicit-geometry-kernel keeps its own workflow, which splits its suite over machines; other repositories run as before (`ci`, `repo-profile`) (#76).
 - `reusable-tests.yml`: the pytest job's limit rises from 45 minutes to 60 in the fast lane and 90 in the full lane, as the examples job already does. anisotropic-section-model's suite reached the 45-minute limit on both lanes (a pull request cancelled at 98% with no failing test, and main after a merge), so its merges were blocked; other repositories run as before (`testing`, `ci`) (#74).

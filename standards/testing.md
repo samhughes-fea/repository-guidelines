@@ -31,11 +31,27 @@ Markers are registered in `pyproject.toml` (`--strict-markers`).
 Golden files (`tests/golden/*.json`) hold reference results and the public-API
 snapshot.
 
-- A refactor leaves them unchanged.
+- A refactor leaves the files unchanged, and the numbers it computes still match them
+  to [round-off](#round-off).
 - A deliberate change regenerates them with the repository's snapshot command, in
   the same pull request, with the `golden-change` label and the reason in the
   changelog.
 - Golden files never hold private inputs or results computed from private inputs.
+
+## Round-off
+
+A change is round-off when both hold:
+
+- mesh nodes move by less than 0.01 mm, the default for blade-sized meshes; a tool
+  whose meshes are smaller may state a limit relative to the mesh size in its
+  `CONTRIBUTING.md` instead;
+- every stored number (a golden file, a recorded reference, a value in a test) still
+  passes within the tolerance it already has.
+
+Leave the stored numbers as they are for such a change: storing each small shift
+would let them drift past the tolerance unseen. Anything larger is a change of
+result: `golden-change`, and the maintainer's yes
+([merging](pull-requests.md#merging)).
 
 ## Examples
 
@@ -60,9 +76,10 @@ example, and a longer one would only let slow runs wait longer.
 
 ## Private data
 
-Tests that read private data find the checkout through `PRIVATE_DATA_DIR` or a
-git-ignored `private_data/` at the repository root, and skip cleanly when it is
-absent. Public CI never has it ([data-and-security](data-and-security.md)).
+The only private data a tool's test reads is a published design's, from a local
+checkout ([data-and-security](data-and-security.md#private-data)). It finds
+the checkout through `PRIVATE_DATA_DIR` or a git-ignored `private_data/` at the
+repository root, and skips cleanly when it is absent. Public CI never has it.
 
 A repository that still uses an older, data-set-specific variable, marker or
 folder name renames it to these in its next minor release, reading the old

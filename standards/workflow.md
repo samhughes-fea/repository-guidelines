@@ -41,7 +41,7 @@ Any name. Agents use the branch their session gives them. Branch from the latest
   `conventional / issue` check reads the body after every edit and fails until
   it links an existing issue; a pull request number does not count.
 - Labels and milestone match the issue.
-- Required checks green, maintainer review, then squash-merge.
+- Then merge it as [pull-requests](pull-requests.md#merging) says.
 
 ## 4. Records that point back
 

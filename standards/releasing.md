@@ -40,7 +40,8 @@ section, `## [Unreleased]`, collects the changes for it.
    - updates `CITATION.cff` `version` and `date-released`, where present;
    - records the release in the plan doc;
    - closes the release milestone.
-2. Required checks green, squash-merge.
+2. Required checks green and the maintainer's yes
+   ([merging](pull-requests.md#merging)), then squash-merge.
 3. On that push to `main`, `release.yml` finds the release commit by its subject
    and checks:
    - the subject's version equals `__version__`;

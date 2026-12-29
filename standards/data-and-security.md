@@ -20,13 +20,17 @@ repository.
   one rule with no exceptions needs no judgement case by case
   ([G-0032](../decisions/G-0032-results-from-private-data-stay-private.md)).
 - **Allowed:** results computed only from public or synthetic inputs, and the
-  numbers a published design's own sources state, quoted with their source.
+  numbers a published design's own sources state, quoted with their source. Public
+  tests may hold those published values and the tolerances set on them.
+- **A private design never enters a tool's tests or examples**, not even one that is
+  skipped. They may read a *published* design's files from a local checkout of a
+  private database, and skip without it.
 - **Private data** lives in a private database repository
   ([repo-types](repo-types.md#database)), which sets its own data classes and
   rules for consumers. A consumer reads it from a checkout outside version
   control: `PRIVATE_DATA_DIR`, or a `private_data/` folder listed in
-  `.gitignore`. `src/` never depends on it; tests and examples skip when it is
-  absent ([testing](testing.md#private-data)).
+  `.gitignore`. `src/` never depends on it
+  ([testing](testing.md#private-data)).
 - **Names are generic.** A public variable, marker, folder or fixture is named
   for what it is (private data), never after the private data set or its
   repository, because the name alone tells a reader what exists.

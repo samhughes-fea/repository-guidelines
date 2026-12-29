@@ -32,8 +32,9 @@ the guideline repository depend on each other is in
 A test checks that every sibling a repository installs in CI sits in a lower
 layer.
 
-- A repository never imports one above it.
-- A lower repository stays generic: it never names or special-cases a consumer.
+- **A tool stays generic:** its `src/` and `tests/` never name or special-case a
+  downstream project, meaning a tool in a higher layer or an orchestrator. Tools in a
+  lower layer or the same one don't count.
   Something a consumer has to compute on top of a lower repository is a gap in
   the lower repository, logged there as an issue.
 - Plug-in seams: an upper repository defines a protocol and a lower one provides
