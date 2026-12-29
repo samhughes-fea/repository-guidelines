@@ -1,5 +1,24 @@
 # Data and security
 
+## What never goes in a public repository
+
+- **Private blade data, and anything computed from it**, down to a single mass or
+  frequency ([private data](#private-data)). Published values quoted with their source
+  are allowed.
+- **Licensed material:** standards, manuals, paywalled papers. Cite them, never copy
+  them; a value quoted with its source is a citation. Licensed programs have
+  [their own rules](verification_and_validation/external-codes.md#licensed-programs).
+- **Commercially sensitive or partner information**, a partner's name included.
+- **Unpublished paper work:** new theory, results and drafts, until the paper is
+  submitted ([below](#unpublished-paper-work)).
+- **Passwords, tokens and personal details** ([secrets](#secrets)). The owner's name
+  and contact address in commits, the licence and package metadata are not covered.
+
+*Never* covers every public place, not only files on `main`: branches and their names,
+draft pull requests, issues, comments, commit messages, release notes, CI logs and
+artifacts, and docs sites. Why: their history stays public after a clean-up
+([G-0036](../decisions/G-0036-what-never-goes-public.md)).
+
 ## Private data
 
 Tool repositories and this one are public; an orchestrator or a database may be
@@ -76,6 +95,27 @@ the word. The check `private-words / scan` is required on `main`
 ([ci](ci.md#required-checks)), so no merge from any branch, person or tool can
 bring a private name back. An empty secret fails the check, so a repository
 without the words is visibly unguarded rather than silently passing.
+
+## Unpublished paper work
+
+New theory, results and drafts meant for a paper stay in a private repository until
+the paper is submitted. The maintainer says which work is meant for a paper; ask
+before starting on new theory if it is not clear.
+
+- **The code waits too.** Code that evaluates the new theory shows it as plainly as a
+  derivation does, so it is developed in the private repository, on top of the tool's
+  released version.
+- **After submission it moves into the tool as one piece:** the code, its R and V manual
+  pages and its tests, in the usual issue and pull request. The
+  [documentation](documentation.md#the-four-manuals) and
+  [V&V](verification_and_validation/README.md) standards then apply in full, so a tool
+  never holds a formula it does not document.
+- **Until then, public text does not mention it:** no paper title or topic in an
+  issue, a roadmap or a changelog.
+- **Not covered:** established theory, and the checks of what a tool already
+  computes. Their derivations and evidence are published as usual.
+- **Submission lifts only this rule.** Results from private data stay private, and a
+  journal's or a partner's own terms still hold.
 
 ## Secrets
 

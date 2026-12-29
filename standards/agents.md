@@ -33,8 +33,8 @@ This list is copied, word for word, into the shared block of every repository's
    the work, so anyone can resume from the repository alone.
 4. **No private data.** Never commit confidential inputs or results computed
    from them, summaries included, or use a private design in a test; never name a
-   private project
-   ([data-and-security](data-and-security.md)).
+   private project. The full list, unpublished paper work included, is in
+   [data-and-security](data-and-security.md#what-never-goes-in-a-public-repository).
 5. **Generic source.** `src/` and `tests/` never name or special-case a downstream
    project ([architecture](architecture.md#across-the-suite)).
 6. **Deprecate before removing** ([api-stability](api-stability.md)).

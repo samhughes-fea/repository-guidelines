@@ -45,3 +45,4 @@ that repository's `docs/decisions/`. Several records here started there; the
 | [G-0033](G-0033-five-kinds-of-evidence.md) | Five kinds of evidence; only a comparison with measurements is validation (amends G-0007) | 2026-12-29 |
 | [G-0034](G-0034-shared-rule-checks.md) | Three rules are checked in every repository, as a warning first; numbers for a published blade say where they come from | 2026-12-29 |
 | [G-0035](G-0035-merge-when-checks-pass.md) | A pull request is merged when its checks pass; releases, breaking changes and moved results wait for the maintainer | 2026-12-29 |
+| [G-0036](G-0036-what-never-goes-public.md) | One list of what never goes in a public repository; unpublished paper work, its code included, waits for submission | 2026-12-29 |

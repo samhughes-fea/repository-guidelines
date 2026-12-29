@@ -53,6 +53,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `data-and-security` (G-0036) opens with one list of what never goes in a public
+  repository, in files or anywhere else public. New in it: unpublished paper work, its
+  code included, stays in a private repository until the paper is submitted. Shared
+  agent rule 4 links to the list (`agents`, `documentation`) (#95).
 - `data-and-security` (G-0032): results computed from private or commercially sensitive
   data, summaries and published designs included, never go in a public repository;
   they go in a private one kept for results. Shared agent rule 4 says so too

@@ -21,6 +21,9 @@ table of its documents keyed U0, R1, V1, D1. A page is cited by key, [R1], and a
 equation by number, (R1.4). D links to this standard for anything shared rather
 than restating it.
 
+New theory meant for a paper enters a tool, code and manual pages together, only once
+the paper is submitted ([data-and-security](data-and-security.md#unpublished-paper-work)).
+
 A small repository may start with U and D only, adding R and V when it has
 theory to derive and results to validate.
 
