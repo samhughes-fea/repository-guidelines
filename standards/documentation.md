@@ -301,6 +301,11 @@ and is filled in as the work goes on; one made with the fix carries every row at
 New entries carry these fields. Entries made before this rule, open or closed, need not
 be filled in.
 
+`rules / bug-log-fields` reports a new entry that leaves out a field its status asks
+for ([ci](ci.md#rule-checks)). It reads a field as a bold label at the start of a line
+(`**Symptom.**`) or a heading (`### Symptom`), named as in the table. It does not
+check the release, which is not known before it is made.
+
 Closed entries are never deleted; a wrong first diagnosis is struck through or
 narrated. A follow-on of the same mechanism updates the same ID; a distinct
 symptom gets a new one. An intended design change is not a bug.

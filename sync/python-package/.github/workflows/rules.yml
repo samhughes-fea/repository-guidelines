@@ -1,0 +1,27 @@
+name: rules
+
+# Rules of the shared standard that a script can check: where the numbers for a
+# published blade come from, the fields of new bug log entries, and names of
+# projects downstream of this one. The checks are shared; whether each warns or
+# fails is set for every repository at once, in the guidelines' repos.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rules-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  rules:
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-rules.yml@@@workflows_sha@@ # pinned by the sync
+    with:
+      guidelines-ref: "@@workflows_sha@@"
+      blade-results: "@@check_blade_results@@"
+      bug-log-fields: "@@check_bug_log_fields@@"
+      downstream-names: "@@check_downstream_names@@"
+      downstream: '@@downstream@@'

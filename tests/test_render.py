@@ -90,6 +90,29 @@ def test_block_keeps_local_text(tmp_path: Path) -> None:
     assert agents.read_text() == text
 
 
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (None, "# CLAUDE.md\n\n@AGENTS.md\n"),
+        ("# CLAUDE.md\n\nFollow [AGENTS.md](AGENTS.md).\n", "# CLAUDE.md\n\n@AGENTS.md\n\nFollow [AGENTS.md](AGENTS.md).\n"),
+        ("Local text.\n", "@AGENTS.md\n\nLocal text.\n"),
+        # Already imported, wherever the line is: nothing changes.
+        ("# Notes\n\nLocal.\n\n@./AGENTS.md\n", "# Notes\n\nLocal.\n\n@./AGENTS.md\n"),
+        # Claude Code imports nothing from code or a comment.
+        ("# N\n\n`@AGENTS.md`\n", "# N\n\n@AGENTS.md\n\n`@AGENTS.md`\n"),
+        ("# N\n\n```\n@AGENTS.md\n```\n", "# N\n\n@AGENTS.md\n\n```\n@AGENTS.md\n```\n"),
+        ("# N\n\n<!-- @AGENTS.md -->\n", "# N\n\n@AGENTS.md\n\n<!-- @AGENTS.md -->\n"),
+    ],
+)
+def test_claude_md_imports_agents_md(tmp_path: Path, before: str | None, after: str) -> None:
+    path = tmp_path / "CLAUDE.md"
+    if before is not None:
+        path.write_text(before)
+    for _ in range(2):  # a second run changes nothing
+        render.main(["--repo", "shell-fem", "--target", str(tmp_path)])
+        assert path.read_text() == after
+
+
 def test_retired_copies_are_deleted(tmp_path: Path) -> None:
     old = tmp_path / "docs/conventions/standard"
     old.mkdir(parents=True)
@@ -166,6 +189,8 @@ def test_render_from_a_values_file(tmp_path: Path) -> None:
     assert release["jobs"]["release"]["with"]["version-file"] == "src/__init__.py"
     title = yaml.safe_load((target / ".github/workflows/pr-title.yml").read_text())
     assert title["jobs"]["conventional"]["with"]["scopes"] == "run"
+    rules = yaml.safe_load((target / ".github/workflows/rules.yml").read_text())
+    assert rules["jobs"]["rules"]["with"]["blade-results"] == "off", "that check guards public files"
     for path in target.rglob("*"):
         if path.is_file():
             assert "@@" not in path.read_text(), path

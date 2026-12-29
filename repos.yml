@@ -9,6 +9,18 @@
 # public files and run logs); it copies the standard from inside itself.
 owner: samhughes-fea
 
+# How the shared rules.yml reports each rule: `warn` or `block`. A check starts as a
+# warning and is set to `block`, for every repository at once, when all of them pass
+# (G-0034).
+checks:
+  blade-results: warn
+  bug-log-fields: warn
+  downstream-names: warn
+
+# Public orchestrators: downstream of every tool, so no tool names one
+# (standards/architecture.md#across-the-suite). They keep their own values file.
+orchestrators: [tidalshell]
+
 repos:
   implicit-geometry-kernel:
     profile: python-package

@@ -8,7 +8,7 @@ point for both.
 | File | Holds |
 |---|---|
 | `AGENTS.md` | The rules: a shared block synced from this standard, then the repository's own hard rules and working conventions |
-| `CLAUDE.md` | One line pointing to `AGENTS.md`; nothing else, so rules are never split |
+| `CLAUDE.md` | The line `@AGENTS.md`, which loads that file into a Claude Code session; the sync adds it where it is missing. A link would load nothing, and Claude Code does not read `AGENTS.md` by itself when there is a `CLAUDE.md`. No rules here, so they are never split; other text a repository already has is kept |
 | `SCOPE.md` | What belongs in the repository and what never does, with the test for deciding |
 | `ARCHITECTURE.md` | Where things live; the import layers |
 | `CONTRIBUTING.md` | Set-up and the exact check commands, the same ones CI runs |
