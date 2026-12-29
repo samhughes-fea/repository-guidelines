@@ -149,6 +149,151 @@ def test_an_addition_is_not_a_break(tool: Path, old: str, new: str) -> None:
     assert run(tool, "--base", "HEAD")[0] == 0
 
 
+HELD = """
+import collections.abc
+import enum
+from pathlib import Path
+from types import MappingProxyType
+
+class ndarray:  # stands in for an array: the check reads these three from NumPy's
+    def __init__(self, rows):
+        self.rows, self.dtype, self.shape = rows, "float64", (len(rows),)
+
+    def tolist(self):
+        return self.rows
+
+ndarray.__module__ = "numpy"
+
+class Side(enum.Enum):
+    LEFT = 1
+
+class Case:
+    def __init__(self):
+        self.size = ndarray([1.0])
+        self.side = Side.LEFT
+        self.itself = self
+        self._cache = object()
+
+def solve(n):
+    return n
+
+SIGNS = ndarray([0.1 + 0.2, -0.0, -1.0])
+CASE = Case()
+TABLE = MappingProxyType({"solve": solve, "other": lambda n: n})
+FOLDER = Path(__file__).parent
+"""
+
+
+@pytest.fixture
+def holder(tool: Path) -> Path:
+    """The tool with constants that are not plain values, in a committed record."""
+    names = ["CASE", "FOLDER", "SIGNS", "TABLE"]
+    write(tool, {"src/toy/held.py": HELD, "src/toy/__init__.py": f"from .held import {', '.join(names)}\n__all__ = {names}\n"})
+    assert run(tool, "--update")[0] == 0
+    commit(tool)
+    return tool
+
+
+def test_a_constant_is_recorded_with_what_it_holds(holder: Path) -> None:
+    record = json.loads((holder / public_api.RECORD).read_text())["public"]
+    assert record["toy.SIGNS"] == {
+        "kind": "constant", "value": "numpy.ndarray", "content": "float64 (3,) [0.3, 0.0, -1.0]"}
+    assert record["toy.CASE"]["content"] == {
+        "itself": "toy.Case(itself=..., side=Side.LEFT, size=float64 (1,) [1.0])",
+        "side": "Side.LEFT", "size": "float64 (1,) [1.0]"}
+    assert record["toy.TABLE"]["content"] == "{'solve': function solve, 'other': function}"
+    assert record["toy.FOLDER"]["value"] == "Path('toy')"
+
+
+@pytest.mark.parametrize(("old", "new", "said"), [
+    ("-1.0])", "1.0])", "toy.SIGNS: holds"),
+    ("self.size = ndarray([1.0])", "self.size = ndarray([2.0])", "toy.CASE.size: value"),
+    ("self.side =", "self.edge =", "toy.CASE.side: value Side.LEFT -> removed"),
+    ('"solve": solve, ', "", "toy.TABLE: holds"),
+])
+def test_a_change_inside_a_constant_is_a_break(holder: Path, old: str, new: str, said: str) -> None:
+    edit(holder, old, new, "src/toy/held.py")
+    assert run(holder)[0] == 1
+    run(holder, "--update")
+    code, out = run(holder, "--base", "HEAD")
+    assert code == 1 and f"public name changed: {said}" in out
+    assert run(holder, "--base", "HEAD", "--labels", '["breaking"]')[0] == 0
+
+
+@pytest.mark.parametrize(("old", "new"), [
+    ("self._cache = object()", "self._store = 1"),
+    ("self.side =", "self.more = 1\n        self.side ="),
+    ("lambda n: n", "lambda n: n + 1"),
+])
+def test_what_a_constant_may_gain_or_hide(holder: Path, old: str, new: str) -> None:
+    edit(holder, "        self.itself = self\n", "", "src/toy/held.py")
+    run(holder, "--update")
+    commit(holder)
+    edit(holder, old, new, "src/toy/held.py")
+    run(holder, "--update")
+    assert run(holder, "--base", "HEAD")[0] == 0
+
+
+MODULES = {
+    "src/toy/__init__.py": "from . import codes\n__all__ = ['codes']\n",
+    "src/toy/codes/__init__.py": "__all__ = ['one', 'two']\n",  # neither is imported yet
+    "src/toy/codes/one.py": "import json\nfrom pathlib import Path\nif True:\n    ORDER = (0, 1)\n_hidden = 1\ndef read(path, digits=9):\n    pass\n",
+    "src/toy/codes/two.py": "from . import one\n__all__ = ['one', 'write']\ndef write(path):\n    pass\ndef helper():\n    pass\n",
+}
+
+
+def test_a_listed_module_is_a_door(tool: Path) -> None:
+    write(tool, MODULES)
+    run(tool, "--update")
+    commit(tool)
+    record = json.loads((tool / public_api.RECORD).read_text())
+    assert [n for n in record["public"] if n.startswith("toy.codes.")] == [
+        "toy.codes.one", "toy.codes.one.ORDER", "toy.codes.one.read",
+        "toy.codes.two", "toy.codes.two.one", "toy.codes.two.one.ORDER", "toy.codes.two.one.read", "toy.codes.two.write"]
+    assert not [n for n in record["inner"] if n.startswith("toy.codes")]
+    edit(tool, "digits=9", "digits=8", "src/toy/codes/one.py")
+    edit(tool, "def write", "def gone", "src/toy/codes/two.py")
+    edit(tool, ", 'write'", "", "src/toy/codes/two.py")
+    run(tool, "--update")
+    code, out = run(tool, "--base", "HEAD")
+    assert code == 1 and "toy.codes.one.read: (path, digits=9) -> (path, digits=8)" in out
+    assert "public name changed: toy.codes.two.write: removed" in out
+
+
+def test_modules_that_list_each_other_end(tool: Path) -> None:
+    write(tool, MODULES)
+    write(tool, {"src/toy/codes/one.py": "from . import two\n__all__ = ['two']\n"})
+    assert run(tool, "--update")[0] == 0
+
+
+def test_another_packages_module_is_recorded_by_its_name(tool: Path) -> None:
+    write(tool, {"src/toy/__init__.py": "import json as text\n__all__ = ['text']\n"})
+    run(tool, "--update")
+    commit(tool)
+    edit(tool, "json", "csv", "src/toy/__init__.py")
+    run(tool, "--update")
+    assert "toy.text: holds json -> csv" in run(tool, "--base", "HEAD")[1]
+
+
+def test_what_an_older_record_lacks_is_not_a_break(holder: Path) -> None:
+    """The first rewrite with a script that records more needs no label."""
+    write(holder, {name: text for name, text in MODULES.items() if "/codes/" in name})
+    door = "src/toy/__init__.py"
+    edit(holder, "\n__all__ = [", "\nfrom . import codes\n__all__ = ['codes', ", door)
+    run(holder, "--update")
+    path = holder / public_api.RECORD
+    record = json.loads(path.read_text())
+    for entry in record["public"].values():
+        entry.pop("content", None)
+    record["public"] = {n: e for n, e in record["public"].items() if not n.startswith("toy.codes.")}
+    path.write_text(json.dumps(record))
+    commit(holder)
+    assert run(holder)[0] == 1  # out of date until it is rewritten
+    run(holder, "--update")
+    code, out = run(holder, "--base", "HEAD")
+    assert code == 0 and "name changed" not in out
+
+
 def test_a_changed_type_hint_is_shown_and_passes(tool: Path) -> None:
     edit(tool, "by: float)", "by: complex)")
     assert run(tool, "--update")[0] == 0
