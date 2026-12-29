@@ -59,6 +59,11 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `reusable-tests.yml` measures coverage with the `sysmon` core on Python 3.12 and later,
+  which added 4 % to four long tests where the older one added 30 %, with the same total
+  (#100).
+- The synced `tests.yml` gives nightly and manual runs a concurrency group of their own, so
+  a push to `main` no longer cancels a nightly run that waits (`ci`) (#100).
 - `data-and-security` (G-0036) opens with one list of what never goes in a public
   repository, in files or anywhere else public. New in it: unpublished paper work, its
   code included, stays in a private repository until the paper is submitted. Shared

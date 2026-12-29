@@ -328,8 +328,27 @@ def test_the_pytest_arguments(tmp_path: Path, marker: str, cover: str, expected:
     out = subprocess.run(
         ["bash", "-e", "-c", step["run"]], capture_output=True, text=True, check=True,
         env={"PATH": f"{tmp_path}:{os.environ['PATH']}", "MARKER": marker, "COVER": cover,
-             "DIST": "worksteal", "FLOOR": "0", "PYTEST_SHARDS": "1", "GITHUB_STEP_SUMMARY": str(tmp_path / "summary")})
+             "DIST": "worksteal", "FLOOR": "0", "PYTEST_SHARDS": "1", "VERSION": "3.12", "GITHUB_STEP_SUMMARY": str(tmp_path / "summary")})
     args = out.stdout.splitlines()
     i = args.index("-m", args.index("pytest"))
     assert args[i:i + len(expected)] == expected
     assert args[args.index("--dist") + 1] == "worksteal"
+
+
+@pytest.mark.parametrize("version, cover, core", [
+    ("3.11", "pkg", ""), ("3.12", "pkg", "sysmon"), ("3.13", "pkg", "sysmon"), ("3.12", "", ""),
+])
+def test_the_coverage_core(tmp_path: Path, version: str, cover: str, core: str) -> None:
+    """The Tests step, with a stand-in ``python`` that prints the coverage core."""
+    workflow = yaml.safe_load((ROOT / ".github/workflows/reusable-tests.yml").read_text())
+    (step,) = [s for s in workflow["jobs"]["pytest"]["steps"] if s.get("name") == "Tests"]
+    fake = tmp_path / "python"
+    fake.write_text('#!/bin/sh\necho "core=$COVERAGE_CORE"\n')
+    fake.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k != "COVERAGE_CORE"}
+    out = subprocess.run(
+        ["bash", "-e", "-c", step["run"]], capture_output=True, text=True, check=True,
+        env={**env, "PATH": f"{tmp_path}:{env['PATH']}", "MARKER": "", "COVER": cover, "VERSION": version,
+             "DIST": "worksteal", "FLOOR": "0", "PYTEST_SHARDS": "1",
+             "GITHUB_STEP_SUMMARY": str(tmp_path / "summary")})
+    assert out.stdout.strip() == f"core={core}"
