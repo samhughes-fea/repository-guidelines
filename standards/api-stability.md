@@ -78,7 +78,11 @@ one did. If it does not, the pull request needs the label of a changed name.
 The check still fails when the new hint only leaves out some of the old one's types
 (`str | Path` to `Path`), and when the parameter belongs to a constructor and its value
 is an attribute of the object, as in a dataclass, because users read that value too. A
-changed return type is always a changed name.
+return type that changes from one written type to another is always a changed name.
+
+A type written where there was none, on a property, a return value or any parameter, is an
+addition: nothing was promised there before. It needs no label either, and the check lists
+it, so that whoever merges sees that it says what the code already gives.
 
 ## Changing an inner name
 

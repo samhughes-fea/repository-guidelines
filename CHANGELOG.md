@@ -68,6 +68,10 @@ changelogs: [framework](framework/CHANGELOG.md),
 
 ### Changed
 
+- `shared/public_api.py`: a type written where the record had none, on a property, a return
+  value or a parameter, is an addition and needs no label; the check lists it for the
+  reviewer. A return type that changes from one written type to another still fails
+  (`api-stability`) (#108).
 - `planning` (G-0038): every decision for the maintainer has a number, its pull request or
   issue, and a yes that names the number counts in whichever project it was given. The
   request is not edited once asked and names its commit. The project that owns the work
