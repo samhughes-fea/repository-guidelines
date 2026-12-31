@@ -96,6 +96,13 @@ the word. The check `private-words / scan` is required on `main`
 bring a private name back. An empty secret fails the check, so a repository
 without the words is visibly unguarded rather than silently passing.
 
+- **Dependabot** reads its own secrets, not the Actions ones. Save `PRIVATE_WORDS` as
+  a Dependabot secret too, with the same words. Why: without it every Dependabot pull
+  request fails the check.
+- **A pull request from a fork** gets no secrets, so it passes with a notice and is not
+  scanned. Read its title, body and commit messages before merging it. Why: `main` is
+  scanned after the merge, but only its files are.
+
 ## Unpublished paper work
 
 New theory, results and drafts meant for a paper stay in a private repository until
